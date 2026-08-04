@@ -1,0 +1,30 @@
+{
+  "name": "bazi-mingshu-lead-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/dev.mjs",
+    "build": "tsc -b && vite build && node scripts/build-sites-worker.mjs",
+    "preview": "node server/index.mjs --port 4173",
+    "rules:server": "node server/index.mjs --api-only --port 8787",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:acceptance": "vitest run src/lib/bazi/acceptance.test.ts"
+  },
+  "dependencies": {
+    "@js-temporal/polyfill": "0.5.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@vitejs/plugin-react": "4.3.4",
+    "esbuild": "0.21.5",
+    "jsdom": "25.0.1",
+    "typescript": "5.7.3",
+    "vite": "5.4.14",
+    "vitest": "2.1.8"
+  }
+}

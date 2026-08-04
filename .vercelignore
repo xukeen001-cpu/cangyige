@@ -1,0 +1,5 @@
+.codex_work
+docs
+tests
+*.docx
+*.xlsx

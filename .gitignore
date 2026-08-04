@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.pnpm-store/
+.env
+.env.local
+.codex_work/
+*.log
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
+docs/
+server/sites-assets.generated.mjs
+START_HERE.md
+CODEX_TASK.md
+PROJECT_INSTRUCTIONS.md

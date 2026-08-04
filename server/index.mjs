@@ -1,0 +1,92 @@
+import { createReadStream, existsSync, statSync } from "node:fs";
+import { createServer } from "node:http";
+import { extname, join, normalize, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { analyzePrivateChart } from "./private-analysis.mjs";
+
+const serverDir = fileURLToPath(new URL(".", import.meta.url));
+const projectRoot = resolve(serverDir, "..");
+const distRoot = resolve(projectRoot, "dist");
+const args = process.argv.slice(2);
+const portFlag = args.indexOf("--port");
+const port = Number(portFlag >= 0 ? args[portFlag + 1] : process.env.PORT || 4173);
+const apiOnly = args.includes("--api-only");
+const host = "127.0.0.1";
+
+const mimeTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+};
+
+function applySecurityHeaders(response) {
+  response.setHeader("X-Content-Type-Options", "nosniff");
+  response.setHeader("X-Frame-Options", "DENY");
+  response.setHeader("Referrer-Policy", "no-referrer");
+  response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  response.setHeader("Cache-Control", "no-store");
+}
+
+function json(response, status, payload) {
+  response.statusCode = status;
+  response.setHeader("Content-Type", "application/json; charset=utf-8");
+  response.end(JSON.stringify(payload));
+}
+
+async function readJson(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 1_000_000) throw new Error("提交资料过大。");
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+
+function serveFile(response, filePath) {
+  response.statusCode = 200;
+  response.setHeader("Content-Type", mimeTypes[extname(filePath)] || "application/octet-stream");
+  if (filePath.includes(`${join("dist", "assets")}`)) response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  createReadStream(filePath).pipe(response);
+}
+
+const server = createServer(async (request, response) => {
+  applySecurityHeaders(response);
+  const url = new URL(request.url || "/", `http://${request.headers.host || `${host}:${port}`}`);
+
+  if (url.pathname === "/api/analyze") {
+    if (request.method !== "POST") return json(response, 405, { error: "只接受 POST 请求。" });
+    try {
+      const payload = await readJson(request);
+      const report = analyzePrivateChart(payload.chart);
+      return json(response, 200, report);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "规则分析失败。";
+      return json(response, 400, { error: message });
+    }
+  }
+
+  if (apiOnly) return json(response, 404, { error: "Not found" });
+  if (!existsSync(distRoot)) return json(response, 503, { error: "尚未生成 dist，请先运行 pnpm build。" });
+
+  const decoded = decodeURIComponent(url.pathname);
+  const requestedPath = normalize(decoded).replace(/^([/\\])+/, "");
+  let filePath = resolve(distRoot, requestedPath || "index.html");
+  if (!filePath.startsWith(distRoot)) return json(response, 403, { error: "Forbidden" });
+  if (!existsSync(filePath) || statSync(filePath).isDirectory()) filePath = resolve(distRoot, "index.html");
+  return serveFile(response, filePath);
+});
+
+server.listen(port, host, () => {
+  console.log(apiOnly
+    ? `Private rules API: http://${host}:${port}/api/analyze`
+    : `八字命书（私人规则服务）：http://${host}:${port}/`);
+});

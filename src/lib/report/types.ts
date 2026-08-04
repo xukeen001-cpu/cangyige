@@ -1,0 +1,39 @@
+export type FeatureCategory = "性格" | "做事" | "人际" | "工作" | "金钱" | "感情" | "岁运";
+
+export interface PublicFeature {
+  category: FeatureCategory;
+  title: string;
+  body: string;
+}
+
+export interface YearReview {
+  year: number;
+  pillar: string;
+  headline: string;
+  summary: string;
+  details: string[];
+}
+
+export interface CurrentYearSummary {
+  year: number;
+  pillar: string;
+  opportunity: string;
+  risk: string;
+  attention: string;
+  trend: string;
+}
+
+export interface LuckOutlook {
+  index: number;
+  pillar: string;
+  summary: string;
+}
+
+export interface PrivateReport {
+  features: PublicFeature[];
+  pastReviews: YearReview[];
+  currentYear: CurrentYearSummary;
+  luckOutlooks: LuckOutlook[];
+}
+
+export type FeedbackValue = "很符合" | "部分符合" | "不太符合";
