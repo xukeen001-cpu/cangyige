@@ -143,12 +143,17 @@ src/
   lib/bazi/*.test.ts             排盘与固定命例测试
   lib/report/api.ts              调用同站私人规则服务
   lib/report/consultation.ts     真人咨询摘要整理
-  lib/report/report.test.ts      报告规则测试
 public/
   _headers                       静态部署安全响应头
+  manifest.webmanifest           PWA 安装清单
+  sw.js                          离线应用壳
 server/
   private-analysis.mjs           老师规则库的服务端执行层
+  private-analysis.test.ts       私人规则输出测试
+  pwa.test.ts                    可安装 App 测试
   index.mjs                      本机页面与规则 API 服务
+scripts/
+  build-sites-worker.mjs         线上 Worker 打包工具
 api/analyze.mjs                  Vercel Serverless 入口
 functions/api/analyze.js         Cloudflare Pages Functions 入口
 ```
@@ -156,7 +161,7 @@ functions/api/analyze.js         Cloudflare Pages Functions 入口
 ## 自动化测试
 
 ```powershell
-pnpm test              # 当前全部 11 项测试
+pnpm test              # 当前全部 13 项测试
 pnpm test:acceptance   # 只跑 1994 台南固定命例
 pnpm build             # TypeScript 检查与 Vite 生产构建
 ```
