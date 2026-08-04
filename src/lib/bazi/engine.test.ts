@@ -2,23 +2,23 @@ import { describe, expect, it } from "vitest";
 import { calculateBazi, equationOfTimeMinutes, tenGod } from "./engine";
 import { Temporal } from "@js-temporal/polyfill";
 
-describe("排盘基础算法", () => {
-  it("十神映射符合对照表", () => {
-    expect(tenGod("庚", "甲")).toBe("偏财");
-    expect(tenGod("庚", "乙")).toBe("正财");
-    expect(tenGod("庚", "丙")).toBe("七杀");
+describe("排盤基礎算法", () => {
+  it("十神映射符合對照表", () => {
+    expect(tenGod("庚", "甲")).toBe("偏財");
+    expect(tenGod("庚", "乙")).toBe("正財");
+    expect(tenGod("庚", "丙")).toBe("七殺");
     expect(tenGod("庚", "己")).toBe("正印");
   });
 
-  it("均时差近似式在验收日期约为 3.3 分钟", () => {
+  it("均時差近似式在驗收日期約為 3.3 分鐘", () => {
     expect(equationOfTimeMinutes(Temporal.PlainDate.from("1994-05-24"))).toBeCloseTo(3.28, 1);
   });
 
-  it("超出节气资料范围时拒绝计算", () => {
+  it("超出節氣資料範圍時拒絕計算", () => {
     expect(() => calculateBazi({
       birthDate: "1800-01-01",
       birthTime: "12:00",
-      birthLocation: "测试地点",
+      birthLocation: "測試地點",
       latitude: 0,
       longitude: 0,
       timezone: "UTC",

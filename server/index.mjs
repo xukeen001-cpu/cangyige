@@ -45,7 +45,7 @@ async function readJson(request) {
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > 1_000_000) throw new Error("提交资料过大。");
+    if (size > 1_000_000) throw new Error("提交資料過大。");
     chunks.push(chunk);
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
@@ -63,19 +63,19 @@ const server = createServer(async (request, response) => {
   const url = new URL(request.url || "/", `http://${request.headers.host || `${host}:${port}`}`);
 
   if (url.pathname === "/api/analyze") {
-    if (request.method !== "POST") return json(response, 405, { error: "只接受 POST 请求。" });
+    if (request.method !== "POST") return json(response, 405, { error: "只接受 POST 請求。" });
     try {
       const payload = await readJson(request);
       const report = analyzePrivateChart(payload.chart);
       return json(response, 200, report);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "规则分析失败。";
+      const message = cause instanceof Error ? cause.message : "規則分析失敗。";
       return json(response, 400, { error: message });
     }
   }
 
   if (apiOnly) return json(response, 404, { error: "Not found" });
-  if (!existsSync(distRoot)) return json(response, 503, { error: "尚未生成 dist，请先运行 pnpm build。" });
+  if (!existsSync(distRoot)) return json(response, 503, { error: "尚未生成 dist，請先運行 pnpm build。" });
 
   const decoded = decodeURIComponent(url.pathname);
   const requestedPath = normalize(decoded).replace(/^([/\\])+/, "");
@@ -88,5 +88,5 @@ const server = createServer(async (request, response) => {
 server.listen(port, host, () => {
   console.log(apiOnly
     ? `Private rules API: http://${host}:${port}/api/analyze`
-    : `八字命书（私人规则服务）：http://${host}:${port}/`);
+    : `八字命書（私人規則服務）：http://${host}:${port}/`);
 });

@@ -15,7 +15,7 @@ export interface BaziInput {
 
 export interface SolarTermInfo {
   name: string;
-  type: "节" | "中气";
+  type: "節" | "中氣";
   utc: string;
   localTime: string;
   monthIndex: number | null;
@@ -82,7 +82,7 @@ export interface SolarTermRecord {
   year: number;
   order: number;
   name: string;
-  type: "节" | "中气";
+  type: "節" | "中氣";
   longitude: number;
   utc: string;
   yearBoundary: boolean;

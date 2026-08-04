@@ -9,7 +9,7 @@ export async function requestPrivateReport(chart: BaziResult): Promise<PrivateRe
   });
   if (!response.ok) {
     const payload = await response.json().catch(() => null) as { error?: string } | null;
-    throw new Error(payload?.error || "私人规则分析服务暂时不可用。");
+    throw new Error(payload?.error || "私人規則分析服務暫時不可用。");
   }
   return response.json() as Promise<PrivateReport>;
 }

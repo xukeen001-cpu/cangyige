@@ -54,11 +54,11 @@ export default function InstallAppButton() {
 
   return (
     <div className="install-control">
-      <button type="button" className="install-button" onClick={install}>安装 App</button>
+      <button type="button" className="install-button" onClick={install}>安裝 App</button>
       {showIosHelp && (
         <div className="install-help" role="status">
-          点浏览器下方的“分享”，再选择“加入主画面”。
-          <button type="button" aria-label="关闭安装说明" onClick={() => setShowIosHelp(false)}>×</button>
+          點瀏覽器下方的「分享」，再選擇「加入主畫面」。
+          <button type="button" aria-label="關閉安裝說明" onClick={() => setShowIosHelp(false)}>×</button>
         </div>
       )}
     </div>

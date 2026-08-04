@@ -1,4 +1,4 @@
-export type FeatureCategory = "性格" | "做事" | "人际" | "工作" | "金钱" | "感情" | "岁运";
+export type FeatureCategory = "性格" | "做事" | "人際" | "工作" | "金錢" | "感情" | "歲運";
 
 export interface PublicFeature {
   category: FeatureCategory;

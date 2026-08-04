@@ -10,8 +10,8 @@ import InstallAppButton from "./components/InstallAppButton";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const ENGINE_ACCEPTANCE = runEngineAcceptance();
-const DEFAULT_COUNTRY = "台湾";
-const DEFAULT_CITY = "台南市";
+const DEFAULT_COUNTRY = "臺灣";
+const DEFAULT_CITY = "臺南市";
 
 interface FormState {
   year: string;
@@ -36,23 +36,23 @@ const emptyForm: FormState = {
 };
 
 const consultationTopics = [
-  "今年会不会换工作",
-  "今年财运最好的时间",
-  "感情是否会发生变化",
-  "未来三年哪一年机会最好",
-  "适合创业还是继续上班",
-  "两个选择之间如何决定",
-  "其他具体问题",
+  "今年會不會換工作",
+  "今年財運最好的時間",
+  "感情是否會發生變化",
+  "未來三年哪一年機會最好",
+  "適合創業還是繼續上班",
+  "兩個選擇之間如何決定",
+  "其他具體問題",
 ];
 
-const serviceButtons = ["预约真人完整解盘", "咨询今年运势", "咨询未来三年", "咨询事业财运", "咨询婚姻感情"];
+const serviceButtons = ["預約真人完整解盤", "諮詢今年運勢", "諮詢未來三年", "諮詢事業財運", "諮詢婚姻感情"];
 
 const serviceTopicMap: Record<string, string> = {
-  预约真人完整解盘: consultationTopics[0],
-  咨询今年运势: consultationTopics[0],
-  咨询未来三年: consultationTopics[3],
-  咨询事业财运: consultationTopics[1],
-  咨询婚姻感情: consultationTopics[2],
+  預約真人完整解盤: consultationTopics[0],
+  諮詢今年運勢: consultationTopics[0],
+  諮詢未來三年: consultationTopics[3],
+  諮詢事業財運: consultationTopics[1],
+  諮詢婚姻感情: consultationTopics[2],
 };
 
 function pad(value: string) {
@@ -76,14 +76,14 @@ function scrollToId(id: string) {
 function Header() {
   return (
     <header className="site-header">
-      <a className="brand" href="#top" aria-label="回到首页">
+      <a className="brand" href="#top" aria-label="回到首頁">
         <span className="brand-mark">命</span>
-        <span><strong>八字命书</strong><small>免费排盘 · 真人解盘</small></span>
+        <span><strong>八字命書</strong><small>免費排盤 · 真人解盤</small></span>
       </a>
-      <nav aria-label="主要导航">
-        <a href="#birth-form">免费排盘</a>
-        <a href="#how-it-works">服务说明</a>
-        <a className="nav-cta" href="#birth-form">开始排盘</a>
+      <nav aria-label="主要導航">
+        <a href="#birth-form">免費排盤</a>
+        <a href="#how-it-works">服務說明</a>
+        <a className="nav-cta" href="#birth-form">開始排盤</a>
       </nav>
       <InstallAppButton />
     </header>
@@ -94,22 +94,22 @@ function Hero() {
   return (
     <section className="hero" id="top">
       <div className="hero-copy">
-        <span className="eyebrow"><i />准确排盘 · 近年回看 · 真人审核</span>
-        <h1>免费查看你的八字、<br />大运与近年趋势</h1>
-        <p>结合出生地点与真太阳时准确排盘。深度事业、财运、婚姻与未来年份分析，由真人老师亲自审核。</p>
+        <span className="eyebrow"><i />準確排盤 · 近年回看 · 真人審核</span>
+        <h1>免費查看你的八字、<br />大運與近年趨勢</h1>
+        <p>結合出生地點與真太陽時準確排盤。深度事業、財運、婚姻與未來年份分析，由真人老師親自審核。</p>
         <div className="hero-actions">
-          <button className="primary-button" onClick={() => scrollToId("birth-form")}>开始免费排盘 <span>→</span></button>
-          <span className="privacy-inline">无需注册 · 即时计算 · 不长期保存</span>
+          <button className="primary-button" onClick={() => scrollToId("birth-form")}>開始免費排盤 <span>→</span></button>
+          <span className="privacy-inline">無需註冊 · 即時計算 · 不長期保存</span>
         </div>
       </div>
-      <div className="hero-visual" aria-label="四柱命盘示意">
+      <div className="hero-visual" aria-label="四柱命盤示意">
         <div className="orbit orbit-one" />
         <div className="orbit orbit-two" />
-        <div className="hero-seal">命书</div>
+        <div className="hero-seal">命書</div>
         <div className="pillar-demo pillar-demo-one"><small>年柱</small><strong>甲</strong><strong>戌</strong></div>
         <div className="pillar-demo pillar-demo-two"><small>月柱</small><strong>己</strong><strong>巳</strong></div>
         <div className="pillar-demo pillar-demo-three"><small>日柱</small><strong>庚</strong><strong>戌</strong></div>
-        <div className="pillar-demo pillar-demo-four"><small>时柱</small><strong>庚</strong><strong>辰</strong></div>
+        <div className="pillar-demo pillar-demo-four"><small>時柱</small><strong>庚</strong><strong>辰</strong></div>
       </div>
     </section>
   );
@@ -135,7 +135,7 @@ function BirthForm({ onResult }: { onResult: (result: BaziResult) => void }) {
   const useDemo = () => {
     setForm({
       year: "1994", month: "5", day: "24", time: "08:35",
-      country: "台湾", city: "台南市", gender: "male", useTrueSolarTime: true,
+      country: "臺灣", city: "臺南市", gender: "male", useTrueSolarTime: true,
     });
     setError("");
   };
@@ -143,11 +143,11 @@ function BirthForm({ onResult }: { onResult: (result: BaziResult) => void }) {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!ENGINE_ACCEPTANCE.passed) {
-      setError("排盘引擎未通过 1994 台南固定命例验收，系统已停止生成后续命书。请联系管理员检查版本。");
+      setError("排盤引擎未通過 1994 臺南固定命例驗收，系統已停止生成後續命書。請聯絡管理員檢查版本。");
       return;
     }
     if (!form.year || !form.month || !form.day || !form.time || !location) {
-      setError("请完整填写出生日期、时间和城市。");
+      setError("請完整填寫出生日期、時間和城市。");
       return;
     }
     const input: BaziInput = {
@@ -167,7 +167,7 @@ function BirthForm({ onResult }: { onResult: (result: BaziResult) => void }) {
       onResult(result);
       setTimeout(() => scrollToId("free-report"), 80);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "排盘失败，请检查输入资料。");
+      setError(cause instanceof Error ? cause.message : "排盤失敗，請檢查輸入資料。");
     }
   };
 
@@ -175,38 +175,38 @@ function BirthForm({ onResult }: { onResult: (result: BaziResult) => void }) {
     <section className="form-section" id="birth-form">
       <div className="section-heading centered">
         <span className="section-kicker">第一步</span>
-        <h2>填写出生资料</h2>
-        <p>第一版仅接受国历／公历。时间越准确，节气与时柱判断越可靠。</p>
+        <h2>填寫出生資料</h2>
+        <p>第一版僅接受國曆／公曆。時間越準確，節氣與時柱判斷越可靠。</p>
       </div>
       <form className="birth-card" onSubmit={submit} noValidate>
         <div className="form-card-topline">
-          <span>国历出生资料</span>
-          <button type="button" className="text-button" onClick={useDemo}>填入台南验收示例</button>
+          <span>國曆出生資料</span>
+          <button type="button" className="text-button" onClick={useDemo}>填入臺南驗收示例</button>
         </div>
         <div className="form-grid date-grid">
           <label>出生年份<input inputMode="numeric" min="1901" max="2100" placeholder="例如 1994" value={form.year} onChange={(event) => update("year", event.target.value)} /></label>
           <label>出生月份<select value={form.month} onChange={(event) => update("month", event.target.value)}><option value="">月份</option>{Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} 月</option>)}</select></label>
           <label>出生日期<select value={form.day} onChange={(event) => update("day", event.target.value)}><option value="">日期</option>{Array.from({ length: 31 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} 日</option>)}</select></label>
-          <label>出生时间<input type="time" value={form.time} onChange={(event) => update("time", event.target.value)} /></label>
+          <label>出生時間<input type="time" value={form.time} onChange={(event) => update("time", event.target.value)} /></label>
         </div>
         <div className="form-grid location-grid">
-          <label>出生国家或地区<select value={form.country} onChange={(event) => changeCountry(event.target.value)}>{COUNTRIES.map((country) => <option key={country}>{country}</option>)}</select></label>
+          <label>出生國家或地區<select value={form.country} onChange={(event) => changeCountry(event.target.value)}>{COUNTRIES.map((country) => <option key={country}>{country}</option>)}</select></label>
           <label>出生城市<select value={form.city} onChange={(event) => update("city", event.target.value)}>{countryCities.map((city) => <option key={city.city}>{city.city}</option>)}</select></label>
         </div>
-        {location && <div className="location-detected"><span>✓</span> 已自动采用 {location.city} 市中心坐标 {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} 与历史时区 {location.timezone}</div>}
+        {location && <div className="location-detected"><span>✓</span> 已自動採用 {location.city} 市中心座標 {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} 與歷史時區 {location.timezone}</div>}
         <fieldset className="choice-field">
-          <legend>性别</legend>
+          <legend>性別</legend>
           <label className={form.gender === "male" ? "selected" : ""}><input type="radio" name="gender" checked={form.gender === "male"} onChange={() => update("gender", "male")} />男</label>
           <label className={form.gender === "female" ? "selected" : ""}><input type="radio" name="gender" checked={form.gender === "female"} onChange={() => update("gender", "female")} />女</label>
         </fieldset>
         <label className="solar-toggle">
           <input type="checkbox" checked={form.useTrueSolarTime} onChange={(event) => update("useTrueSolarTime", event.target.checked)} />
           <span className="toggle-track"><i /></span>
-          <span><strong>采用真太阳时</strong><small>系统会根据出生地点修正当地实际太阳时间，使时柱计算更加准确。</small></span>
+          <span><strong>採用真太陽時</strong><small>系統會根據出生地點修正當地實際太陽時間，使時柱計算更加準確。</small></span>
         </label>
         {error && <div className="form-error" role="alert">{error}</div>}
-        <button className="primary-button submit-button" type="submit">生成我的免费命书 <span>→</span></button>
-        <p className="form-privacy">点击生成后，资料会交给同站私人规则服务即时分析；服务不建立客户档案，也不长期保存出生资料。</p>
+        <button className="primary-button submit-button" type="submit">生成我的免費命書 <span>→</span></button>
+        <p className="form-privacy">點擊生成後，資料會交給同站私人規則服務即時分析；服務不建立客戶檔案，也不長期保存出生資料。</p>
       </form>
     </section>
   );
@@ -219,32 +219,32 @@ function PillarCard({ label, pillar, emphasis }: { label: string; pillar: string
 function ChartOverview({ chart }: { chart: BaziResult }) {
   return (
     <>
-      <div className="report-status"><span>✓</span><div><strong>排盘计算已通过验收标准</strong><small>1994 台南固定命例与本次历史时区、节气时刻、真太阳时计算均已通过</small></div></div>
+      <div className="report-status"><span>✓</span><div><strong>排盤計算已通過驗收標準</strong><small>1994 臺南固定命例與本次歷史時區、節氣時刻、真太陽時計算均已通過</small></div></div>
       <div className="chart-panel">
-        <div className="chart-header"><div><span className="section-kicker">你的命盘</span><h2>{chart.yearPillar} · {chart.monthPillar} · {chart.dayPillar} · {chart.hourPillar}</h2></div><span className="day-master-badge">日主 <strong>{chart.dayMaster}</strong></span></div>
+        <div className="chart-header"><div><span className="section-kicker">你的命盤</span><h2>{chart.yearPillar} · {chart.monthPillar} · {chart.dayPillar} · {chart.hourPillar}</h2></div><span className="day-master-badge">日主 <strong>{chart.dayMaster}</strong></span></div>
         <div className="pillars-grid">
           <PillarCard label="年柱" pillar={chart.yearPillar} />
           <PillarCard label="月柱" pillar={chart.monthPillar} />
           <PillarCard label="日柱" pillar={chart.dayPillar} emphasis />
-          <PillarCard label="时柱" pillar={chart.hourPillar} />
+          <PillarCard label="時柱" pillar={chart.hourPillar} />
         </div>
         <div className="current-strip">
-          <div><small>当前大运</small><strong>{chart.currentMajorLuck?.pillar ?? "尚未起运"}</strong><span>{chart.currentMajorLuck ? `${chart.currentMajorLuck.startDate.slice(0, 4)}—${chart.currentMajorLuck.endDate.slice(0, 4)}` : ""}</span></div>
-          <div><small>{chart.currentAnnualCycle.year} 流年</small><strong>{chart.currentAnnualCycle.pillar}</strong><span>立春后进入</span></div>
-          <div><small>起运</small><strong>{chart.luckStartAge.display.replace("约", "")}</strong><span>{chart.luckDirection === "forward" ? "顺排" : "逆排"} · {chart.luckStartDate} 交运</span></div>
+          <div><small>當前大運</small><strong>{chart.currentMajorLuck?.pillar ?? "尚未起運"}</strong><span>{chart.currentMajorLuck ? `${chart.currentMajorLuck.startDate.slice(0, 4)}—${chart.currentMajorLuck.endDate.slice(0, 4)}` : ""}</span></div>
+          <div><small>{chart.currentAnnualCycle.year} 流年</small><strong>{chart.currentAnnualCycle.pillar}</strong><span>立春後進入</span></div>
+          <div><small>起運</small><strong>{chart.luckStartAge.display.replace("約", "")}</strong><span>{chart.luckDirection === "forward" ? "順排" : "逆排"} · {chart.luckStartDate} 交運</span></div>
         </div>
         <details className="calculation-details">
-          <summary>查看时间换算与节气</summary>
+          <summary>查看時間換算與節氣</summary>
           <div className="detail-grid">
-            <p><small>当地标准时间</small>{chart.standardTime.replace("T", " ")}</p>
-            <p><small>真太阳时</small>{chart.trueSolarTime?.replace("T", " ") ?? "未采用"}</p>
-            <p><small>经度修正</small>{chart.longitudeCorrection >= 0 ? "+" : ""}{chart.longitudeCorrection.toFixed(2)} 分钟</p>
-            <p><small>均时差</small>{chart.equationOfTime >= 0 ? "+" : ""}{chart.equationOfTime.toFixed(2)} 分钟</p>
-            <p><small>前一个节气</small>{chart.previousSolarTerm.name} · {chart.previousSolarTerm.localTime.slice(0, 16).replace("T", " ")}</p>
-            <p><small>后一个节气</small>{chart.nextSolarTerm.name} · {chart.nextSolarTerm.localTime.slice(0, 16).replace("T", " ")}</p>
+            <p><small>當地標準時間</small>{chart.standardTime.replace("T", " ")}</p>
+            <p><small>真太陽時</small>{chart.trueSolarTime?.replace("T", " ") ?? "未採用"}</p>
+            <p><small>經度修正</small>{chart.longitudeCorrection >= 0 ? "+" : ""}{chart.longitudeCorrection.toFixed(2)} 分鐘</p>
+            <p><small>均時差</small>{chart.equationOfTime >= 0 ? "+" : ""}{chart.equationOfTime.toFixed(2)} 分鐘</p>
+            <p><small>前一個節氣</small>{chart.previousSolarTerm.name} · {chart.previousSolarTerm.localTime.slice(0, 16).replace("T", " ")}</p>
+            <p><small>後一個節氣</small>{chart.nextSolarTerm.name} · {chart.nextSolarTerm.localTime.slice(0, 16).replace("T", " ")}</p>
           </div>
         </details>
-        {chart.boundaryWarnings.length > 0 && <div className="boundary-warning"><strong>计算说明</strong>{chart.boundaryWarnings.map((warning) => <p key={warning}>{warning}</p>)}</div>}
+        {chart.boundaryWarnings.length > 0 && <div className="boundary-warning"><strong>計算說明</strong>{chart.boundaryWarnings.map((warning) => <p key={warning}>{warning}</p>)}</div>}
       </div>
     </>
   );
@@ -253,7 +253,7 @@ function ChartOverview({ chart }: { chart: BaziResult }) {
 function FeatureSection({ features }: { features: PublicFeature[] }) {
   return (
     <section className="report-section">
-      <div className="section-heading"><span className="section-kicker">命盘特点</span><h2>先看最容易被你验证的部分</h2><p>这里直接说明你的表现和现实倾向，不展示规则名称、十神标签或内部推导过程。</p></div>
+      <div className="section-heading"><span className="section-kicker">命盤特點</span><h2>先看最容易被你驗證的部分</h2><p>這裡直接說明你的表現和現實傾向，不展示規則名稱、十神標籤或內部推導過程。</p></div>
       <div className="feature-grid">{features.map((feature, index) => <article className="feature-card" key={`${feature.category}-${feature.title}`}><span className="feature-number">0{index + 1}</span><small>{feature.category}</small><h3>{feature.title}</h3><p>{feature.body}</p></article>)}</div>
     </section>
   );
@@ -261,11 +261,11 @@ function FeatureSection({ features }: { features: PublicFeature[] }) {
 
 function distanceToNextLuck(chart: BaziResult) {
   const current = chart.currentMajorLuck;
-  if (!current) return "尚未进入第一步大运";
+  if (!current) return "尚未進入第一步大運";
   const next = chart.majorLuckCycles[current.index];
-  if (!next) return "已进入命书所列最后一步大运";
+  if (!next) return "已進入命書所列最後一步大運";
   const months = Math.max(0, Math.round((new Date(`${next.startDate}T00:00:00`).getTime() - Date.now()) / 2_629_746_000));
-  return `距离下一步 ${next.pillar} 大运约 ${Math.floor(months / 12)} 年 ${months % 12} 个月`;
+  return `距離下一步 ${next.pillar} 大運約 ${Math.floor(months / 12)} 年 ${months % 12} 個月`;
 }
 
 function LuckTimeline({ chart, outlooks }: { chart: BaziResult; outlooks: LuckOutlook[] }) {
@@ -274,9 +274,9 @@ function LuckTimeline({ chart, outlooks }: { chart: BaziResult; outlooks: LuckOu
   const selectedOutlook = outlooks.find((outlook) => outlook.index === selected);
   return (
     <section className="report-section" id="luck-timeline">
-      <div className="section-heading split-heading"><div><span className="section-kicker">十年大运</span><h2>你的人生大环境时间轴</h2></div><div className="next-luck"><small>下一步变化</small><strong>{distanceToNextLuck(chart)}</strong></div></div>
-      <div className="luck-scroll" role="list" aria-label="全部大运">{chart.majorLuckCycles.map((cycle) => <button type="button" key={cycle.index} className={`luck-node ${cycle.isCurrent ? "current" : ""} ${selected === cycle.index ? "selected" : ""}`} onClick={() => setSelected(cycle.index)}><small>{cycle.startDate.slice(0, 4)}—{cycle.endDate.slice(0, 4)}</small><strong>{cycle.pillar}</strong><span>{cycle.isCurrent ? "当前大运" : `${Math.floor(cycle.startAge)}岁起`}</span></button>)}</div>
-      <div className="luck-brief"><span>{selectedCycle.pillar}</span><div><strong>{selectedCycle.startDate} 至 {selectedCycle.endDate}</strong><p>{selectedOutlook?.summary} 免费命书只显示十年主轴，具体年份由真人老师继续细看。</p></div></div>
+      <div className="section-heading split-heading"><div><span className="section-kicker">十年大運</span><h2>你的人生大環境時間軸</h2></div><div className="next-luck"><small>下一步變化</small><strong>{distanceToNextLuck(chart)}</strong></div></div>
+      <div className="luck-scroll" role="list" aria-label="全部大運">{chart.majorLuckCycles.map((cycle) => <button type="button" key={cycle.index} className={`luck-node ${cycle.isCurrent ? "current" : ""} ${selected === cycle.index ? "selected" : ""}`} onClick={() => setSelected(cycle.index)}><small>{cycle.startDate.slice(0, 4)}—{cycle.endDate.slice(0, 4)}</small><strong>{cycle.pillar}</strong><span>{cycle.isCurrent ? "當前大運" : `${Math.floor(cycle.startAge)}歲起`}</span></button>)}</div>
+      <div className="luck-brief"><span>{selectedCycle.pillar}</span><div><strong>{selectedCycle.startDate} 至 {selectedCycle.endDate}</strong><p>{selectedOutlook?.summary} 免費命書只顯示十年主軸，具體年份由真人老師繼續細看。</p></div></div>
     </section>
   );
 }
@@ -284,8 +284,8 @@ function LuckTimeline({ chart, outlooks }: { chart: BaziResult; outlooks: LuckOu
 function PastReviews({ reviews, feedback, onFeedback }: { reviews: YearReview[]; feedback: Record<number, FeedbackValue>; onFeedback: (year: number, value: FeedbackValue) => void }) {
   return (
     <section className="report-section dark-section" id="past-review">
-      <div className="section-heading light"><span className="section-kicker">过去事件验证</span><h2>回看最近五年，逐年核对实际结果</h2><p>每年只保留最明显的结论，不显示内部规则、十神名称或推理依据。你的反馈只保存在当前浏览器工作阶段。</p></div>
-      <div className="year-review-list">{reviews.map((review) => <article className="year-card" key={review.year}><div className="year-card-heading"><span><strong>{review.year}</strong><small>{review.pillar}年</small></span><em>{review.headline}</em></div><p className="year-direct">{review.summary}</p>{review.details.length > 0 && <ul>{review.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}<div className="feedback-row"><small>你的实际感受</small>{(["很符合", "部分符合", "不太符合"] as FeedbackValue[]).map((value) => <button type="button" className={feedback[review.year] === value ? "active" : ""} key={value} onClick={() => onFeedback(review.year, value)}>{value}</button>)}</div></article>)}</div>
+      <div className="section-heading light"><span className="section-kicker">過去事件驗證</span><h2>回看最近五年，逐年核對實際結果</h2><p>每年只保留最明顯的結論，不顯示內部規則、十神名稱或推理依據。你的回饋只保存在目前的瀏覽器工作階段。</p></div>
+      <div className="year-review-list">{reviews.map((review) => <article className="year-card" key={review.year}><div className="year-card-heading"><span><strong>{review.year}</strong><small>{review.pillar}年</small></span><em>{review.headline}</em></div><p className="year-direct">{review.summary}</p>{review.details.length > 0 && <ul>{review.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}<div className="feedback-row"><small>你的實際感受</small>{(["很符合", "部分符合", "不太符合"] as FeedbackValue[]).map((value) => <button type="button" className={feedback[review.year] === value ? "active" : ""} key={value} onClick={() => onFeedback(review.year, value)}>{value}</button>)}</div></article>)}</div>
     </section>
   );
 }
@@ -295,9 +295,9 @@ function CurrentYear({ summary, onService }: { summary: CurrentYearSummary; onSe
     <section className="report-section current-year-section" id="current-year">
       <div className="section-heading centered"><span className="section-kicker">{CURRENT_YEAR} · {summary.pillar}流年</span><h2>今年最值得留意的方向</h2></div>
       <div className="year-summary-main"><div className="annual-orb"><small>{CURRENT_YEAR}</small><strong>{summary.pillar[0]}</strong><span>{summary.pillar[1]}</span></div><p>{summary.trend}</p></div>
-      <div className="summary-cards"><article><small>今年会出现的机会</small><p>{summary.opportunity}</p></article><article><small>今年最容易出的问题</small><p>{summary.risk}</p></article><article><small>事情主要发生在</small><h3>{summary.attention}</h3></article></div>
-      <div className="free-boundary"><span>免费内容到这里</span><p>免费命书提供整体趋势。具体事情何时发生、会影响事业还是感情，以及应当如何选择，需要结合你的实际情况进一步判断。</p></div>
-      <div className="service-choices"><h3>你最想继续了解什么？</h3><div>{serviceButtons.map((label, index) => <button className={index === 0 ? "primary-button" : "outline-button"} type="button" key={label} onClick={() => onService(label)}>{label}{index === 0 && <span>→</span>}</button>)}</div></div>
+      <div className="summary-cards"><article><small>今年會出現的機會</small><p>{summary.opportunity}</p></article><article><small>今年最容易出的問題</small><p>{summary.risk}</p></article><article><small>事情主要發生在</small><h3>{summary.attention}</h3></article></div>
+      <div className="free-boundary"><span>免費內容到這裡</span><p>免費命書提供整體趨勢。具體事情何時發生、會影響事業還是感情，以及應當如何選擇，需要結合你的實際情況進一步判斷。</p></div>
+      <div className="service-choices"><h3>你最想繼續了解什麼？</h3><div>{serviceButtons.map((label, index) => <button className={index === 0 ? "primary-button" : "outline-button"} type="button" key={label} onClick={() => onService(label)}>{label}{index === 0 && <span>→</span>}</button>)}</div></div>
     </section>
   );
 }
@@ -330,9 +330,9 @@ function ConsultationSection({ chart, feedback, initialTopic, code }: { chart: B
   }, [initialTopic]);
   const summary = buildConsultationSummary({ customerCode: code, chart, feedback, topic, question });
   const contacts = [
-    { label: "官方 LINE", action: "复制资料并加入官方 LINE", url: (import.meta.env.VITE_CONTACT_LINE_URL as string | undefined) || "https://line.me/R/ti/p/@445vswqi" },
-    { label: "WhatsApp", action: "复制并打开 WhatsApp", url: import.meta.env.VITE_CONTACT_WHATSAPP_URL as string | undefined },
-    { label: "Instagram", action: "复制并打开 Instagram", url: import.meta.env.VITE_CONTACT_INSTAGRAM_URL as string | undefined },
+    { label: "官方 LINE", action: "複製資料並加入官方 LINE", url: (import.meta.env.VITE_CONTACT_LINE_URL as string | undefined) || "https://line.me/R/ti/p/@445vswqi" },
+    { label: "WhatsApp", action: "複製並開啟 WhatsApp", url: import.meta.env.VITE_CONTACT_WHATSAPP_URL as string | undefined },
+    { label: "Instagram", action: "複製並開啟 Instagram", url: import.meta.env.VITE_CONTACT_INSTAGRAM_URL as string | undefined },
   ].filter((item) => item.url);
   const email = import.meta.env.VITE_CONTACT_EMAIL as string | undefined;
   const wechat = import.meta.env.VITE_CONTACT_WECHAT_ID as string | undefined;
@@ -349,17 +349,17 @@ function ConsultationSection({ chart, feedback, initialTopic, code }: { chart: B
 
   return (
     <section className="consultation-section" id="consultation">
-      <div className="consultation-copy"><span className="section-kicker">真人完整解盘</span><h2>把免费命书变成与你有关的具体判断</h2><p>老师会收到你的命盘、近年反馈和问题重点，不需要你重新说明一遍。提交前你可以先检查并修改问题。</p><div className="teacher-note"><span>师</span><div><strong>{import.meta.env.VITE_TEACHER_NAME || "真人八字老师"}</strong><small>人工审核命盘 · 聚焦实际问题 · 不提供无限 AI 聊天</small></div></div></div>
+      <div className="consultation-copy"><span className="section-kicker">真人完整解盤</span><h2>把免費命書變成與你有關的具體判斷</h2><p>老師會收到你的命盤、近年回饋和問題重點，不需要你重新說明一遍。送出前你可以先檢查並修改問題。</p><div className="teacher-note"><span>師</span><div><strong>{import.meta.env.VITE_TEACHER_NAME || "真人八字老師"}</strong><small>人工審核命盤 · 聚焦實際問題 · 不提供無限 AI 聊天</small></div></div></div>
       <div className="consultation-card">
-        <label>选择咨询主题<select value={topic} onChange={(event) => setTopic(event.target.value)}>{consultationTopics.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label>你的具体问题<textarea rows={4} placeholder="例如：我正在考虑换工作，想知道今年适合主动争取，还是先稳定下来？" value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
-        <details className="summary-preview"><summary>预览将交给老师的资料</summary><pre>{summary}</pre></details>
-        <button type="button" className="primary-button full-button" onClick={copy}>{copied ? "已复制咨询资料 ✓" : "复制咨询资料"}</button>
+        <label>選擇諮詢主題<select value={topic} onChange={(event) => setTopic(event.target.value)}>{consultationTopics.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <label>你的具體問題<textarea rows={4} placeholder="例如：我正在考慮換工作，想知道今年適合主動爭取，還是先穩定下來？" value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
+        <details className="summary-preview"><summary>預覽將交給老師的資料</summary><pre>{summary}</pre></details>
+        <button type="button" className="primary-button full-button" onClick={copy}>{copied ? "已複製諮詢資料 ✓" : "複製諮詢資料"}</button>
         {contacts.length > 0 && <div className="contact-buttons">{contacts.map((contact) => <a key={contact.label} href={contactTarget(contact.label, contact.url!)} target="_blank" rel="noopener noreferrer" onClick={() => void copy()}>{contact.action}</a>)}</div>}
-        {email && <a className="email-button" href={`mailto:${email}?subject=${encodeURIComponent("八字命书真人解盘咨询")}&body=${encodeURIComponent(summary)}`}>使用电子邮件发送</a>}
-        {wechat && <p className="wechat-id">微信：<strong>{wechat}</strong>（请先复制上方咨询资料）</p>}
-        {!contacts.length && !email && !wechat && <p className="contact-placeholder">管理员尚未配置联系方式。你仍可先复制咨询资料，再发送给老师。</p>}
-        <small className="submit-notice">只有你主动复制或打开联系方式时，咨询内容才会离开本页面。</small>
+        {email && <a className="email-button" href={`mailto:${email}?subject=${encodeURIComponent("八字命書真人解盤諮詢")}&body=${encodeURIComponent(summary)}`}>使用電子郵件傳送</a>}
+        {wechat && <p className="wechat-id">微信：<strong>{wechat}</strong>（請先複製上方諮詢資料）</p>}
+        {!contacts.length && !email && !wechat && <p className="contact-placeholder">管理員尚未設定聯絡方式。你仍可先複製諮詢資料，再傳送給老師。</p>}
+        <small className="submit-notice">只有你主動複製或開啟聯絡方式時，諮詢內容才會離開本頁面。</small>
       </div>
     </section>
   );
@@ -368,14 +368,14 @@ function ConsultationSection({ chart, feedback, initialTopic, code }: { chart: B
 function HowItWorks() {
   return (
     <section className="how-section" id="how-it-works">
-      <div className="section-heading centered"><span className="section-kicker">服务边界</span><h2>免费排盘建立基础，真人判断解决具体问题</h2></div>
-      <div className="how-grid"><article><span>01</span><h3>确定性排盘</h3><p>历史时区、经度修正、均时差、节气与大运都由程序计算，不靠模型猜测。</p></article><article><span>02</span><h3>免费验证</h3><p>先看命盘明显特点、全部大运和过去五年，判断内容是否与你的经历相符。</p></article><article><span>03</span><h3>真人深度判断</h3><p>具体月份、关键选择、事业财运与婚姻问题，由真人老师结合实际情况审核。</p></article></div>
+      <div className="section-heading centered"><span className="section-kicker">服務邊界</span><h2>免費排盤建立基礎，真人判斷解決具體問題</h2></div>
+      <div className="how-grid"><article><span>01</span><h3>確定性排盤</h3><p>歷史時區、經度修正、均時差、節氣與大運都由程式計算，不靠模型猜測。</p></article><article><span>02</span><h3>免費驗證</h3><p>先看命盤明顯特點、全部大運和過去五年，判斷內容是否與你的經歷相符。</p></article><article><span>03</span><h3>真人深度判斷</h3><p>具體月份、關鍵選擇、事業財運與婚姻問題，由真人老師結合實際情況審核。</p></article></div>
     </section>
   );
 }
 
 function Footer() {
-  return <footer><div className="brand footer-brand"><span className="brand-mark">命</span><span><strong>八字命书</strong><small>免费排盘与真人解盘</small></span></div><p>本服务提供传统命理文化分析与娱乐参考，不应作为医疗、法律、投资或其他重大决定的唯一依据。</p><small>© {CURRENT_YEAR} 八字命书 · 隐私优先的本地排盘</small></footer>;
+  return <footer><div className="brand footer-brand"><span className="brand-mark">命</span><span><strong>八字命書</strong><small>免費排盤與真人解盤</small></span></div><p>本服務提供傳統命理文化分析與娛樂參考，不應作為醫療、法律、投資或其他重大決定的唯一依據。</p><small>© {CURRENT_YEAR} 八字命書 · 隱私優先的本地排盤</small></footer>;
 }
 
 function App() {
@@ -399,7 +399,7 @@ function App() {
     try {
       setReport(await requestPrivateReport(result));
     } catch (cause) {
-      setAnalysisError(cause instanceof Error ? cause.message : "私人规则分析服务暂时不可用。");
+      setAnalysisError(cause instanceof Error ? cause.message : "私人規則分析服務暫時不可用。");
     } finally {
       setAnalysisLoading(false);
     }
@@ -426,8 +426,8 @@ function App() {
         <BirthForm onResult={handleResult} />
         {chart && <div className="report-wrap" id="free-report">
           <ChartOverview chart={chart} />
-          {analysisLoading && <div className="analysis-state"><span className="analysis-spinner" /><div><strong>正在按老师规则逐层判断</strong><small>先定原局强弱与喜忌，再核对大运和每一年，不使用通用文案套结果。</small></div></div>}
-          {analysisError && <div className="analysis-state error"><span>!</span><div><strong>后续命书已停止</strong><small>{analysisError} 排盘结果仍可查看，但不会用简化模板代替老师规则。</small></div></div>}
+          {analysisLoading && <div className="analysis-state"><span className="analysis-spinner" /><div><strong>正在按老師規則逐層判斷</strong><small>先定原局強弱與喜忌，再核對大運和每一年，不使用通用文案套結果。</small></div></div>}
+          {analysisError && <div className="analysis-state error"><span>!</span><div><strong>後續命書已停止</strong><small>{analysisError} 排盤結果仍可查看，但不會用簡化模板代替老師規則。</small></div></div>}
           {report && <>
             <FeatureSection features={report.features} />
             <LuckTimeline chart={chart} outlooks={report.luckOutlooks} />

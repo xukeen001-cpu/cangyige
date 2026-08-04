@@ -15,19 +15,19 @@ export function buildConsultationSummary(payload: ConsultationPayload) {
     .sort(([left], [right]) => Number(left) - Number(right))
     .map(([year, value]) => `- ${year}：${value}`);
   return [
-    "【八字命书｜真人解盘咨询资料】",
-    `客户代号：${payload.customerCode}`,
-    `出生资料：${chart.input.birthDate} ${chart.input.birthTime}，${chart.input.birthLocation}，${chart.input.gender === "male" ? "男" : "女"}`,
-    `坐标／时区：${chart.input.latitude.toFixed(4)}, ${chart.input.longitude.toFixed(4)}／${chart.input.timezone}`,
-    `真太阳时：${chart.trueSolarTime ?? "未采用"}`,
+    "【八字命書｜真人解盤諮詢資料】",
+    `客戶代號：${payload.customerCode}`,
+    `出生資料：${chart.input.birthDate} ${chart.input.birthTime}，${chart.input.birthLocation}，${chart.input.gender === "male" ? "男" : "女"}`,
+    `座標／時區：${chart.input.latitude.toFixed(4)}, ${chart.input.longitude.toFixed(4)}／${chart.input.timezone}`,
+    `真太陽時：${chart.trueSolarTime ?? "未採用"}`,
     `四柱：${chart.yearPillar}　${chart.monthPillar}　${chart.dayPillar}　${chart.hourPillar}`,
-    `当前大运：${chart.currentMajorLuck ? `${chart.currentMajorLuck.pillar}（${chart.currentMajorLuck.startDate} 至 ${chart.currentMajorLuck.endDate}）` : "尚未起运"}`,
-    `当前流年：${chart.currentAnnualCycle.year} ${chart.currentAnnualCycle.pillar}`,
-    "近年反馈：",
-    ...(feedbackRows.length ? feedbackRows : ["- 尚未填写"]),
-    `咨询主题：${payload.topic || "尚未选择"}`,
-    `具体问题：${payload.question.trim() || "希望老师先根据命盘说明最需要关注的方向"}`,
+    `目前大運：${chart.currentMajorLuck ? `${chart.currentMajorLuck.pillar}（${chart.currentMajorLuck.startDate} 至 ${chart.currentMajorLuck.endDate}）` : "尚未起運"}`,
+    `目前流年：${chart.currentAnnualCycle.year} ${chart.currentAnnualCycle.pillar}`,
+    "近年回饋：",
+    ...(feedbackRows.length ? feedbackRows : ["- 尚未填寫"]),
+    `諮詢主題：${payload.topic || "尚未選擇"}`,
+    `具體問題：${payload.question.trim() || "希望老師先根據命盤說明最需要關注的方向"}`,
     "",
-    "备注：免费命书仅提供整体趋势，以上资料由客户主动提交给真人老师进一步判断。",
+    "備註：免費命書僅提供整體趨勢，以上資料由客戶主動提供給真人老師進一步判斷。",
   ].join("\n");
 }

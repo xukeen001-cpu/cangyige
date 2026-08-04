@@ -21,7 +21,7 @@ export function runEngineAcceptance(): AcceptanceResult {
     const result = calculateBazi({
       birthDate: "1994-05-24",
       birthTime: "08:35",
-      birthLocation: "台湾台南",
+      birthLocation: "臺灣臺南",
       latitude: 22.9999,
       longitude: 120.2056,
       timezone: "Asia/Taipei",
@@ -32,9 +32,9 @@ export function runEngineAcceptance(): AcceptanceResult {
     });
     const checks: AcceptanceCheck[] = [
       {
-        label: "真太阳时",
+        label: "真太陽時",
         passed: result.trueSolarTime?.startsWith("1994-05-24T08:39:") ?? false,
-        actual: result.trueSolarTime ?? "无",
+        actual: result.trueSolarTime ?? "無",
         expected: "1994-05-24 08:39 左右",
       },
       {
@@ -44,21 +44,21 @@ export function runEngineAcceptance(): AcceptanceResult {
         expected: "甲戌、己巳、庚戌、庚辰",
       },
       {
-        label: "顺逆与起运",
-        passed: result.luckDirection === "forward" && result.luckStartAge.display === "约4岁3个月17天" && result.luckStartDate === "1998-09-10",
+        label: "順逆與起運",
+        passed: result.luckDirection === "forward" && result.luckStartAge.display === "約4歲3個月17天" && result.luckStartDate === "1998-09-10",
         actual: `${result.luckDirection}/${result.luckStartAge.display}/${result.luckStartDate}`,
-        expected: "forward/约4岁3个月17天/1998-09-10",
+        expected: "forward/約4歲3個月17天/1998-09-10",
       },
       {
-        label: "大运序列",
+        label: "大運序列",
         passed: result.majorLuckCycles.slice(0, 8).map((cycle) => cycle.pillar).join("、") === "庚午、辛未、壬申、癸酉、甲戌、乙亥、丙子、丁丑",
         actual: result.majorLuckCycles.slice(0, 8).map((cycle) => cycle.pillar).join("、"),
         expected: "庚午、辛未、壬申、癸酉、甲戌、乙亥、丙子、丁丑",
       },
       {
-        label: "2026 岁运",
+        label: "2026 歲運",
         passed: result.currentMajorLuck?.pillar === "壬申" && result.currentAnnualCycle.pillar === "丙午",
-        actual: `${result.currentMajorLuck?.pillar ?? "无"}/${result.currentAnnualCycle.pillar}`,
+        actual: `${result.currentMajorLuck?.pillar ?? "無"}/${result.currentAnnualCycle.pillar}`,
         expected: "壬申/丙午",
       },
     ];
@@ -67,10 +67,10 @@ export function runEngineAcceptance(): AcceptanceResult {
     return {
       passed: false,
       checks: [{
-        label: "引擎执行",
+        label: "引擎執行",
         passed: false,
-        actual: cause instanceof Error ? cause.message : "未知错误",
-        expected: "固定命例可正常计算",
+        actual: cause instanceof Error ? cause.message : "未知錯誤",
+        expected: "固定命例可正常計算",
       }],
     };
   }

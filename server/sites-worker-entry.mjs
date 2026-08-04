@@ -42,12 +42,12 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
     if (url.pathname === "/api/analyze") {
-      if (request.method !== "POST") return json({ error: "只接受 POST 请求。" }, 405);
+      if (request.method !== "POST") return json({ error: "只接受 POST 請求。" }, 405);
       try {
         const payload = await request.json();
         return json(analyzePrivateChart(payload?.chart));
       } catch (cause) {
-        const message = cause instanceof Error ? cause.message : "规则分析失败。";
+        const message = cause instanceof Error ? cause.message : "規則分析失敗。";
         return json({ error: message }, 400);
       }
     }

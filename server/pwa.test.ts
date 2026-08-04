@@ -1,13 +1,21 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-describe("可安装 PWA", () => {
+describe("可安裝 PWA", () => {
   const manifest = JSON.parse(readFileSync(resolve("public/manifest.webmanifest"), "utf8"));
   const serviceWorker = readFileSync(resolve("public/sw.js"), "utf8");
   const html = readFileSync(resolve("index.html"), "utf8");
+  const customerCopy = [
+    readFileSync(resolve("src/App.tsx"), "utf8"),
+    readFileSync(resolve("src/components/InstallAppButton.tsx"), "utf8"),
+    readFileSync(resolve("src/lib/report/consultation.ts"), "utf8"),
+    readFileSync(resolve("server/private-analysis.mjs"), "utf8"),
+    html,
+    JSON.stringify(manifest),
+  ].join("\n");
 
-  it("提供独立显示模式、主题色和应用图标", () => {
+  it("提供獨立顯示模式、主題色和應用圖標", () => {
     expect(manifest.display).toBe("standalone");
     expect(manifest.start_url).toBe("/");
     expect(manifest.theme_color).toBe("#123f46");
@@ -16,9 +24,18 @@ describe("可安装 PWA", () => {
     expect(manifest.icons.some((icon: { purpose?: string }) => icon.purpose === "maskable")).toBe(true);
   });
 
-  it("注册应用清单并提供离线壳", () => {
+  it("註冊應用清單並提供離線殼", () => {
     expect(html).toContain('rel="manifest"');
     expect(serviceWorker).toContain("APP_SHELL");
     expect(serviceWorker).toContain('url.pathname.startsWith("/api/")');
+  });
+
+  it("所有客戶文案與分享封面都使用繁體中文", () => {
+    expect(html).toContain('<html lang="zh-Hant">');
+    expect(manifest.lang).toBe("zh-Hant");
+    expect(html).toContain('/og-traditional.png');
+    expect(existsSync(resolve("public/og-traditional.png"))).toBe(true);
+    expect(customerCopy).not.toMatch(/[书费盘运势师国时发后这问题当现进个与门录页应医疗隐护网联财钱岁气节惊]/);
+    expect(customerCopy).not.toMatch(/咨詢|關系|反饋|復制|注冊|采用|坐標|備注|范圍|并/);
   });
 });

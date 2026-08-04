@@ -26,13 +26,13 @@ const floorMod = (value: number, modulus: number) => ((value % modulus) + modulu
 function ensureInput(input: BaziInput) {
   const year = Number(input.birthDate.slice(0, 4));
   if (year < 1901 || year > 2100) {
-    throw new Error("目前仅支持 1901-01-01 至 2100-12-31 的出生日期。");
+    throw new Error("目前僅支援 1901-01-01 至 2100-12-31 的出生日期。");
   }
   if (!Number.isFinite(input.latitude) || !Number.isFinite(input.longitude)) {
-    throw new Error("出生地点缺少有效经纬度。");
+    throw new Error("出生地點缺少有效經緯度。");
   }
   if (input.longitude < -180 || input.longitude > 180 || input.latitude < -90 || input.latitude > 90) {
-    throw new Error("出生地点经纬度超出有效范围。");
+    throw new Error("出生地點經緯度超出有效範圍。");
   }
 }
 
@@ -112,11 +112,11 @@ export function tenGod(dayStem: string, otherStem: string) {
   const samePolarity = day.polarity === other.polarity;
   const dayIndex = elementCycle.indexOf(day.element);
   const otherIndex = elementCycle.indexOf(other.element);
-  if (day.element === other.element) return samePolarity ? "比肩" : "劫财";
-  if ((dayIndex + 1) % 5 === otherIndex) return samePolarity ? "食神" : "伤官";
-  if ((dayIndex + 2) % 5 === otherIndex) return samePolarity ? "偏财" : "正财";
+  if (day.element === other.element) return samePolarity ? "比肩" : "劫財";
+  if ((dayIndex + 1) % 5 === otherIndex) return samePolarity ? "食神" : "傷官";
+  if ((dayIndex + 2) % 5 === otherIndex) return samePolarity ? "偏財" : "正財";
   if ((otherIndex + 1) % 5 === dayIndex) return samePolarity ? "偏印" : "正印";
-  return samePolarity ? "七杀" : "正官";
+  return samePolarity ? "七殺" : "正官";
 }
 
 function calculateLuckAge(intervalDays: number) {
@@ -138,7 +138,7 @@ function calculateLuckAge(intervalDays: number) {
     months,
     days,
     decimalYears,
-    display: `约${years}岁${months}个月${days}天`,
+    display: `約${years}歲${months}個月${days}天`,
   };
 }
 
@@ -171,7 +171,7 @@ function makeMajorLuckCycles(
 
 function annualCycle(year: number, targetYear: number, timezone: string, majorLuck: MajorLuckCycle | null): AnnualCycle {
   const lichun = solarTerms.find((term) => term.year === year && term.name === "立春");
-  if (!lichun) throw new Error(`缺少 ${year} 年立春节气数据。`);
+  if (!lichun) throw new Error(`缺少 ${year} 年立春節氣資料。`);
   return {
     year,
     pillar: sexagenaryYear(year),
@@ -190,7 +190,7 @@ function boundaryWarnings(
 ) {
   const warnings: string[] = [];
   if (Math.min(birthEpochMs - previousTerm.epochMs, nextTerm.epochMs - birthEpochMs) < 2 * 60 * 60 * 1000) {
-    warnings.push("出生时刻距离节气边界不足 2 小时，年柱或月柱需要复核出生时间。");
+    warnings.push("出生時刻距離節氣邊界不足 2 小時，年柱或月柱需要複核出生時間。");
   }
   const minuteOfDay = solarTime.hour * 60 + solarTime.minute + solarTime.second / 60;
   const hourBoundaries = Array.from({ length: 12 }, (_, index) => 60 + index * 120);
@@ -198,12 +198,12 @@ function boundaryWarnings(
     const direct = Math.abs(minuteOfDay - boundary);
     return Math.min(direct, 1440 - direct);
   }));
-  if (distance < 10) warnings.push("真太阳时距离时辰边界不足 10 分钟，时柱应以更精确出生时刻复核。");
+  if (distance < 10) warnings.push("真太陽時距離時辰邊界不足 10 分鐘，時柱應以更精確出生時刻複核。");
   if (solarTime.hour === 23 || solarTime.hour === 0) {
-    warnings.push("出生时刻位于子时日界敏感区；本版默认按 0 时换日，并提示 23 时换日的可能结果。");
+    warnings.push("出生時刻位於子時日界敏感區；本版預設按 0 時換日，並提示 23 時換日的可能結果。");
   }
   if (input.coordinateSource === "city-center") {
-    warnings.push(`本次采用${input.birthLocation}市中心坐标；精确出生地址可能令真太阳时产生小幅差异。`);
+    warnings.push(`本次採用${input.birthLocation}市中心座標；精確出生地址可能使真太陽時產生小幅差異。`);
   }
   return warnings;
 }
@@ -216,7 +216,7 @@ export function calculateBazi(input: BaziInput): BaziResult {
   try {
     birthZoned = birthPlain.toZonedDateTime(input.timezone, { disambiguation: "compatible" });
   } catch {
-    throw new Error("出生时区无效，请重新选择城市。");
+    throw new Error("出生時區無效，請重新選擇城市。");
   }
   const birthEpochMs = Number(birthZoned.epochMilliseconds);
   const actualOffset = birthZoned.offsetNanoseconds / 60_000_000_000;
@@ -230,17 +230,17 @@ export function calculateBazi(input: BaziInput): BaziResult {
 
   const previousTerm = [...solarTerms].reverse().find((term) => term.epochMs <= birthEpochMs);
   const nextTerm = solarTerms.find((term) => term.epochMs > birthEpochMs);
-  if (!previousTerm || !nextTerm) throw new Error("出生日期超出节气资料范围。");
+  if (!previousTerm || !nextTerm) throw new Error("出生日期超出節氣資料範圍。");
 
   const lichun = solarTerms.find((term) => term.year === birthPlain.year && term.name === "立春");
-  if (!lichun) throw new Error("缺少出生年份立春数据。");
+  if (!lichun) throw new Error("缺少出生年份立春資料。");
   const baziYear = birthEpochMs < lichun.epochMs ? birthPlain.year - 1 : birthPlain.year;
   const yearPillar = sexagenaryYear(baziYear);
 
   const previousJie = [...solarTerms].reverse().find((term) => term.monthBoundary && term.epochMs <= birthEpochMs);
   const nextJie = solarTerms.find((term) => term.monthBoundary && term.epochMs > birthEpochMs);
   if (!previousJie?.monthIndex || !previousJie.monthBranch || !nextJie) {
-    throw new Error("无法确定月柱或起运节气。");
+    throw new Error("無法確定月柱或起運節氣。");
   }
   const monthPillarValue = monthPillar(yearPillar[0], previousJie.monthIndex, previousJie.monthBranch);
   const dayPillar = dayPillarFor(pillarTime.toPlainDate());
