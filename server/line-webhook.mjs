@@ -84,7 +84,7 @@ function keywordMessages(text, request, env) {
     return [textMessage("藏易閣影音頻道入口已保留，正式網址尚未設定。設定完成後會在圖文選單直接開啟，不會自行連到不明網址。")];
   }
   if (/蝦皮|商城|賣場/.test(normalized)) {
-    return [textMessage("藏易閣蝦皮商城入口已保留，正式賣場網址尚未設定。設定完成後會更新圖文選單。")];
+    return [textMessage("藏易閣蝦皮商城：\nhttps://shopee.tw/shop/955564906")];
   }
   if (/免費|排盤|八字/.test(normalized)) {
     return [textMessage(`免費排盤會依出生地點、歷史時區與真太陽時計算，不會每次呼叫付費 AI。\n${siteUrl(request, env, "/#birth-form")}`)];

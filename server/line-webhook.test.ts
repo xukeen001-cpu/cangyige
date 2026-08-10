@@ -94,7 +94,7 @@ describe("LINE Messaging API Webhook", () => {
     }
   });
 
-  it("影音頻道與蝦皮商城沒有正式網址時只回覆預留說明", async () => {
+  it("影音入口保留，蝦皮入口使用後台既有正式賣場網址", async () => {
     for (const text of ["影音頻道", "蝦皮商城"]) {
       await handleLineWebhook(await webhookRequest([{
         type: "message",
@@ -104,8 +104,12 @@ describe("LINE Messaging API Webhook", () => {
       }]), env);
       const init = vi.mocked(fetch).mock.calls.at(-1)?.[1] as RequestInit;
       const payload = JSON.parse(String(init.body));
-      expect(payload.messages[0].text).toContain("尚未設定");
-      expect(payload.messages[0].text).not.toMatch(/https?:\/\//);
+      if (text === "影音頻道") {
+        expect(payload.messages[0].text).toContain("尚未設定");
+        expect(payload.messages[0].text).not.toMatch(/https?:\/\//);
+      } else {
+        expect(payload.messages[0].text).toContain("https://shopee.tw/shop/955564906");
+      }
     }
   });
 });
