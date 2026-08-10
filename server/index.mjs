@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzePrivateChart } from "./private-analysis.mjs";
+import { handleLineWebhook } from "./line-webhook.mjs";
 
 const serverDir = fileURLToPath(new URL(".", import.meta.url));
 const projectRoot = resolve(serverDir, "..");
@@ -51,6 +52,29 @@ async function readJson(request) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
+async function toFetchRequest(request, url) {
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(request.headers)) {
+    if (Array.isArray(value)) value.forEach((item) => headers.append(key, item));
+    else if (value !== undefined) headers.set(key, value);
+  }
+  if (request.method === "GET" || request.method === "HEAD") return new Request(url, { method: request.method, headers });
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 1_000_000) throw new Error("提交資料過大。");
+    chunks.push(chunk);
+  }
+  return new Request(url, { method: request.method, headers, body: Buffer.concat(chunks) });
+}
+
+async function sendFetchResponse(response, fetchResponse) {
+  response.statusCode = fetchResponse.status;
+  fetchResponse.headers.forEach((value, key) => response.setHeader(key, value));
+  response.end(Buffer.from(await fetchResponse.arrayBuffer()));
+}
+
 function serveFile(response, filePath) {
   response.statusCode = 200;
   response.setHeader("Content-Type", mimeTypes[extname(filePath)] || "application/octet-stream");
@@ -71,6 +95,20 @@ const server = createServer(async (request, response) => {
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "規則分析失敗。";
       return json(response, 400, { error: message });
+    }
+  }
+
+  if (url.pathname === "/api/line/webhook") {
+    try {
+      const fetchRequest = await toFetchRequest(request, url);
+      const fetchResponse = await handleLineWebhook(fetchRequest, {
+        LINE_CHANNEL_SECRET: process.env.LINE_CHANNEL_SECRET,
+        LINE_CHANNEL_ACCESS_TOKEN: process.env.LINE_CHANNEL_ACCESS_TOKEN,
+        PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL,
+      });
+      return sendFetchResponse(response, fetchResponse);
+    } catch (cause) {
+      return json(response, 400, { error: cause instanceof Error ? cause.message : "Webhook 處理失敗。" });
     }
   }
 

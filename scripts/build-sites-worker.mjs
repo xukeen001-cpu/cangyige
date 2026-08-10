@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -66,3 +66,7 @@ try {
 } finally {
   await rm(generatedAssetsPath, { force: true });
 }
+
+await mkdir(resolve(distRoot, ".openai"), { recursive: true });
+await cp(resolve(projectRoot, ".openai", "hosting.json"), resolve(distRoot, ".openai", "hosting.json"));
+await cp(resolve(projectRoot, "drizzle"), resolve(distRoot, ".openai", "drizzle"), { recursive: true });

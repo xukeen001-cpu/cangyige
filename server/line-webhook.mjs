@@ -1,0 +1,159 @@
+import { getLineConversationMode, setLineConversationMode } from "./stage-one-data.mjs";
+
+const MAX_BODY_BYTES = 512_000;
+const HUMAN_KEYWORDS = ["真人客服", "人工客服", "聯絡真人", "真人老師", "付款確認"];
+const BOT_KEYWORDS = ["恢復自動服務", "恢復機器人"];
+
+function json(payload, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function constantTimeEqual(left, right) {
+  if (left.length !== right.length) return false;
+  let difference = 0;
+  for (let index = 0; index < left.length; index += 1) difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  return difference === 0;
+}
+
+export async function createLineSignature(rawBody, channelSecret) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(channelSecret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
+  return bytesToBase64(new Uint8Array(signature));
+}
+
+export async function verifyLineSignature(rawBody, receivedSignature, channelSecret) {
+  if (!rawBody || !receivedSignature || !channelSecret) return false;
+  const expected = await createLineSignature(rawBody, channelSecret);
+  return constantTimeEqual(expected, receivedSignature);
+}
+
+function siteUrl(request, env, path) {
+  const configured = String(env.PUBLIC_SITE_URL || "").replace(/\/$/, "");
+  const base = configured || new URL(request.url).origin;
+  return `${base}${path}`;
+}
+
+function welcomeMessage(request, env) {
+  return {
+    type: "template",
+    altText: "歡迎加入藏易閣，可免費排盤、查看完整八字命書或預約真人解盤。",
+    template: {
+      type: "buttons",
+      title: "歡迎來到藏易閣",
+      text: "先免費排盤驗證近年趨勢，再依需要查看完整命書或預約真人老師。",
+      actions: [
+        { type: "uri", label: "免費排盤", uri: siteUrl(request, env, "/#birth-form") },
+        { type: "uri", label: "完整八字命書 NT$399", uri: siteUrl(request, env, "/product") },
+        { type: "uri", label: "真人解盤", uri: siteUrl(request, env, "/consultation") },
+      ],
+    },
+  };
+}
+
+function textMessage(text) {
+  return { type: "text", text };
+}
+
+function keywordMessages(text, request, env) {
+  const normalized = text.trim().toLowerCase();
+  if (/399|命書|完整報告/.test(normalized)) {
+    return [textMessage(`《藏易閣 八字命書》售價 NT$399。請先查看商品內容，再回到 LINE 取得人工匯款說明；付款確認後會收到一次性兌換碼。\n${siteUrl(request, env, "/product")}`)];
+  }
+  if (/真人|解盤|預約|3600/.test(normalized)) {
+    return [textMessage(`真人完整解盤為 45 分鐘，費用 NT$3,600。請先整理 1～3 個問題與希望時段，再由客服確認付款及預約。\n${siteUrl(request, env, "/consultation")}`)];
+  }
+  if (/兌換|客服|末五碼/.test(normalized)) {
+    return [textMessage(`需要輸入命書兌換碼，請前往：\n${siteUrl(request, env, "/redeem")}\n\n若要處理付款、末五碼或其他服務問題，請直接輸入「真人客服」。`)];
+  }
+  if (/免費|排盤|八字/.test(normalized)) {
+    return [textMessage(`免費排盤會依出生地點、歷史時區與真太陽時計算，不會每次呼叫付費 AI。\n${siteUrl(request, env, "/#birth-form")}`)];
+  }
+  return [welcomeMessage(request, env)];
+}
+
+async function replyLine(env, replyToken, messages) {
+  if (!replyToken || !messages.length) return;
+  const response = await fetch("https://api.line.me/v2/bot/message/reply", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.LINE_CHANNEL_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ replyToken, messages: messages.slice(0, 5) }),
+  });
+  if (!response.ok) throw new Error(`LINE Reply API 回傳 ${response.status}`);
+}
+
+function sourceUserId(event) {
+  return event?.source?.userId || event?.source?.groupId || event?.source?.roomId || "";
+}
+
+async function handleEvent(event, request, env) {
+  const userId = sourceUserId(event);
+  if (event.type === "follow") {
+    if (userId) await setLineConversationMode(env, userId, "bot", "follow");
+    return replyLine(env, event.replyToken, [welcomeMessage(request, env)]);
+  }
+
+  const postbackAction = event.type === "postback" ? new URLSearchParams(event.postback?.data || "").get("action") : "";
+  const incomingText = event.type === "message" && event.message?.type === "text" ? event.message.text.trim() : "";
+  const wantsHuman = postbackAction === "human" || HUMAN_KEYWORDS.some((keyword) => incomingText.includes(keyword));
+  const wantsBot = postbackAction === "bot" || BOT_KEYWORDS.some((keyword) => incomingText.includes(keyword));
+
+  if (wantsHuman && userId) {
+    await setLineConversationMode(env, userId, "human", "user_requested");
+    return replyLine(env, event.replyToken, [textMessage("已為你切換到人工處理狀態。客服會繼續協助付款、預約、兌換碼或一般服務問題；這段期間自動回覆不會干擾對話。")]);
+  }
+  if (wantsBot && userId) {
+    await setLineConversationMode(env, userId, "bot", "user_resumed_bot");
+    return replyLine(env, event.replyToken, [textMessage("已恢復自動服務。你可以輸入「免費排盤」、「399 命書」、「真人解盤」或「兌換碼」。")]);
+  }
+  if (userId && await getLineConversationMode(env, userId) === "human") return;
+
+  if (event.type === "message" && event.message?.type === "text") {
+    return replyLine(env, event.replyToken, keywordMessages(incomingText, request, env));
+  }
+  if (event.type === "postback") {
+    const pathByAction = { free: "/#birth-form", book399: "/product", consultation: "/consultation", redeem: "/redeem" };
+    const path = pathByAction[postbackAction];
+    if (path) return replyLine(env, event.replyToken, [textMessage(siteUrl(request, env, path))]);
+  }
+}
+
+export async function handleLineWebhook(request, env) {
+  if (request.method !== "POST") return json({ error: "只接受 POST 請求。" }, 405);
+  if (!env?.LINE_CHANNEL_SECRET || !env?.LINE_CHANNEL_ACCESS_TOKEN) {
+    return json({ error: "LINE 環境變數尚未完成設定。" }, 503);
+  }
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > MAX_BODY_BYTES) return json({ error: "請求資料過大。" }, 413);
+  const rawBody = await request.text();
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) return json({ error: "請求資料過大。" }, 413);
+  const valid = await verifyLineSignature(rawBody, request.headers.get("x-line-signature"), env.LINE_CHANNEL_SECRET);
+  if (!valid) return json({ error: "Webhook signature 驗證失敗。" }, 401);
+
+  let payload;
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return json({ error: "Webhook 內容格式不正確。" }, 400);
+  }
+  if (!Array.isArray(payload.events)) return json({ error: "Webhook 缺少 events。" }, 400);
+  for (const event of payload.events) await handleEvent(event, request, env);
+  return json({ ok: true });
+}

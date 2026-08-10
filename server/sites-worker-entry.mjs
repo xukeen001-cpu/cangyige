@@ -1,4 +1,5 @@
 import { analyzePrivateChart } from "./private-analysis.mjs";
+import { handleLineWebhook } from "./line-webhook.mjs";
 import { STATIC_ASSETS } from "./sites-assets.generated.mjs";
 
 const securityHeaders = {
@@ -27,7 +28,7 @@ function assetBody(asset) {
 function serveAsset(pathname, method) {
   const requestedPath = pathname === "/" ? "/index.html" : pathname;
   const asset = STATIC_ASSETS[requestedPath]
-    || (pathname !== "/api/analyze" && STATIC_ASSETS["/index.html"] && !pathname.includes(".") ? STATIC_ASSETS["/index.html"] : null);
+    || (!pathname.startsWith("/api/") && STATIC_ASSETS["/index.html"] && !pathname.includes(".") ? STATIC_ASSETS["/index.html"] : null);
   if (!asset) return new Response("Not found", { status: 404, headers: securityHeaders });
   const cacheControl = requestedPath === "/sw.js" || requestedPath === "/manifest.webmanifest" || requestedPath === "/index.html"
     ? "no-cache"
@@ -39,8 +40,14 @@ function serveAsset(pathname, method) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/line/webhook") {
+      const response = await handleLineWebhook(request, env);
+      const headers = new Headers(response.headers);
+      for (const [key, value] of Object.entries(securityHeaders)) headers.set(key, value);
+      return new Response(response.body, { status: response.status, headers });
+    }
     if (url.pathname === "/api/analyze") {
       if (request.method !== "POST") return json({ error: "只接受 POST 請求。" }, 405);
       try {
