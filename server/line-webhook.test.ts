@@ -74,5 +74,38 @@ describe("LINE Messaging API Webhook", () => {
     }]), env);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
-});
 
+  it("399、真人解盤與兌換碼訊息導向正式網站頁面", async () => {
+    const samples = [
+      ["399 命書", "/product"],
+      ["真人解盤", "/consultation"],
+      ["兌換碼", "/redeem"],
+    ];
+    for (const [text, expectedPath] of samples) {
+      await handleLineWebhook(await webhookRequest([{
+        type: "message",
+        replyToken: `reply-${text}`,
+        source: { type: "user", userId: `U-${text}` },
+        message: { type: "text", text },
+      }]), env);
+      const init = vi.mocked(fetch).mock.calls.at(-1)?.[1] as RequestInit;
+      const payload = JSON.parse(String(init.body));
+      expect(payload.messages[0].text).toContain(`https://example.test${expectedPath}`);
+    }
+  });
+
+  it("影音頻道與蝦皮商城沒有正式網址時只回覆預留說明", async () => {
+    for (const text of ["影音頻道", "蝦皮商城"]) {
+      await handleLineWebhook(await webhookRequest([{
+        type: "message",
+        replyToken: `reply-${text}`,
+        source: { type: "user", userId: `U-${text}` },
+        message: { type: "text", text },
+      }]), env);
+      const init = vi.mocked(fetch).mock.calls.at(-1)?.[1] as RequestInit;
+      const payload = JSON.parse(String(init.body));
+      expect(payload.messages[0].text).toContain("尚未設定");
+      expect(payload.messages[0].text).not.toMatch(/https?:\/\//);
+    }
+  });
+});

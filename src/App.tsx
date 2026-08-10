@@ -7,6 +7,7 @@ import { buildConsultationSummary } from "./lib/report/consultation";
 import { requestPrivateReport } from "./lib/report/api";
 import type { CurrentYearSummary, FeedbackValue, LuckOutlook, PrivateReport, PublicFeature, YearReview } from "./lib/report/types";
 import InstallAppButton from "./components/InstallAppButton";
+import { ConsultationLandingPage, ProductPage, RedeemPage } from "./pages/CommercePages";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const ENGINE_ACCEPTANCE = runEngineAcceptance();
@@ -78,12 +79,12 @@ function Header() {
     <header className="site-header">
       <a className="brand" href="#top" aria-label="回到首頁">
         <span className="brand-mark">命</span>
-        <span><strong>八字命書</strong><small>免費排盤 · 真人解盤</small></span>
+        <span><strong>藏易閣</strong><small>免費排盤 · 真人解盤</small></span>
       </a>
       <nav aria-label="主要導航">
-        <a href="#birth-form">免費排盤</a>
-        <a href="#how-it-works">服務說明</a>
-        <a className="nav-cta" href="#birth-form">開始排盤</a>
+        <a href="/#birth-form">免費排盤</a>
+        <a href="/product">399 命書</a>
+        <a className="nav-cta" href="/consultation">真人解盤</a>
       </nav>
       <InstallAppButton />
     </header>
@@ -356,7 +357,7 @@ function ConsultationSection({ chart, feedback, initialTopic, code }: { chart: B
         <details className="summary-preview"><summary>預覽將交給老師的資料</summary><pre>{summary}</pre></details>
         <button type="button" className="primary-button full-button" onClick={copy}>{copied ? "已複製諮詢資料 ✓" : "複製諮詢資料"}</button>
         {contacts.length > 0 && <div className="contact-buttons">{contacts.map((contact) => <a key={contact.label} href={contactTarget(contact.label, contact.url!)} target="_blank" rel="noopener noreferrer" onClick={() => void copy()}>{contact.action}</a>)}</div>}
-        {email && <a className="email-button" href={`mailto:${email}?subject=${encodeURIComponent("八字命書真人解盤諮詢")}&body=${encodeURIComponent(summary)}`}>使用電子郵件傳送</a>}
+        {email && <a className="email-button" href={`mailto:${email}?subject=${encodeURIComponent("藏易閣真人解盤諮詢")}&body=${encodeURIComponent(summary)}`}>使用電子郵件傳送</a>}
         {wechat && <p className="wechat-id">微信：<strong>{wechat}</strong>（請先複製上方諮詢資料）</p>}
         {!contacts.length && !email && !wechat && <p className="contact-placeholder">管理員尚未設定聯絡方式。你仍可先複製諮詢資料，再傳送給老師。</p>}
         <small className="submit-notice">只有你主動複製或開啟聯絡方式時，諮詢內容才會離開本頁面。</small>
@@ -375,10 +376,10 @@ function HowItWorks() {
 }
 
 function Footer() {
-  return <footer><div className="brand footer-brand"><span className="brand-mark">命</span><span><strong>八字命書</strong><small>免費排盤與真人解盤</small></span></div><p>本服務提供傳統命理文化分析與娛樂參考，不應作為醫療、法律、投資或其他重大決定的唯一依據。</p><small>© {CURRENT_YEAR} 八字命書 · 隱私優先的本地排盤</small></footer>;
+  return <footer><div className="brand footer-brand"><span className="brand-mark">藏</span><span><strong>藏易閣</strong><small>免費排盤與真人解盤</small></span></div><p>本服務提供傳統命理文化分析與娛樂參考，不應作為醫療、法律、投資或其他重大決定的唯一依據。</p><small>© {CURRENT_YEAR} 藏易閣 · 隱私優先的本地排盤</small></footer>;
 }
 
-function App() {
+function HomeApp() {
   const [chart, setChart] = useState<BaziResult | null>(null);
   const [report, setReport] = useState<PrivateReport | null>(null);
   const [analysisLoading, setAnalysisLoading] = useState(false);
@@ -441,6 +442,14 @@ function App() {
       <Footer />
     </div>
   );
+}
+
+function App() {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/product") return <ProductPage />;
+  if (path === "/redeem") return <RedeemPage />;
+  if (path === "/consultation") return <ConsultationLandingPage />;
+  return <HomeApp />;
 }
 
 export default App;

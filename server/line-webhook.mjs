@@ -80,6 +80,12 @@ function keywordMessages(text, request, env) {
   if (/兌換|客服|末五碼/.test(normalized)) {
     return [textMessage(`需要輸入命書兌換碼，請前往：\n${siteUrl(request, env, "/redeem")}\n\n若要處理付款、末五碼或其他服務問題，請直接輸入「真人客服」。`)];
   }
+  if (/影音|影片|youtube|頻道/.test(normalized)) {
+    return [textMessage("藏易閣影音頻道入口已保留，正式網址尚未設定。設定完成後會在圖文選單直接開啟，不會自行連到不明網址。")];
+  }
+  if (/蝦皮|商城|賣場/.test(normalized)) {
+    return [textMessage("藏易閣蝦皮商城入口已保留，正式賣場網址尚未設定。設定完成後會更新圖文選單。")];
+  }
   if (/免費|排盤|八字/.test(normalized)) {
     return [textMessage(`免費排盤會依出生地點、歷史時區與真太陽時計算，不會每次呼叫付費 AI。\n${siteUrl(request, env, "/#birth-form")}`)];
   }
@@ -129,7 +135,7 @@ async function handleEvent(event, request, env) {
     return replyLine(env, event.replyToken, keywordMessages(incomingText, request, env));
   }
   if (event.type === "postback") {
-    const pathByAction = { free: "/#birth-form", book399: "/product", consultation: "/consultation", redeem: "/redeem" };
+    const pathByAction = { free: "/#birth-form", book399: "/product", consultation: "/consultation", redeem: "/redeem", support: "/redeem" };
     const path = pathByAction[postbackAction];
     if (path) return replyLine(env, event.replyToken, [textMessage(siteUrl(request, env, path))]);
   }

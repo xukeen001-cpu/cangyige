@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzePrivateChart } from "./private-analysis.mjs";
+import { handleCommerceApi } from "./commerce.mjs";
 import { handleLineWebhook } from "./line-webhook.mjs";
 
 const serverDir = fileURLToPath(new URL(".", import.meta.url));
@@ -112,6 +113,19 @@ const server = createServer(async (request, response) => {
     }
   }
 
+  if (["/api/redeem", "/api/report-session", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/redemptions")) {
+    try {
+      const fetchRequest = await toFetchRequest(request, url);
+      const fetchResponse = await handleCommerceApi(fetchRequest, {
+        REDEMPTION_PEPPER: process.env.REDEMPTION_PEPPER || "local-development-only",
+        REDEMPTION_ADMIN_SECRET: process.env.REDEMPTION_ADMIN_SECRET,
+      });
+      return sendFetchResponse(response, fetchResponse);
+    } catch (cause) {
+      return json(response, 400, { error: cause instanceof Error ? cause.message : "服務處理失敗。" });
+    }
+  }
+
   if (apiOnly) return json(response, 404, { error: "Not found" });
   if (!existsSync(distRoot)) return json(response, 503, { error: "尚未生成 dist，請先運行 pnpm build。" });
 
@@ -126,5 +140,5 @@ const server = createServer(async (request, response) => {
 server.listen(port, host, () => {
   console.log(apiOnly
     ? `Private rules API: http://${host}:${port}/api/analyze`
-    : `八字命書（私人規則服務）：http://${host}:${port}/`);
+    : `藏易閣（私人規則服務）：http://${host}:${port}/`);
 });

@@ -1,4 +1,5 @@
 import { analyzePrivateChart } from "./private-analysis.mjs";
+import { handleCommerceApi } from "./commerce.mjs";
 import { handleLineWebhook } from "./line-webhook.mjs";
 import { STATIC_ASSETS } from "./sites-assets.generated.mjs";
 
@@ -44,6 +45,12 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/line/webhook") {
       const response = await handleLineWebhook(request, env);
+      const headers = new Headers(response.headers);
+      for (const [key, value] of Object.entries(securityHeaders)) headers.set(key, value);
+      return new Response(response.body, { status: response.status, headers });
+    }
+    if (["/api/redeem", "/api/report-session", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/redemptions")) {
+      const response = await handleCommerceApi(request, env);
       const headers = new Headers(response.headers);
       for (const [key, value] of Object.entries(securityHeaders)) headers.set(key, value);
       return new Response(response.body, { status: response.status, headers });

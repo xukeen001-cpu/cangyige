@@ -15,7 +15,7 @@ export function buildConsultationSummary(payload: ConsultationPayload) {
     .sort(([left], [right]) => Number(left) - Number(right))
     .map(([year, value]) => `- ${year}：${value}`);
   return [
-    "【八字命書｜真人解盤諮詢資料】",
+    "【藏易閣｜真人解盤諮詢資料】",
     `客戶代號：${payload.customerCode}`,
     `出生資料：${chart.input.birthDate} ${chart.input.birthTime}，${chart.input.birthLocation}，${chart.input.gender === "male" ? "男" : "女"}`,
     `座標／時區：${chart.input.latitude.toFixed(4)}, ${chart.input.longitude.toFixed(4)}／${chart.input.timezone}`,
