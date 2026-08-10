@@ -1,8 +1,8 @@
-# 八字命書｜免費排盤與真人解盤
+# 藏易閣｜免費排盤與真人解盤
 
-手機優先的獲客網頁 App：用戶輸入公歷出生資料后，瀏覽器完成確定性排盤，同站私人規則服務再按老師規則庫生成命盤特點、全部大運、近五年回看和當年概要，最后整理咨詢資料并引導用戶聯系真人老師。
+手機優先的獲客網頁 App：使用者輸入國曆出生資料後，瀏覽器完成確定性排盤，同站私人規則服務再依老師規則庫產生命盤特點、全部大運、近五年回看和當年概要，最後整理諮詢資料並引導使用者聯絡真人老師。
 
-第一階段不使用 OpenAI API、不提供 AI 聊天、不要求注冊、不接在線支付。出生資料只在用戶點擊生成后提交給同站規則服務即時分析，不寫數據庫、不建立客戶檔案，也不長期保存。
+第一階段不使用 OpenAI API、不提供 AI 聊天、不要求註冊、不接線上支付。出生資料只在使用者點擊產生後提交給同站規則服務即時分析，不寫入資料庫、不建立客戶檔案，也不長期保存。LINE 服務只在 D1 資料庫保存不可逆雜湊的 LINE 使用者代碼與 Bot／人工服務狀態，不保存 LINE 顯示名稱或完整對話內容。
 
 ## 已完成范圍
 
@@ -90,6 +90,40 @@ VITE_TEACHER_NAME=真人八字老師
 
 官方 LINE 已預設為 `https://line.me/R/ti/p/@445vswqi`。按鈕會先復制完整咨詢資料，再打開 LINE 好友加入頁；WhatsApp 會自動附帶整理好的咨詢文本，其他社交渠道會先復制文本再打開相應頁面。微信只顯示公開賬號，電子郵件會自動填入主題和正文。
 
+## LINE Messaging API 正式串接
+
+正式 Webhook URL：
+
+```text
+https://bazi-mingshu-app.xukeen001.chatgpt.site/api/line/webhook
+```
+
+正式部署環境必須建立下列變數。前兩項是機密，絕對不能加上 `VITE_` 前綴，也不能寫入 `.env.example` 以外的版本控制檔案：
+
+| 變數 | 類型 | 取得位置／用途 |
+| --- | --- | --- |
+| `LINE_CHANNEL_SECRET` | Secret | LINE Developers Console → Messaging API channel → Basic settings → Channel secret；驗證 `x-line-signature` |
+| `LINE_CHANNEL_ACCESS_TOKEN` | Secret | LINE Developers Console → Messaging API channel → Messaging API → Channel access token；呼叫 Reply API |
+| `PUBLIC_SITE_URL` | 一般變數 | 正式網站根網址；目前已設定為 `https://bazi-mingshu-app.xukeen001.chatgpt.site` |
+
+請在部署平台的網站專案設定中開啟 **Environment variables / Secrets**，由帳號持有人本人輸入前兩個值並保存。不要把 Secret／Token 貼到聊天、GitHub、前端設定或截圖中。修改環境變數後必須重新部署最新版本，新的部署才會讀到新值。
+
+LINE Developers Console 設定順序：
+
+1. 登入 [LINE Developers Console](https://developers.line.biz/console/)，選擇「藏易閣」所屬 Provider 與 Messaging API channel。
+2. 開啟 **Messaging API** 分頁，在 **Webhook settings** 的 **Webhook URL** 按 **Edit**，貼上上方正式 URL 並按 **Update**。
+3. 開啟 **Use webhook**；建議同時開啟 **Webhook redelivery**。
+4. 確認部署環境變數已保存並重新部署後，按 Webhook URL 旁的 **Verify**。只有顯示成功才算完成串接。
+5. 在 LINE Official Account Manager 的回應設定中使用 Bot 模式、開啟 Webhook；若歡迎訊息由本專案處理，請關閉管理後台內建的加入好友歡迎訊息，避免使用者收到兩次。
+
+Webhook 已實作原始請求本文的 HMAC-SHA256 簽章驗證、512 KB 大小限制、`follow`、文字訊息、`postback`、歡迎訊息、免費排盤、399 命書、真人解盤、兌換碼／客服入口，以及切換人工後暫停 Bot 回覆。自動測試使用假憑證，不會接觸正式 Secret／Token：
+
+```powershell
+pnpm exec vitest run server/line-webhook.test.ts
+```
+
+正式驗收必須由帳號持有人在手機 LINE 實測：加入好友只收到一次歡迎訊息、三個歡迎入口可點、圖文選單六格可用、文字訊息可回覆、399／真人解盤／兌換碼與客服入口可達，以及切換人工後 Bot 不再插話。尚未完成環境變數、Webhook Verify 與手機實測前，不得標示為「已串接完成」。
+
 ## 安裝成手機 App
 
 本項目已經包含 PWA 應用清單、主屏幕圖標、獨立顯示模式和基礎離線頁面。部署到 HTTPS 網站后：
@@ -119,11 +153,13 @@ VITE_TEACHER_NAME=真人八字老師
 
 ## 數據與隱私邊界
 
-第一階段特意不設置數據庫：
+出生排盤與 LINE 服務採不同的資料保存邊界：
 
 - 出生資料在用戶點擊生成后發送給同站 `/api/analyze`，只在請求內存中即時使用
-- 近年反饋只寫入當前瀏覽器的 `sessionStorage`，關閉工作階段后失效
-- 規則服務不寫文件、不寫數據庫、不記錄請求正文，也沒有用戶賬號
+- 近年回饋只寫入目前瀏覽器的 `sessionStorage`，關閉工作階段後失效
+- 規則服務不寫檔、不寫資料庫、不記錄請求本文，也沒有使用者帳號
+- LINE 只保存雜湊後的使用者代碼、Bot／人工狀態與必要時間戳；不保存完整對話內容
+- 訂單、兌換碼、報告工作階段與預約資料表已建立，但只有在使用者主動提交相應流程後才可寫入最少必要資料
 - 只有用戶主動點擊復制、電子郵件或外部社交渠道時，咨詢資料才會離開頁面
 - `docs/`、`.codex_work/`、Word、Excel 和測試文件不會進入公開部署上傳范圍
 - 老師規則只在服務端執行；瀏覽器響應僅包含最終結果，不返回規則編號、依據或內部評分
