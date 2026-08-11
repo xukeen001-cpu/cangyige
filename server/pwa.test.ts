@@ -33,6 +33,7 @@ describe("可安裝 PWA", () => {
     expect(html).toContain('rel="manifest"');
     expect(serviceWorker).toContain("APP_SHELL");
     expect(serviceWorker).toContain('url.pathname.startsWith("/api/")');
+    expect(serviceWorker).toContain('fetch(request, { cache: "no-store" })');
     expect(sitesWorker).toContain('isAppRoute || requestedPath === "/sw.js"');
   });
 
