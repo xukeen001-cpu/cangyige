@@ -13,13 +13,13 @@ const LINE_URL = "https://line.me/R/ti/p/@445vswqi";
 const REPORT_TOKEN_KEY = "zangyige-book-session";
 
 const BOOK_CHAPTERS = [
-  { number: "01", title: "命盤總覽", detail: "四柱、五行、十神、日主與命局重點", coverage: "現有規則可支援" },
-  { number: "02", title: "核心性格與命格特質", detail: "性格、優勢、盲點、行為模式與人生傾向", coverage: "現有規則可支援" },
-  { number: "03", title: "事業與發展方向", detail: "工作模式、職涯傾向、發展方向與轉折", coverage: "部分細節待補規則" },
-  { number: "04", title: "財運與財富模式", detail: "財富來源、賺錢模式、守財能力、風險與機會", coverage: "部分細節待補規則" },
-  { number: "05", title: "感情、婚姻與伴侶", detail: "感情模式、夫妻宮、伴侶特質與重要階段", coverage: "敏感斷語待補規則" },
-  { number: "06", title: "大運人生走勢", detail: "各步大運的事業、財運、感情、機會與風險", coverage: "現有規則可支援" },
-  { number: "07", title: "關鍵流年與近期機會", detail: "重要年份、近期流年、機會與需要注意的風險", coverage: "現有規則可支援" },
+  { number: "01", title: "命盤總覽", detail: "四柱、五行、十神、日主與命局重點", coverage: "依目前命盤生成" },
+  { number: "02", title: "核心性格與命格特質", detail: "性格、優勢、盲點、行為模式與人生傾向", coverage: "依目前命盤生成" },
+  { number: "03", title: "事業與發展方向", detail: "工作模式、職涯傾向、發展方向與轉折", coverage: "依目前命盤生成" },
+  { number: "04", title: "財運與財富模式", detail: "財富來源、賺錢模式、守財能力、風險與機會", coverage: "依目前命盤生成" },
+  { number: "05", title: "感情、婚姻與伴侶", detail: "感情模式、夫妻宮、伴侶特質與重要階段", coverage: "依目前命盤生成" },
+  { number: "06", title: "大運人生走勢", detail: "各步大運的事業、財運、感情、機會與風險", coverage: "依目前命盤生成" },
+  { number: "07", title: "關鍵流年與近期機會", detail: "重要年份、近期流年、機會與需要注意的風險", coverage: "依目前命盤生成" },
   { number: "08", title: "人生重點總結", detail: "主要優勢、人生課題、重要機會與方向", coverage: "依前七章整合" },
 ];
 
@@ -171,7 +171,7 @@ export function ProductPage() {
       </section>
 
       <section className="commerce-section">
-        <div className="section-heading centered"><span className="section-kicker">八大章節</span><h2>有規則、有判斷才寫</h2><p>規則庫不足的地方會標示待補充，不以通用文案或虛構事件湊字數。</p></div>
+        <div className="section-heading centered"><span className="section-kicker">八大章節</span><h2>每一章都使用你的命盤</h2><p>系統依目前命盤與服務端既有規則庫逐層產生，不要求客戶選規則，也不以固定示例代替。</p></div>
         <div className="chapter-grid">{BOOK_CHAPTERS.map((chapter) => <article key={chapter.number}><span>{chapter.number}</span><h3>{chapter.title}</h3><p>{chapter.detail}</p><small>{chapter.coverage}</small></article>)}</div>
       </section>
 
