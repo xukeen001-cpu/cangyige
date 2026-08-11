@@ -10,6 +10,7 @@ import { ConsultationLandingPage, ProductPage, RedeemPage } from "./pages/Commer
 import { AdminRedemptionsPage } from "./pages/AdminRedemptionsPage";
 
 const CURRENT_YEAR = new Date().getFullYear();
+const PRODUCT_PATH = "/product?v=flow-20260811";
 
 const consultationTopics = [
   "今年會不會換工作",
@@ -54,7 +55,7 @@ function Header() {
       </a>
       <nav aria-label="主要導航">
         <a href="/#birth-form">免費排盤</a>
-        <a href="/product">399 命書</a>
+        <a href={PRODUCT_PATH}>399 命書</a>
         <a className="nav-cta" href="/consultation">真人解盤</a>
       </nav>
       <InstallAppButton />
@@ -208,7 +209,7 @@ function BookUpgradeSection({ ready, error }: { ready: boolean; error: string })
         {error && <small className="book-upgrade-error">{error}</small>}
       </div>
       {ready
-        ? <a className="primary-button" href="/product">解鎖 NT$399 完整八字命書 <span>→</span></a>
+        ? <a className="primary-button" href={PRODUCT_PATH}>解鎖 NT$399 完整八字命書 <span>→</span></a>
         : <button className="primary-button" type="button" disabled>正在準備命盤…</button>}
     </section>
   );

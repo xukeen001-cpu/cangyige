@@ -11,6 +11,8 @@ import {
 
 const LINE_URL = "https://line.me/R/ti/p/@445vswqi";
 const REPORT_TOKEN_KEY = "zangyige-book-session";
+const PRODUCT_PATH = "/product?v=flow-20260811";
+const REDEEM_PATH = "/redeem?v=flow-20260811";
 
 const BOOK_CHAPTERS = [
   { number: "01", title: "命盤總覽", detail: "四柱、五行、十神、日主與命局重點", coverage: "依目前命盤生成" },
@@ -51,7 +53,7 @@ function CommerceHeader() {
       </a>
       <nav aria-label="服務導航">
         <a href="/#birth-form">免費排盤</a>
-        <a href="/product">399 命書</a>
+        <a href={PRODUCT_PATH}>399 命書</a>
         <a href="/consultation">真人解盤</a>
       </nav>
     </header>
@@ -145,7 +147,7 @@ export function ProductPage() {
           <div className="product-price"><strong>NT$399</strong><span>一次購買 · 網頁命書 · PDF 版型</span></div>
           <div className="commerce-actions">
             <button className="primary-button" type="button" onClick={beginPurchase}>{saved.chart ? "到 LINE 取得付款說明" : "先準備我的命盤"} <span>→</span></button>
-            <a className="outline-link" href="/redeem">我已有兌換碼</a>
+            <a className="outline-link" href={REDEEM_PATH}>我已有兌換碼</a>
           </div>
           <small className="commerce-note">付款採人工銀行匯款。銀行帳號只由 LINE 官方帳號提供，不寫在公開網站中。</small>
         </div>

@@ -77,9 +77,9 @@ describe("LINE Messaging API Webhook", () => {
 
   it("399、真人解盤與兌換碼訊息導向正式網站頁面", async () => {
     const samples = [
-      ["399 命書", "/product"],
+      ["399 命書", "/product?v=flow-20260811"],
       ["真人解盤", "/consultation"],
-      ["兌換碼", "/redeem"],
+      ["兌換碼", "/redeem?v=flow-20260811"],
     ];
     for (const [text, expectedPath] of samples) {
       await handleLineWebhook(await webhookRequest([{
