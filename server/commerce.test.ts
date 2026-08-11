@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { calculateBazi } from "../src/lib/bazi/engine";
 // @ts-expect-error JavaScript worker module
 import { __commerceMemoryForTests, handleCommerceApi } from "./commerce.mjs";
 
@@ -6,6 +7,32 @@ const env = {
   REDEMPTION_PEPPER: "test-pepper",
   REDEMPTION_ADMIN_SECRET: "test-admin-secret",
 };
+
+const acceptanceChart = calculateBazi({
+  birthDate: "1994-05-24",
+  birthTime: "08:35",
+  birthLocation: "臺灣臺南",
+  latitude: 22.9999,
+  longitude: 120.2056,
+  timezone: "Asia/Taipei",
+  gender: "male",
+  useTrueSolarTime: true,
+  targetYear: 2026,
+  coordinateSource: "city-center",
+});
+
+const alternateChart = calculateBazi({
+  birthDate: "1990-01-01",
+  birthTime: "12:00",
+  birthLocation: "臺灣臺北",
+  latitude: 25.033,
+  longitude: 121.5654,
+  timezone: "Asia/Taipei",
+  gender: "female",
+  useTrueSolarTime: true,
+  targetYear: 2026,
+  coordinateSource: "city-center",
+});
 
 function request(path: string, method = "GET", body?: unknown, admin = false, userId = "") {
   return new Request(`https://example.test${path}`, {
@@ -17,6 +44,12 @@ function request(path: string, method = "GET", body?: unknown, admin = false, us
     },
     body: body ? JSON.stringify(body) : undefined,
   });
+}
+
+async function saveChart(chart = acceptanceChart) {
+  const response = await handleCommerceApi(request("/api/charts", "POST", { chart }), env);
+  expect(response.status).toBe(201);
+  return response.json() as Promise<{ token: string; chart: { id: string; dayPillar: string; birthDate: string } }>;
 }
 
 describe("藏易閣兌換碼與預約服務", () => {
@@ -55,20 +88,61 @@ describe("藏易閣兌換碼與預約服務", () => {
     expect(created.status).toBe(201);
   });
 
-  it("兌換碼只能使用一次並產生 30 天命書工作階段", async () => {
+  it("免費排盤後保存結構化命盤，客戶端只持有不透明代碼", async () => {
+    const saved = await saveChart();
+    expect(saved.token).toMatch(/^[A-Za-z0-9_-]{40,}$/);
+    expect(saved.token).not.toContain("1994");
+    expect(saved.chart.birthDate).toBe("1994-05-24");
+    expect(saved.chart.dayPillar).toBe("庚戌");
+
+    const sessionRequest = new Request("https://example.test/api/chart-session", {
+      headers: { "X-Chart-Token": saved.token },
+    });
+    const session = await handleCommerceApi(sessionRequest, env);
+    expect(session.status).toBe(200);
+    expect((await session.json()).chart.id).toBe(saved.chart.id);
+  });
+
+  it("兌換碼綁定同一份命盤並產生 30 天真實命書工作階段", async () => {
+    const saved = await saveChart();
     const created = await handleCommerceApi(request("/api/admin/redemptions", "POST", {}, true), env);
     const issued = await created.json();
-    const first = await handleCommerceApi(request("/api/redeem", "POST", { code: issued.code }), env);
+    const first = await handleCommerceApi(request("/api/redeem", "POST", { code: issued.code, chartToken: saved.token }), env);
     expect(first.status).toBe(200);
     const redeemed = await first.json();
     expect(redeemed.chapters).toHaveLength(8);
+    expect(redeemed.report.chapters).toHaveLength(8);
+    expect(redeemed.chart.dayPillar).toBe("庚戌");
+    expect(JSON.stringify(redeemed.report)).toContain("甲戌、己巳、庚戌、庚辰");
+    expect(JSON.stringify(redeemed.report)).not.toMatch(/等待命盤|待補規則|假資料|placeholder/i);
 
-    const session = await handleCommerceApi(request(`/api/report-session?token=${encodeURIComponent(redeemed.token)}`), env);
+    const session = await handleCommerceApi(new Request("https://example.test/api/report-session", {
+      headers: { "X-Report-Token": redeemed.token },
+    }), env);
     expect(session.status).toBe(200);
-    expect((await session.json()).product).toBe("book399");
+    const sessionPayload = await session.json();
+    expect(sessionPayload.product).toBe("book399");
+    expect(sessionPayload.chart.id).toBe(saved.chart.id);
+    expect(sessionPayload.report.ruleVersion).toBe("藏易閣個人規則庫 V1.0");
 
-    const second = await handleCommerceApi(request("/api/redeem", "POST", { code: issued.code }), env);
+    const otherSaved = await saveChart(alternateChart);
+    const second = await handleCommerceApi(request("/api/redeem", "POST", { code: issued.code, chartToken: otherSaved.token }), env);
     expect(second.status).toBe(400);
+  });
+
+  it("沒有命盤、無效兌換碼或已使用兌換碼都不能產生命書", async () => {
+    const created = await handleCommerceApi(request("/api/admin/redemptions", "POST", {}, true), env);
+    const issued = await created.json();
+    const missingChart = await handleCommerceApi(request("/api/redeem", "POST", { code: issued.code }), env);
+    expect(missingChart.status).toBe(400);
+    expect((await missingChart.json()).error).toContain("命盤");
+
+    const saved = await saveChart();
+    const invalid = await handleCommerceApi(request("/api/redeem", "POST", { code: "ZY-AAAA-BBBB-CCCC-DDDD", chartToken: saved.token }), env);
+    expect(invalid.status).toBe(400);
+
+    expect((await handleCommerceApi(request("/api/redeem", "POST", { code: issued.code, chartToken: saved.token }), env)).status).toBe(200);
+    expect((await handleCommerceApi(request("/api/redeem", "POST", { code: issued.code, chartToken: saved.token }), env)).status).toBe(400);
   });
 
   it("未授權請求不能建立、查詢或作廢兌換碼", async () => {

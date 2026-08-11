@@ -390,6 +390,154 @@ function buildCurrentYear(chart, structure, year) {
   };
 }
 
+function paidChapter(number, title, lead, sections) {
+  return { number, title, lead, sections: sections.filter((section) => section?.heading && section?.body) };
+}
+
+function strengthLanguage(structure) {
+  if (structure.strength === "strong") return "日主有根、有支援，承擔力與主導性都比較強";
+  if (structure.strength === "weak") return "日主容易受到環境與責任牽動，選對資源與合作方式非常重要";
+  return "日主力量相對平衡，真正的差異會落在五行能不能順暢流通";
+}
+
+function dominantLanguage(structure) {
+  const dominant = ELEMENT_LABEL[structure.dominantElement];
+  if (structure.thickResource) return `命局的${dominant}氣偏重，思考、準備與承擔會比一般人多。發展要點不是繼續堆積，而是把專業、作品與收入路徑真正推出去。`;
+  return `全盤以${dominant}的力量最突出。後續判斷不是只看某一個字，而是看這股力量能否被引導成工作成果、收入與穩定關係。`;
+}
+
+function moneyMode(chart, structure) {
+  const gods = [
+    ...structure.stems.filter((_, index) => index !== 2).map((stem) => tenGod(chart.dayMaster, stem)),
+    ...structure.branches.flatMap((branch) => HIDDEN[branch].map((stem) => tenGod(chart.dayMaster, stem))),
+  ];
+  const wealthCount = gods.filter((god) => ["偏財", "正財"].includes(god)).length;
+  const companionCount = gods.filter((god) => ["比肩", "劫財"].includes(god)).length;
+  if (wealthCount === 0) {
+    return "命局不是靠明顯財星直接堆收入的類型，不代表沒有錢。更適合先把專業、作品、名聲或事業位置做起來，再把成果轉成收入。";
+  }
+  if (structure.strength === "weak" && wealthCount >= 3) {
+    return "賺錢機會不算少，但承接規模比找到機會更重要。大案子需要團隊、現金流與清楚分工，否則收入越大，壓力也會一起放大。";
+  }
+  if (structure.strength === "strong" && companionCount >= 3) {
+    return "你有能力把收入做大，但合夥、分帳、人情支出與同業競爭會直接影響最後留存。合作必須先寫清權責與分配，不能只靠關係。";
+  }
+  return "收入與實際成果連動明顯。方向做對時，專案、業務或額外收入會比固定薪資更有感；方向分散時，錢也容易跟著分散。";
+}
+
+function relationshipLanguage(chart, structure) {
+  const dayBranch = chart.dayPillar[1];
+  const spouseGod = tenGod(chart.dayMaster, HIDDEN[dayBranch][0]);
+  const otherBranches = structure.branches.filter((_, index) => index !== 2);
+  const hasClash = otherBranches.some((branch) => CLASHES[dayBranch] === branch);
+  const hasCombine = otherBranches.some((branch) => COMBINES[dayBranch] === branch);
+  let interaction = "夫妻宮在原局沒有被明顯沖動，關係通常不是突然翻轉，而是由長期溝通與現實安排決定。";
+  if (hasClash) interaction = "夫妻宮在原局受到沖動，感情中的變化、距離、作息或誰做決定會成為明顯課題。越早把界線與生活安排說清楚，越能避免反覆。";
+  else if (hasCombine) interaction = "夫妻宮在原局有相合，容易把關係與生活綁得很緊。好處是願意一起承擔，風險是為了維持關係而忽略自己的真實需求。";
+  const style = ["七殺", "正官"].includes(spouseGod)
+    ? "你容易被能力強、做事明確的人吸引，但關係穩定後，控制感、責任與決策權必須講清楚。"
+    : ["偏印", "正印"].includes(spouseGod)
+      ? "你重視可靠、理解與實際照顧，表達感情比較務實；心裡在意時會主動承擔，但不一定常把情緒說出口。"
+      : ["偏財", "正財"].includes(spouseGod)
+        ? "你確認關係時會直接考慮生活、經濟與未來規劃，對方是否願意一起建設生活，比短期浪漫更重要。"
+        : "你在感情裡重視真實反應與行動一致，最不適合長期猜測或把重要問題拖著不談。";
+  return { style, interaction };
+}
+
+function yearSections(chart, structure, startYear, count) {
+  return Array.from({ length: count }, (_, index) => publicYearReview(chart, structure, startYear + index))
+    .map((year) => ({ heading: `${year.year} 年 · ${year.pillar}`, body: `${year.headline}。 ${year.summary.replace(`${year.year} 年，`, "")}${year.details.length ? ` ${year.details.join(" ")}` : ""}` }));
+}
+
+export function analyzePaidChart(chart, targetYear = new Date().getFullYear()) {
+  validateChart(chart);
+  const structure = calculateStructure(chart);
+  const features = buildFeatures(chart, structure);
+  const luckOutlooks = buildLuckOutlooks(chart, structure);
+  const currentLuck = chart.currentMajorLuck;
+  const currentLuckOutlook = currentLuck ? luckOutlooks.find((item) => item.index === currentLuck.index) : null;
+  const currentYear = buildCurrentYear(chart, structure, targetYear);
+  const relationship = relationshipLanguage(chart, structure);
+  const futureAnalyses = Array.from({ length: 4 }, (_, index) => {
+    const year = targetYear + index;
+    return { year, ...annualCandidates(chart, structure, year) };
+  });
+  const moneyYears = futureAnalyses
+    .map((item) => ({ year: item.year, candidate: item.candidates.find((candidateItem) => candidateItem.domain === "money") }))
+    .filter((item) => item.candidate)
+    .slice(0, 3);
+  const relationshipYears = futureAnalyses
+    .map((item) => ({ year: item.year, candidate: item.candidates.find((candidateItem) => candidateItem.domain === "relationship") }))
+    .filter((item) => item.candidate)
+    .slice(0, 3);
+  const specialStructure = structure.isKuiGang
+    ? `日柱${chart.dayPillar}屬於魁罡結構，主見、承擔與不服輸會比一般人突出。這種命格最怕力量被打散，工作與人生方向都需要明確主軸。`
+    : structure.luPositions.length
+      ? `命局帶有日主根氣，遇到合適的大運時，做事與累積成果的速度會明顯提高；根氣若受沖，則要優先守住事業與現金流基礎。`
+      : "命局不靠單一特殊格局成立，重點在月令、通根與五行流通的整體配合。";
+
+  const chapters = [
+    paidChapter("01", "命盤總覽",
+      `你的四柱是${chart.yearPillar}、${chart.monthPillar}、${chart.dayPillar}、${chart.hourPillar}，日主為${chart.dayMaster}。`,
+      [
+        { heading: "排盤資料", body: `出生資料為 ${chart.input.birthDate} ${chart.input.birthTime}，${chart.input.birthLocation}，${chart.input.gender === "male" ? "男命" : "女命"}。本次${chart.input.useTrueSolarTime ? `採用真太陽時 ${chart.trueSolarTime?.slice(11, 16) || ""}` : "未採用真太陽時"}；目前大運為${currentLuck?.pillar || "尚未起運"}，流年為${currentYear.pillar}。` },
+        { heading: "命局核心", body: `${strengthLanguage(structure)}。${specialStructure}` },
+        { heading: "五行流動", body: dominantLanguage(structure) },
+      ]),
+    paidChapter("02", "核心性格與命格特質",
+      features[0]?.body || "你的性格與做事方式，需要放在整體命局與當前大運中一起看。",
+      features.map((feature) => ({ heading: feature.title, body: feature.body }))),
+    paidChapter("03", "事業與發展方向",
+      structure.strength === "strong"
+        ? "你適合對結果負責、能掌握方法與節奏的工作，不適合長期只有責任卻沒有決定權。"
+        : "你的能力能不能放大，與團隊、制度、資源和合作方式高度相關；選對環境比單純硬撐更重要。",
+      [
+        { heading: "工作模式", body: structure.strength === "strong" ? "適合主導專案、專業服務、業務開發或能明確看見成果的職位。職責模糊、反覆配合卻無法決策的工作，最容易讓你消耗。" : "適合在規則清楚、資源能銜接的環境發展。與其同時扛下全部工作，不如讓專業、執行與資源各有負責人。" },
+        { heading: "創業與合作", body: structure.strength === "strong" ? "若要創業，權責與分帳必須先寫清楚；不建議只因感情或交情就做五五合夥。你更適合自己掌握核心，再用合作補足資源。" : "若要創業，先確認團隊、現金流與執行支援是否到位。合適的合作能讓你承接更大機會，但不適合在資源不足時獨自硬撐。" },
+        { heading: "目前發展階段", body: currentLuckOutlook?.summary || "目前仍在起運前，先建立能力與資源基礎，比急著擴大更重要。" },
+        { heading: `${targetYear} 年工作重點`, body: `${currentYear.trend} 可把重心放在「${currentYear.attention}」，先完成最重要的一件事。` },
+      ]),
+    paidChapter("04", "財運與財富模式",
+      moneyMode(chart, structure),
+      [
+        { heading: "主要賺錢方式", body: moneyMode(chart, structure) },
+        { heading: "守財與風險", body: structure.strength === "strong" ? "收入增加時，最需要防的是合夥分帳、人情支出、重複投入與同時開太多項目。真正的財富差異在於最後能留下多少。" : "規模擴張前要先看現金流、時間與團隊承接能力。收入看起來增加，但如果成本、責任與週轉一起放大，最後仍可能留不住錢。" },
+        ...(moneyYears.length ? moneyYears.map(({ year, candidate }) => ({ heading: `${year} 年財務訊號`, body: candidate.detail })) : [{ heading: "近四年財務節奏", body: "目前四年內沒有單獨被財星強烈引動的年份，收入仍以事業成果與原有方向的累積為主，不宜只等待一次性的偏財機會。" }]),
+      ]),
+    paidChapter("05", "感情、婚姻與伴侶",
+      relationship.style,
+      [
+        { heading: "你的感情模式", body: relationship.style },
+        { heading: "關係穩定度", body: relationship.interaction },
+        { heading: "現實相處重點", body: "感情好壞不能只看一個桃花或一個夫妻宮。真正要確認的是：對方帶來的是支持還是壓力、生活安排能否落地，以及重要年份裡雙方是否願意把問題說清楚。" },
+        ...(relationshipYears.length ? relationshipYears.map(({ year, candidate }) => ({ heading: `${year} 年感情訊號`, body: candidate.detail })) : [{ heading: "近期感情節奏", body: "近四年感情不是最強的主引動，關係變化更可能跟工作、居住安排或責任調整一起出現。" }]),
+      ]),
+    paidChapter("06", "大運人生走勢",
+      currentLuck ? `你目前在${currentLuck.pillar}大運（${currentLuck.startDate} 至 ${currentLuck.endDate}）。${currentLuckOutlook?.summary || ""}` : "你目前尚未進入第一步大運。",
+      chart.majorLuckCycles.map((cycle) => ({
+        heading: `${cycle.startDate.slice(0, 4)}—${cycle.endDate.slice(0, 4)} · ${cycle.pillar}${cycle.isCurrent ? "（目前）" : ""}`,
+        body: luckOutlooks.find((item) => item.index === cycle.index)?.summary || "這一步大運需要回到原局喜忌與實際生活階段判斷。",
+      }))),
+    paidChapter("07", "關鍵流年與近期機會",
+      `大運決定十年環境，流年負責把具體事件引動出來。以下直接列出 ${targetYear - 3} 至 ${targetYear + 4} 年最明顯的主題。`,
+      yearSections(chart, structure, targetYear - 3, 8)),
+    paidChapter("08", "人生重點總結",
+      `你的命盤重點不是單一吉凶，而是如何把「${features[0]?.title || "命局主軸"}」用在對的環境與時間。`,
+      [
+        { heading: "最能發揮的優勢", body: features.slice(0, 2).map((feature) => `${feature.title}：${feature.body}`).join(" ") },
+        { heading: "最需要處理的課題", body: `${dominantLanguage(structure)} ${relationship.interaction}` },
+        { heading: "目前最重要的選擇", body: `${currentYear.trend} 今年先處理${currentYear.attention}，不要讓次要事情分散資源。` },
+        { heading: "接下來的方向", body: currentLuckOutlook?.summary || "先建立穩定基礎與清楚方向，等大運環境轉強時再放大成果。" },
+      ]),
+  ];
+
+  return {
+    generatedAt: new Date().toISOString(),
+    ruleVersion: "藏易閣個人規則庫 V1.0",
+    chapters,
+  };
+}
+
 function validateChart(chart) {
   if (!chart || typeof chart !== "object") throw new Error("缺少命盤資料。");
   const pillarPattern = /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/;
@@ -397,7 +545,17 @@ function validateChart(chart) {
     if (!pillarPattern.test(chart[key])) throw new Error("命盤格式不正確。");
   }
   if (!chart.input || !["male", "female"].includes(chart.input.gender)) throw new Error("性別資料不正確。");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(chart.input.birthDate || "") || !/^\d{2}:\d{2}$/.test(chart.input.birthTime || "")) throw new Error("出生日期或時間格式不正確。");
+  if (!String(chart.input.birthLocation || "").trim() || String(chart.input.birthLocation).length > 120) throw new Error("出生地資料不正確。");
+  if (!String(chart.input.timezone || "").trim() || String(chart.input.timezone).length > 80) throw new Error("時區資料不正確。");
+  if (!Number.isFinite(chart.input.latitude) || !Number.isFinite(chart.input.longitude)) throw new Error("出生地座標不正確。");
   if (!Array.isArray(chart.majorLuckCycles) || chart.majorLuckCycles.length < 8) throw new Error("大運資料不完整。");
+  if (chart.calculationStatus !== "verified" || chart.dayMaster !== chart.dayPillar[0]) throw new Error("命盤驗證狀態不正確。");
+}
+
+export function validatePrivateChart(chart) {
+  validateChart(chart);
+  return true;
 }
 
 export function analyzePrivateChart(chart, targetYear = new Date().getFullYear()) {

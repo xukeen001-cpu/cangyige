@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { calculateBazi } from "../src/lib/bazi/engine";
 // This server-only module intentionally has no browser-facing TypeScript declaration.
 // @ts-expect-error server-private JavaScript module
-import { analyzePrivateChart, __privateTestOnly } from "./private-analysis.mjs";
+import { analyzePaidChart, analyzePrivateChart, __privateTestOnly } from "./private-analysis.mjs";
 
 const chart = calculateBazi({
   birthDate: "1994-05-24",
@@ -46,5 +46,35 @@ describe("服務端私人規則分析", () => {
     expect(report.currentYear.opportunity).toBeTruthy();
     expect(report.currentYear.risk).toBeTruthy();
     expect(report.currentYear.attention).toBeTruthy();
+  });
+
+  it("399 命書使用本次命盤與既有規則產生八章實際內容", () => {
+    const paid = analyzePaidChart(chart, 2026);
+    const serialized = JSON.stringify(paid);
+    expect(paid.chapters).toHaveLength(8);
+    expect(paid.chapters.every((chapter: { lead: string; sections: unknown[] }) => chapter.lead.length >= 20 && chapter.sections.length >= 3)).toBe(true);
+    expect(serialized).toContain("甲戌、己巳、庚戌、庚辰");
+    expect(serialized).toContain("壬申大運");
+    expect(serialized).toContain("魁罡結構");
+    expect(serialized).not.toMatch(/等待命盤|待補規則|假資料|placeholder/i);
+  });
+
+  it("不同命盤不會得到同一份固定文案", () => {
+    const otherChart = calculateBazi({
+      birthDate: "1990-01-01",
+      birthTime: "12:00",
+      birthLocation: "臺灣臺北",
+      latitude: 25.033,
+      longitude: 121.5654,
+      timezone: "Asia/Taipei",
+      gender: "female",
+      useTrueSolarTime: true,
+      targetYear: 2026,
+      coordinateSource: "city-center",
+    });
+    const first = JSON.stringify(analyzePaidChart(chart, 2026));
+    const second = JSON.stringify(analyzePaidChart(otherChart, 2026));
+    expect(second).toContain(`${otherChart.yearPillar}、${otherChart.monthPillar}、${otherChart.dayPillar}、${otherChart.hourPillar}`);
+    expect(second).not.toBe(first);
   });
 });

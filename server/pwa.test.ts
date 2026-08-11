@@ -8,6 +8,9 @@ describe("可安裝 PWA", () => {
   const html = readFileSync(resolve("index.html"), "utf8");
   const customerCopy = [
     readFileSync(resolve("src/App.tsx"), "utf8"),
+    readFileSync(resolve("src/components/BirthChartForm.tsx"), "utf8"),
+    readFileSync(resolve("src/pages/CommercePages.tsx"), "utf8"),
+    readFileSync(resolve("src/lib/chart-session.ts"), "utf8"),
     readFileSync(resolve("src/pages/AdminRedemptionsPage.tsx"), "utf8"),
     readFileSync(resolve("src/components/InstallAppButton.tsx"), "utf8"),
     readFileSync(resolve("src/lib/report/consultation.ts"), "utf8"),

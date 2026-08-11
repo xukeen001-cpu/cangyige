@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
+import { BirthChartForm } from "../components/BirthChartForm";
+import type { BaziResult } from "../lib/bazi/types";
+import {
+  clearCurrentChart,
+  currentChartToken,
+  loadCurrentChart,
+  saveCurrentChart,
+  type SavedChartSummary,
+} from "../lib/chart-session";
 
 const LINE_URL = "https://line.me/R/ti/p/@445vswqi";
+const REPORT_TOKEN_KEY = "zangyige-book-session";
 
 const BOOK_CHAPTERS = [
   { number: "01", title: "命盤總覽", detail: "四柱、五行、十神、日主與命局重點", coverage: "現有規則可支援" },
@@ -62,8 +72,69 @@ export function PageShell({ children }: { children: React.ReactNode }) {
   return <div className="app-shell commerce-shell"><CommerceHeader /><main>{children}</main><CommerceFooter /></div>;
 }
 
+function useSavedChart() {
+  const [chart, setChart] = useState<SavedChartSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    loadCurrentChart()
+      .then(setChart)
+      .catch((cause) => setError(cause instanceof Error ? cause.message : "無法讀取目前命盤。"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const create = async (result: BaziResult) => {
+    setLoading(true);
+    setError("");
+    try {
+      setChart(await saveCurrentChart(result));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "命盤保存失敗，請稍後再試。");
+      throw cause;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const change = () => {
+    clearCurrentChart();
+    setChart(null);
+    setError("");
+    window.setTimeout(() => document.getElementById("book-birth-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
+
+  return { chart, loading, error, create, change };
+}
+
+function ChartConfirmation({ chart, onChange, children }: { chart: SavedChartSummary; onChange: () => void; children?: React.ReactNode }) {
+  return (
+    <div className="chart-confirmation-card">
+      <div className="chart-ready-heading"><span>✓</span><div><strong>您的命盤資料已準備完成</strong><small>後續會使用這一份命盤，不需要再次輸入出生資料。</small></div></div>
+      <dl>
+        <div><dt>出生日期</dt><dd>{chart.birthDate}</dd></div>
+        <div><dt>出生時間</dt><dd>{chart.birthTime}</dd></div>
+        <div><dt>性別</dt><dd>{chart.gender === "male" ? "男" : "女"}</dd></div>
+        <div><dt>出生地</dt><dd>{chart.birthLocation}</dd></div>
+        <div><dt>真太陽時</dt><dd>{chart.trueSolarTime ? chart.trueSolarTime.slice(11, 16) : "未採用"}</dd></div>
+        <div><dt>四柱</dt><dd>{chart.yearPillar}　{chart.monthPillar}　{chart.dayPillar}　{chart.hourPillar}</dd></div>
+      </dl>
+      <small className="chart-reference">命盤資料代號：{chart.reference}</small>
+      <div className="chart-confirmation-actions">
+        {children}
+        <button className="outline-button" type="button" onClick={onChange}>更換命盤</button>
+      </div>
+    </div>
+  );
+}
+
 export function ProductPage() {
-  const purchaseMessage = "我要購買《藏易閣 八字命書》NT$399，請提供人工匯款說明。";
+  const saved = useSavedChart();
+  const purchaseMessage = `我要購買《藏易閣 八字命書》NT$399，請提供人工匯款說明。${saved.chart ? `\n命盤資料代號：${saved.chart.reference}` : ""}`;
+  const beginPurchase = () => {
+    if (saved.chart) openLine(purchaseMessage);
+    else document.getElementById("book-birth-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   return (
     <PageShell>
       <section className="commerce-hero product-hero">
@@ -73,12 +144,30 @@ export function ProductPage() {
           <p>不是把免費內容拉長，而是把命盤、大運、流年與人生時間軸整理成可閱讀、可保存的完整命書。</p>
           <div className="product-price"><strong>NT$399</strong><span>一次購買 · 網頁命書 · PDF 版型</span></div>
           <div className="commerce-actions">
-            <button className="primary-button" type="button" onClick={() => openLine(purchaseMessage)}>到 LINE 取得付款說明 <span>→</span></button>
+            <button className="primary-button" type="button" onClick={beginPurchase}>{saved.chart ? "到 LINE 取得付款說明" : "先準備我的命盤"} <span>→</span></button>
             <a className="outline-link" href="/redeem">我已有兌換碼</a>
           </div>
           <small className="commerce-note">付款採人工銀行匯款。銀行帳號只由 LINE 官方帳號提供，不寫在公開網站中。</small>
         </div>
         <div className="book-cover" aria-label="藏易閣八字命書封面示意"><span>藏易閣</span><strong>八字<br />命書</strong><small>命盤 · 大運 · 流年 · 人生時間軸</small></div>
+      </section>
+
+      <section className="commerce-section chart-gate-section" id="current-chart">
+        {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取目前命盤…</strong></div>}
+        {!saved.loading && saved.chart && <ChartConfirmation chart={saved.chart} onChange={saved.change}>
+          <button className="primary-button" type="button" onClick={() => openLine(purchaseMessage)}>確認使用此命盤 <span>→</span></button>
+        </ChartConfirmation>}
+        {!saved.loading && !saved.chart && <BirthChartForm
+          compact
+          sectionId="book-birth-form"
+          resultScrollId="current-chart"
+          kicker="準備命盤"
+          title="只需輸入一次出生資料"
+          description="若你是從 LINE 直接進入，請在這裡完成排盤；之後付款與兌換都會沿用同一份命盤。"
+          submitLabel="排盤並使用這份資料"
+          onResult={saved.create}
+        />}
+        {saved.error && <p className="form-error chart-gate-error" role="alert">{saved.error}</p>}
       </section>
 
       <section className="commerce-section">
@@ -94,7 +183,7 @@ export function ProductPage() {
           <li><strong>03</strong><span>確認後取得一筆訂單專用、一次性兌換碼。</span></li>
           <li><strong>04</strong><span>回網站輸入兌換碼，進入網頁命書與 PDF 版型。</span></li>
         </ol>
-        <button className="primary-button" type="button" onClick={() => openLine(purchaseMessage)}>複製購買訊息並加入 LINE <span>→</span></button>
+        <button className="primary-button" type="button" onClick={beginPurchase}>{saved.chart ? "複製購買訊息並加入 LINE" : "先完成出生資料"} <span>→</span></button>
       </section>
     </PageShell>
   );
@@ -105,31 +194,43 @@ interface ReportSession {
   expiresAt: string;
   product: string;
   chapters: string[];
+  chart: SavedChartSummary;
+  report: {
+    generatedAt: string;
+    ruleVersion: string;
+    chapters: Array<{
+      number: string;
+      title: string;
+      lead: string;
+      sections: Array<{ heading: string; body: string }>;
+    }>;
+  };
 }
 
 function BookWorkspace({ session }: { session: ReportSession }) {
   return (
     <section className="book-workspace">
       <div className="workspace-heading"><div><span className="status-pill">兌換成功</span><h1>《藏易閣 八字命書》</h1><p>命書資格已解鎖，有效至 {session.expiresAt.slice(0, 10)}。</p></div><button type="button" className="outline-button" onClick={() => window.print()}>列印／另存 PDF</button></div>
-      <div className="report-framework-note"><strong>命書生成框架已就緒</strong><p>請先完成免費排盤並將命盤資料交給藏易閣。系統只會依既有規則產生章節；規則不足的部分會標示「待補充規則」，不自行編造結論。</p><a href="/#birth-form">前往免費排盤 →</a></div>
-      <div className="book-report-pages">{BOOK_CHAPTERS.map((chapter) => <article key={chapter.number}><header><span>{chapter.number}</span><h2>{chapter.title}</h2></header><p>{chapter.detail}</p><div className="report-placeholder">等待命盤資料與對應規則生成</div></article>)}</div>
+      <div className="report-framework-note"><strong>本命書已使用你的實際命盤生成</strong><p>{session.chart.birthDate} {session.chart.birthTime}，{session.chart.birthLocation}，四柱為 {session.chart.yearPillar}、{session.chart.monthPillar}、{session.chart.dayPillar}、{session.chart.hourPillar}。內容由服務端既有八字規則庫逐層判斷，不使用固定示例。</p></div>
+      <div className="book-report-pages">{session.report.chapters.map((chapter) => <article key={chapter.number}><header><span>{chapter.number}</span><h2>{chapter.title}</h2></header><p className="paid-chapter-lead">{chapter.lead}</p><div className="paid-chapter-sections">{chapter.sections.map((section) => <section key={section.heading}><h3>{section.heading}</h3><p>{section.body}</p></section>)}</div></article>)}</div>
     </section>
   );
 }
 
 export function RedeemPage() {
+  const saved = useSavedChart();
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [message, setMessage] = useState("");
   const [session, setSession] = useState<ReportSession | null>(null);
 
   useEffect(() => {
-    const token = sessionStorage.getItem("zangyige-book-session");
+    const token = localStorage.getItem(REPORT_TOKEN_KEY);
     if (!token) return;
-    fetch(`/api/report-session?token=${encodeURIComponent(token)}`, { headers: { Accept: "application/json" } })
+    fetch("/api/report-session", { headers: { Accept: "application/json", "X-Report-Token": token } })
       .then(async (response) => response.ok ? response.json() : Promise.reject())
       .then((result) => setSession({ ...result, token }))
-      .catch(() => sessionStorage.removeItem("zangyige-book-session"));
+      .catch(() => localStorage.removeItem(REPORT_TOKEN_KEY));
   }, []);
 
   const redeem = async (event: React.FormEvent) => {
@@ -137,10 +238,12 @@ export function RedeemPage() {
     setStatus("loading");
     setMessage("");
     try {
-      const response = await fetch("/api/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+      const chartToken = currentChartToken();
+      if (!chartToken || !saved.chart) throw new Error("請先確認出生資料並完成排盤，再輸入兌換碼。");
+      const response = await fetch("/api/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, chartToken }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "兌換失敗，請聯絡客服。");
-      sessionStorage.setItem("zangyige-book-session", payload.token);
+      localStorage.setItem(REPORT_TOKEN_KEY, payload.token);
       setSession(payload);
       setCode("");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -157,13 +260,28 @@ export function RedeemPage() {
   return (
     <PageShell>
       <section className="redeem-layout">
-        <div className="redeem-copy"><span className="section-kicker">一次性兌換</span><h1>輸入你的<br />命書兌換碼</h1><p>付款經人工確認後，客服會從藏易閣官方 LINE 發送兌換碼。一筆訂單一碼，成功兌換後不能再次使用。</p><ul><li>完整代碼不會公開顯示</li><li>資料庫只保存不可逆雜湊</li><li>兌換後建立 30 天命書工作階段</li></ul></div>
-        <form className="redeem-card" onSubmit={redeem}>
-          <label>兌換碼<input autoCapitalize="characters" autoComplete="off" placeholder="ZY-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} /></label>
-          {message && <p className="form-error" role="alert">{message}</p>}
-          <button className="primary-button full-button" disabled={status === "loading" || !code.trim()}>{status === "loading" ? "正在驗證…" : "兌換完整命書"}</button>
-          <button className="support-link" type="button" onClick={() => openLine("我的《藏易閣 八字命書》兌換碼需要客服協助。")}>兌換碼有問題？聯絡真人客服</button>
-        </form>
+        <div className="redeem-copy"><span className="section-kicker">一次性兌換</span><h1>{saved.chart ? <>確認命盤<br />輸入兌換碼</> : <>先準備命盤<br />再輸入兌換碼</>}</h1><p>付款經人工確認後，客服會從藏易閣官方 LINE 發送兌換碼。一筆訂單一碼，只能綁定一份命盤並生成一次完整命書。</p><ul><li>不用複製或貼上命盤文字</li><li>兌換碼與這份命盤一對一綁定</li><li>兌換後建立 30 天命書工作階段</li></ul></div>
+        <div className="redeem-flow-column">
+          {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取目前命盤…</strong></div>}
+          {!saved.loading && !saved.chart && <BirthChartForm
+            compact
+            sectionId="book-birth-form"
+            resultScrollId=""
+            kicker="尚未找到命盤"
+            title="請先輸入出生資料"
+            description="系統會自動排盤並保存；下一步只需輸入客服提供的兌換碼。"
+            submitLabel="排盤並繼續兌換"
+            onResult={saved.create}
+          />}
+          {!saved.loading && saved.chart && <ChartConfirmation chart={saved.chart} onChange={saved.change} />}
+          {saved.error && <p className="form-error" role="alert">{saved.error}</p>}
+          {saved.chart && <form className="redeem-card" onSubmit={redeem}>
+            <label>兌換碼<input autoCapitalize="characters" autoComplete="off" placeholder="ZY-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} /></label>
+            {message && <p className="form-error" role="alert">{message}</p>}
+            <button className="primary-button full-button" disabled={status === "loading" || !code.trim()}>{status === "loading" ? "正在驗證並產生命書…" : "兌換並產生完整命書"}</button>
+            <button className="support-link" type="button" onClick={() => openLine("我的《藏易閣 八字命書》兌換碼需要客服協助。")}>兌換碼有問題？聯絡真人客服</button>
+          </form>}
+        </div>
       </section>
     </PageShell>
   );

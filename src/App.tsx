@@ -1,41 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { CITY_LOCATIONS, COUNTRIES, citiesForCountry, type CityLocation } from "./data/cities";
-import { calculateBazi } from "./lib/bazi/engine";
-import { runEngineAcceptance } from "./lib/bazi/acceptance";
-import type { BaziInput, BaziResult } from "./lib/bazi/types";
+import type { BaziResult } from "./lib/bazi/types";
 import { buildConsultationSummary } from "./lib/report/consultation";
 import { requestPrivateReport } from "./lib/report/api";
 import type { CurrentYearSummary, FeedbackValue, LuckOutlook, PrivateReport, PublicFeature, YearReview } from "./lib/report/types";
 import InstallAppButton from "./components/InstallAppButton";
+import { BirthChartForm } from "./components/BirthChartForm";
+import { saveCurrentChart } from "./lib/chart-session";
 import { ConsultationLandingPage, ProductPage, RedeemPage } from "./pages/CommercePages";
 import { AdminRedemptionsPage } from "./pages/AdminRedemptionsPage";
 
 const CURRENT_YEAR = new Date().getFullYear();
-const ENGINE_ACCEPTANCE = runEngineAcceptance();
-const DEFAULT_COUNTRY = "臺灣";
-const DEFAULT_CITY = "臺南市";
-
-interface FormState {
-  year: string;
-  month: string;
-  day: string;
-  time: string;
-  country: string;
-  city: string;
-  gender: "male" | "female";
-  useTrueSolarTime: boolean;
-}
-
-const emptyForm: FormState = {
-  year: "",
-  month: "",
-  day: "",
-  time: "",
-  country: DEFAULT_COUNTRY,
-  city: DEFAULT_CITY,
-  gender: "male",
-  useTrueSolarTime: true,
-};
 
 const consultationTopics = [
   "今年會不會換工作",
@@ -59,10 +33,6 @@ const serviceTopicMap: Record<string, string> = {
 
 function pad(value: string) {
   return value.padStart(2, "0");
-}
-
-function cityFor(form: FormState): CityLocation | undefined {
-  return CITY_LOCATIONS.find((item) => item.country === form.country && item.city === form.city);
 }
 
 function customerCode() {
@@ -113,103 +83,6 @@ function Hero() {
         <div className="pillar-demo pillar-demo-three"><small>日柱</small><strong>庚</strong><strong>戌</strong></div>
         <div className="pillar-demo pillar-demo-four"><small>時柱</small><strong>庚</strong><strong>辰</strong></div>
       </div>
-    </section>
-  );
-}
-
-function BirthForm({ onResult }: { onResult: (result: BaziResult) => void }) {
-  const [form, setForm] = useState<FormState>(emptyForm);
-  const [error, setError] = useState("");
-  const location = cityFor(form);
-  const countryCities = citiesForCountry(form.country);
-
-  const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {
-    setForm((current) => ({ ...current, [key]: value }));
-    setError("");
-  };
-
-  const changeCountry = (country: string) => {
-    const city = citiesForCountry(country)[0];
-    setForm((current) => ({ ...current, country, city: city?.city ?? "" }));
-    setError("");
-  };
-
-  const useDemo = () => {
-    setForm({
-      year: "1994", month: "5", day: "24", time: "08:35",
-      country: "臺灣", city: "臺南市", gender: "male", useTrueSolarTime: true,
-    });
-    setError("");
-  };
-
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!ENGINE_ACCEPTANCE.passed) {
-      setError("排盤引擎未通過 1994 臺南固定命例驗收，系統已停止生成後續命書。請聯絡管理員檢查版本。");
-      return;
-    }
-    if (!form.year || !form.month || !form.day || !form.time || !location) {
-      setError("請完整填寫出生日期、時間和城市。");
-      return;
-    }
-    const input: BaziInput = {
-      birthDate: `${form.year}-${pad(form.month)}-${pad(form.day)}`,
-      birthTime: form.time,
-      birthLocation: `${form.country}${form.city}`,
-      latitude: location.latitude,
-      longitude: location.longitude,
-      timezone: location.timezone,
-      gender: form.gender,
-      useTrueSolarTime: form.useTrueSolarTime,
-      targetYear: CURRENT_YEAR,
-      coordinateSource: "city-center",
-    };
-    try {
-      const result = calculateBazi(input);
-      onResult(result);
-      setTimeout(() => scrollToId("free-report"), 80);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "排盤失敗，請檢查輸入資料。");
-    }
-  };
-
-  return (
-    <section className="form-section" id="birth-form">
-      <div className="section-heading centered">
-        <span className="section-kicker">第一步</span>
-        <h2>填寫出生資料</h2>
-        <p>第一版僅接受國曆／公曆。時間越準確，節氣與時柱判斷越可靠。</p>
-      </div>
-      <form className="birth-card" onSubmit={submit} noValidate>
-        <div className="form-card-topline">
-          <span>國曆出生資料</span>
-          <button type="button" className="text-button" onClick={useDemo}>填入臺南驗收示例</button>
-        </div>
-        <div className="form-grid date-grid">
-          <label>出生年份<input inputMode="numeric" min="1901" max="2100" placeholder="例如 1994" value={form.year} onChange={(event) => update("year", event.target.value)} /></label>
-          <label>出生月份<select value={form.month} onChange={(event) => update("month", event.target.value)}><option value="">月份</option>{Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} 月</option>)}</select></label>
-          <label>出生日期<select value={form.day} onChange={(event) => update("day", event.target.value)}><option value="">日期</option>{Array.from({ length: 31 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} 日</option>)}</select></label>
-          <label>出生時間<input type="time" value={form.time} onChange={(event) => update("time", event.target.value)} /></label>
-        </div>
-        <div className="form-grid location-grid">
-          <label>出生國家或地區<select value={form.country} onChange={(event) => changeCountry(event.target.value)}>{COUNTRIES.map((country) => <option key={country}>{country}</option>)}</select></label>
-          <label>出生城市<select value={form.city} onChange={(event) => update("city", event.target.value)}>{countryCities.map((city) => <option key={city.city}>{city.city}</option>)}</select></label>
-        </div>
-        {location && <div className="location-detected"><span>✓</span> 已自動採用 {location.city} 市中心座標 {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} 與歷史時區 {location.timezone}</div>}
-        <fieldset className="choice-field">
-          <legend>性別</legend>
-          <label className={form.gender === "male" ? "selected" : ""}><input type="radio" name="gender" checked={form.gender === "male"} onChange={() => update("gender", "male")} />男</label>
-          <label className={form.gender === "female" ? "selected" : ""}><input type="radio" name="gender" checked={form.gender === "female"} onChange={() => update("gender", "female")} />女</label>
-        </fieldset>
-        <label className="solar-toggle">
-          <input type="checkbox" checked={form.useTrueSolarTime} onChange={(event) => update("useTrueSolarTime", event.target.checked)} />
-          <span className="toggle-track"><i /></span>
-          <span><strong>採用真太陽時</strong><small>系統會根據出生地點修正當地實際太陽時間，使時柱計算更加準確。</small></span>
-        </label>
-        {error && <div className="form-error" role="alert">{error}</div>}
-        <button className="primary-button submit-button" type="submit">生成我的免費命書 <span>→</span></button>
-        <p className="form-privacy">點擊生成後，資料會交給同站私人規則服務即時分析；服務不建立客戶檔案，也不長期保存出生資料。</p>
-      </form>
     </section>
   );
 }
@@ -323,6 +196,24 @@ async function copyText(text: string) {
   area.remove();
 }
 
+function BookUpgradeSection({ ready, error }: { ready: boolean; error: string }) {
+  return (
+    <section className="book-upgrade-card" aria-labelledby="book-upgrade-title">
+      <div>
+        <span className="section-kicker">完整八字命書</span>
+        <h2 id="book-upgrade-title">想把事業、財運、感情與未來年份完整看完？</h2>
+        <p>{ready
+          ? "這份命盤已經準備完成。前往 NT$399 命書後會自動帶入，不需要再次填寫出生資料。"
+          : "系統正在準備同一份命盤，完成後即可直接接續 NT$399 命書。"}</p>
+        {error && <small className="book-upgrade-error">{error}</small>}
+      </div>
+      {ready
+        ? <a className="primary-button" href="/product">解鎖 NT$399 完整八字命書 <span>→</span></a>
+        : <button className="primary-button" type="button" disabled>正在準備命盤…</button>}
+    </section>
+  );
+}
+
 function ConsultationSection({ chart, feedback, initialTopic, code }: { chart: BaziResult; feedback: Record<number, FeedbackValue>; initialTopic: string; code: string }) {
   const [topic, setTopic] = useState(initialTopic || consultationTopics[0]);
   const [question, setQuestion] = useState("");
@@ -382,6 +273,8 @@ function Footer() {
 
 function HomeApp() {
   const [chart, setChart] = useState<BaziResult | null>(null);
+  const [chartSaved, setChartSaved] = useState(false);
+  const [chartSaveError, setChartSaveError] = useState("");
   const [report, setReport] = useState<PrivateReport | null>(null);
   const [analysisLoading, setAnalysisLoading] = useState(false);
   const [analysisError, setAnalysisError] = useState("");
@@ -391,6 +284,8 @@ function HomeApp() {
 
   const handleResult = async (result: BaziResult) => {
     setChart(result);
+    setChartSaved(false);
+    setChartSaveError("");
     setReport(null);
     setAnalysisError("");
     setAnalysisLoading(true);
@@ -398,13 +293,15 @@ function HomeApp() {
     setServiceTopic("");
     codeRef.current = customerCode();
     sessionStorage.removeItem("bazi-mingshu-feedback");
-    try {
-      setReport(await requestPrivateReport(result));
-    } catch (cause) {
-      setAnalysisError(cause instanceof Error ? cause.message : "私人規則分析服務暫時不可用。");
-    } finally {
-      setAnalysisLoading(false);
-    }
+    const [saved, analyzed] = await Promise.allSettled([
+      saveCurrentChart(result),
+      requestPrivateReport(result),
+    ]);
+    if (saved.status === "fulfilled") setChartSaved(true);
+    else setChartSaveError(saved.reason instanceof Error ? saved.reason.message : "命盤暫時無法保存，請稍後重新排盤。");
+    if (analyzed.status === "fulfilled") setReport(analyzed.value);
+    else setAnalysisError(analyzed.reason instanceof Error ? analyzed.reason.message : "私人規則分析服務暫時不可用。");
+    setAnalysisLoading(false);
   };
 
   const handleFeedback = (year: number, value: FeedbackValue) => {
@@ -425,7 +322,7 @@ function HomeApp() {
       <Header />
       <main>
         <Hero />
-        <BirthForm onResult={handleResult} />
+        <BirthChartForm onResult={handleResult} />
         {chart && <div className="report-wrap" id="free-report">
           <ChartOverview chart={chart} />
           {analysisLoading && <div className="analysis-state"><span className="analysis-spinner" /><div><strong>正在按老師規則逐層判斷</strong><small>先定原局強弱與喜忌，再核對大運和每一年，不使用通用文案套結果。</small></div></div>}
@@ -435,8 +332,9 @@ function HomeApp() {
             <LuckTimeline chart={chart} outlooks={report.luckOutlooks} />
             <PastReviews reviews={report.pastReviews} feedback={feedback} onFeedback={handleFeedback} />
             <CurrentYear summary={report.currentYear} onService={handleService} />
-            <ConsultationSection chart={chart} feedback={feedback} initialTopic={serviceTopic} code={codeRef.current} />
           </>}
+          <BookUpgradeSection ready={chartSaved} error={chartSaveError} />
+          {report && <ConsultationSection chart={chart} feedback={feedback} initialTopic={serviceTopic} code={codeRef.current} />}
         </div>}
         {!chart && <HowItWorks />}
       </main>

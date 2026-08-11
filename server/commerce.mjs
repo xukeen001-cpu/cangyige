@@ -1,3 +1,5 @@
+import { analyzePaidChart, validatePrivateChart } from "./private-analysis.mjs";
+
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BOOK_CHAPTERS = [
   "01 命盤總覽",
@@ -14,6 +16,8 @@ const memoryCodes = new Map();
 const memorySessions = new Map();
 const memoryAppointments = new Map();
 const memoryAdmins = new Map();
+const memoryCharts = new Map();
+const memoryReports = new Map();
 
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -65,6 +69,10 @@ async function codeHash(env, rawCode) {
 
 async function sessionHash(env, token) {
   return sha256(`session:${env.REDEMPTION_PEPPER}:${token}`);
+}
+
+async function chartTokenHash(env, token) {
+  return sha256(`chart:${env.REDEMPTION_PEPPER}:${token}`);
 }
 
 function safeText(value, maxLength) {
@@ -140,6 +148,125 @@ async function readJson(request) {
   return text ? JSON.parse(text) : {};
 }
 
+async function purgeExpiredCommerceData(env) {
+  const now = nowIso();
+  if (!env.DB) {
+    for (const [hash, session] of memorySessions) {
+      if (session.expiresAt <= now) memorySessions.delete(hash);
+    }
+    const expiredChartIds = new Set();
+    for (const [hash, record] of memoryCharts) {
+      if (record.expiresAt <= now) {
+        expiredChartIds.add(record.id);
+        memoryCharts.delete(hash);
+      }
+    }
+    for (const [redemptionId, report] of memoryReports) {
+      if (expiredChartIds.has(report.chartId)) memoryReports.delete(redemptionId);
+    }
+    for (const code of memoryCodes.values()) {
+      if (expiredChartIds.has(code.chartId)) delete code.chartId;
+    }
+    return;
+  }
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM report_sessions WHERE expires_at <= ?").bind(now),
+    env.DB.prepare("DELETE FROM book_reports WHERE chart_id IN (SELECT id FROM chart_records WHERE expires_at <= ?)").bind(now),
+    env.DB.prepare("UPDATE redemption_codes SET chart_id = NULL WHERE chart_id IN (SELECT id FROM chart_records WHERE expires_at <= ?)").bind(now),
+    env.DB.prepare("DELETE FROM chart_records WHERE expires_at <= ?").bind(now),
+  ]);
+}
+
+function summarizeChart(id, chart, expiresAt) {
+  return {
+    id,
+    reference: id,
+    birthDate: chart.input.birthDate,
+    birthTime: chart.input.birthTime,
+    birthLocation: chart.input.birthLocation,
+    gender: chart.input.gender,
+    timezone: chart.input.timezone,
+    useTrueSolarTime: chart.input.useTrueSolarTime,
+    trueSolarTime: chart.trueSolarTime,
+    yearPillar: chart.yearPillar,
+    monthPillar: chart.monthPillar,
+    dayPillar: chart.dayPillar,
+    hourPillar: chart.hourPillar,
+    dayMaster: chart.dayMaster,
+    currentMajorLuck: chart.currentMajorLuck?.pillar || null,
+    currentAnnualCycle: chart.currentAnnualCycle?.pillar || "",
+    expiresAt,
+  };
+}
+
+async function chartFingerprint(chart) {
+  return sha256(JSON.stringify({
+    input: chart.input,
+    standardTime: chart.standardTime,
+    trueSolarTime: chart.trueSolarTime,
+    pillars: [chart.yearPillar, chart.monthPillar, chart.dayPillar, chart.hourPillar],
+    luckStartDate: chart.luckStartDate,
+    majorLuckCycles: chart.majorLuckCycles,
+  }));
+}
+
+async function saveChart(env, chart) {
+  await purgeExpiredCommerceData(env);
+  validatePrivateChart(chart);
+  const token = randomToken();
+  const tokenHash = await chartTokenHash(env, token);
+  const id = `ZY-C-${randomString(12)}`;
+  const createdAt = nowIso();
+  const expiresAt = addDays(createdAt, 30);
+  const fingerprint = await chartFingerprint(chart);
+  const record = { id, tokenHash, fingerprint, chart, createdAt, expiresAt };
+  if (!env.DB) {
+    memoryCharts.set(tokenHash, record);
+  } else {
+    await env.DB.prepare(
+      "INSERT INTO chart_records (id, access_token_hash, chart_fingerprint, birth_date, birth_time, birth_location, timezone, gender, use_true_solar_time, chart_json, created_at, updated_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ).bind(
+      id,
+      tokenHash,
+      fingerprint,
+      chart.input.birthDate,
+      chart.input.birthTime,
+      chart.input.birthLocation,
+      chart.input.timezone,
+      chart.input.gender,
+      chart.input.useTrueSolarTime ? 1 : 0,
+      JSON.stringify(chart),
+      createdAt,
+      createdAt,
+      expiresAt,
+    ).run();
+  }
+  return { token, chart: summarizeChart(id, chart, expiresAt) };
+}
+
+async function findChart(env, token, includeExpired = false) {
+  if (!token) return null;
+  const tokenHash = await chartTokenHash(env, token);
+  const now = nowIso();
+  if (!env.DB) {
+    const record = memoryCharts.get(tokenHash);
+    if (!record || (!includeExpired && record.expiresAt <= now)) return null;
+    return record;
+  }
+  const row = await env.DB.prepare(
+    `SELECT id, chart_fingerprint AS fingerprint, chart_json AS chartJson, created_at AS createdAt, expires_at AS expiresAt
+     FROM chart_records
+     WHERE access_token_hash = ? ${includeExpired ? "" : "AND expires_at > ?"}
+     LIMIT 1`,
+  ).bind(...(includeExpired ? [tokenHash] : [tokenHash, now])).first();
+  if (!row) return null;
+  return { id: row.id, fingerprint: row.fingerprint, chart: JSON.parse(row.chartJson), createdAt: row.createdAt, expiresAt: row.expiresAt };
+}
+
+function chartTokenFromRequest(request, body = null) {
+  return safeText(body?.chartToken || request.headers.get("x-chart-token"), 200);
+}
+
 async function createRedemption(env, input = {}) {
   const rawCode = issueRawCode();
   const hash = await codeHash(env, rawCode);
@@ -159,35 +286,51 @@ async function createRedemption(env, input = {}) {
   return { rawCode, ...record };
 }
 
-async function redeemCode(env, rawCode) {
+async function redeemCode(env, rawCode, chartToken) {
   const normalized = normalizeCode(rawCode);
   if (normalized.length !== 18) return null;
+  await purgeExpiredCommerceData(env);
+  const chartRecord = await findChart(env, chartToken);
+  if (!chartRecord) throw new Error("找不到可使用的命盤資料，請先完成排盤或重新選擇命盤。");
+  const report = analyzePaidChart(chartRecord.chart);
   const hash = await codeHash(env, normalized);
   const redeemedAt = nowIso();
   const expiresAt = addDays(redeemedAt, 30);
   const token = randomToken();
   const tokenHash = await sessionHash(env, token);
   const sessionId = crypto.randomUUID();
+  const reportId = crypto.randomUUID();
 
   if (!env.DB) {
     const record = memoryCodes.get(hash);
     if (!record || record.status !== "issued") return null;
     record.status = "redeemed";
     record.redeemedAt = redeemedAt;
-    memorySessions.set(tokenHash, { id: sessionId, redemptionId: record.id, product: record.product, createdAt: redeemedAt, expiresAt });
-    return { token, expiresAt, product: record.product, chapters: BOOK_CHAPTERS };
+    record.chartId = chartRecord.id;
+    chartRecord.expiresAt = expiresAt;
+    memorySessions.set(tokenHash, { id: sessionId, redemptionId: record.id, chartId: chartRecord.id, product: record.product, createdAt: redeemedAt, expiresAt });
+    memoryReports.set(record.id, { id: reportId, redemptionId: record.id, chartId: chartRecord.id, report, createdAt: redeemedAt });
+    return { token, expiresAt, product: record.product, chapters: BOOK_CHAPTERS, chart: summarizeChart(chartRecord.id, chartRecord.chart, chartRecord.expiresAt), report };
   }
 
   const results = await env.DB.batch([
-    env.DB.prepare("UPDATE redemption_codes SET status = 'redeemed', redeemed_at = ? WHERE code_hash = ? AND status = 'issued'").bind(redeemedAt, hash),
+    env.DB.prepare("UPDATE redemption_codes SET status = 'redeemed', redeemed_at = ?, chart_id = ? WHERE code_hash = ? AND status = 'issued'").bind(redeemedAt, chartRecord.id, hash),
     env.DB.prepare(
-      "INSERT INTO report_sessions (id, redemption_id, token_hash, created_at, expires_at) SELECT ?, id, ?, ?, ? FROM redemption_codes WHERE code_hash = ? AND status = 'redeemed' AND redeemed_at = ?",
-    ).bind(sessionId, tokenHash, redeemedAt, expiresAt, hash, redeemedAt),
+      "UPDATE chart_records SET expires_at = ?, updated_at = ? WHERE id = ? AND EXISTS (SELECT 1 FROM redemption_codes WHERE code_hash = ? AND status = 'redeemed' AND redeemed_at = ? AND chart_id = ?)",
+    ).bind(expiresAt, redeemedAt, chartRecord.id, hash, redeemedAt, chartRecord.id),
+    env.DB.prepare(
+      "INSERT INTO report_sessions (id, redemption_id, chart_id, token_hash, created_at, expires_at) SELECT ?, id, ?, ?, ?, ? FROM redemption_codes WHERE code_hash = ? AND status = 'redeemed' AND redeemed_at = ? AND chart_id = ?",
+    ).bind(sessionId, chartRecord.id, tokenHash, redeemedAt, expiresAt, hash, redeemedAt, chartRecord.id),
+    env.DB.prepare(
+      "INSERT INTO book_reports (id, redemption_id, chart_id, chart_fingerprint, rule_version, report_json, created_at) SELECT ?, id, ?, ?, ?, ?, ? FROM redemption_codes WHERE code_hash = ? AND status = 'redeemed' AND redeemed_at = ? AND chart_id = ?",
+    ).bind(reportId, chartRecord.id, chartRecord.fingerprint, report.ruleVersion, JSON.stringify(report), redeemedAt, hash, redeemedAt, chartRecord.id),
   ]);
   const changed = Number(results?.[0]?.meta?.changes || 0);
-  const inserted = Number(results?.[1]?.meta?.changes || 0);
-  if (changed !== 1 || inserted !== 1) return null;
-  return { token, expiresAt, product: "book399", chapters: BOOK_CHAPTERS };
+  const chartExtended = Number(results?.[1]?.meta?.changes || 0);
+  const inserted = Number(results?.[2]?.meta?.changes || 0);
+  const reportInserted = Number(results?.[3]?.meta?.changes || 0);
+  if (changed !== 1 || chartExtended !== 1 || inserted !== 1 || reportInserted !== 1) return null;
+  return { token, expiresAt, product: "book399", chapters: BOOK_CHAPTERS, chart: summarizeChart(chartRecord.id, chartRecord.chart, expiresAt), report };
 }
 
 async function validateSession(env, token) {
@@ -197,15 +340,26 @@ async function validateSession(env, token) {
   if (!env.DB) {
     const session = memorySessions.get(hash);
     if (!session || session.expiresAt <= now) return null;
+    const chartRecord = Array.from(memoryCharts.values()).find((record) => record.id === session.chartId);
+    const storedReport = memoryReports.get(session.redemptionId);
+    if (!chartRecord || !storedReport) return null;
     session.lastUsedAt = now;
-    return { product: session.product, expiresAt: session.expiresAt, chapters: BOOK_CHAPTERS };
+    return { product: session.product, expiresAt: session.expiresAt, chapters: BOOK_CHAPTERS, chart: summarizeChart(chartRecord.id, chartRecord.chart, chartRecord.expiresAt), report: storedReport.report };
   }
   const row = await env.DB.prepare(
-    "SELECT rc.product, rs.expires_at AS expiresAt FROM report_sessions rs JOIN redemption_codes rc ON rc.id = rs.redemption_id WHERE rs.token_hash = ? AND rs.expires_at > ? AND rc.status = 'redeemed' LIMIT 1",
+    `SELECT rc.product, rs.expires_at AS expiresAt, cr.id AS chartId, cr.expires_at AS chartExpiresAt,
+            cr.chart_json AS chartJson, br.report_json AS reportJson
+     FROM report_sessions rs
+     JOIN redemption_codes rc ON rc.id = rs.redemption_id
+     JOIN chart_records cr ON cr.id = rs.chart_id
+     JOIN book_reports br ON br.redemption_id = rs.redemption_id AND br.chart_id = rs.chart_id
+     WHERE rs.token_hash = ? AND rs.expires_at > ? AND rc.status = 'redeemed'
+     LIMIT 1`,
   ).bind(hash, now).first();
   if (!row) return null;
   await env.DB.prepare("UPDATE report_sessions SET last_used_at = ? WHERE token_hash = ?").bind(now, hash).run();
-  return { product: row.product, expiresAt: row.expiresAt, chapters: BOOK_CHAPTERS };
+  const chart = JSON.parse(row.chartJson);
+  return { product: row.product, expiresAt: row.expiresAt, chapters: BOOK_CHAPTERS, chart: summarizeChart(row.chartId, chart, row.chartExpiresAt), report: JSON.parse(row.reportJson) };
 }
 
 async function saveAppointment(env, body) {
@@ -283,13 +437,25 @@ export async function handleCommerceApi(request, env) {
   if (!env?.REDEMPTION_PEPPER && path !== "/api/appointments" && !adminIdentityPath) return json({ error: "兌換服務尚未完成安全設定。" }, 503);
 
   try {
-    if (path === "/api/redeem" && request.method === "POST") {
+    if (path === "/api/charts" && request.method === "POST") {
+      if (!sameOrigin(request)) return json({ error: "請求來源不符。" }, 403);
       const body = await readJson(request);
-      const result = await redeemCode(env, body.code);
+      return json(await saveChart(env, body.chart), 201);
+    }
+    if (path === "/api/chart-session" && request.method === "GET") {
+      const result = await findChart(env, chartTokenFromRequest(request));
+      return result
+        ? json({ chart: summarizeChart(result.id, result.chart, result.expiresAt) })
+        : json({ error: "目前沒有可使用的命盤，請重新排盤。" }, 401);
+    }
+    if (path === "/api/redeem" && request.method === "POST") {
+      if (!sameOrigin(request)) return json({ error: "請求來源不符。" }, 403);
+      const body = await readJson(request);
+      const result = await redeemCode(env, body.code, chartTokenFromRequest(request, body));
       return result ? json(result) : json({ error: "兌換碼無效、已使用或已作廢。" }, 400);
     }
     if (path === "/api/report-session" && request.method === "GET") {
-      const result = await validateSession(env, url.searchParams.get("token"));
+      const result = await validateSession(env, safeText(request.headers.get("x-report-token") || url.searchParams.get("token"), 200));
       return result ? json(result) : json({ error: "命書工作階段無效或已到期。" }, 401);
     }
     if (path === "/api/appointments" && request.method === "POST") {
@@ -337,5 +503,7 @@ export const __commerceMemoryForTests = {
     memorySessions.clear();
     memoryAppointments.clear();
     memoryAdmins.clear();
+    memoryCharts.clear();
+    memoryReports.clear();
   },
 };
