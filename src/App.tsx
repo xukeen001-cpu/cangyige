@@ -8,6 +8,7 @@ import { requestPrivateReport } from "./lib/report/api";
 import type { CurrentYearSummary, FeedbackValue, LuckOutlook, PrivateReport, PublicFeature, YearReview } from "./lib/report/types";
 import InstallAppButton from "./components/InstallAppButton";
 import { ConsultationLandingPage, ProductPage, RedeemPage } from "./pages/CommercePages";
+import { AdminRedemptionsPage } from "./pages/AdminRedemptionsPage";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const ENGINE_ACCEPTANCE = runEngineAcceptance();
@@ -449,6 +450,7 @@ function App() {
   if (path === "/product") return <ProductPage />;
   if (path === "/redeem") return <RedeemPage />;
   if (path === "/consultation") return <ConsultationLandingPage />;
+  if (path === "/admin/redemptions") return <AdminRedemptionsPage />;
   return <HomeApp />;
 }
 

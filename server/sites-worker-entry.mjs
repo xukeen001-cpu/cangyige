@@ -49,7 +49,7 @@ export default {
       for (const [key, value] of Object.entries(securityHeaders)) headers.set(key, value);
       return new Response(response.body, { status: response.status, headers });
     }
-    if (["/api/redeem", "/api/report-session", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/redemptions")) {
+    if (["/api/redeem", "/api/report-session", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/")) {
       const response = await handleCommerceApi(request, env);
       const headers = new Headers(response.headers);
       for (const [key, value] of Object.entries(securityHeaders)) headers.set(key, value);

@@ -113,7 +113,7 @@ const server = createServer(async (request, response) => {
     }
   }
 
-  if (["/api/redeem", "/api/report-session", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/redemptions")) {
+  if (["/api/redeem", "/api/report-session", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/")) {
     try {
       const fetchRequest = await toFetchRequest(request, url);
       const fetchResponse = await handleCommerceApi(fetchRequest, {

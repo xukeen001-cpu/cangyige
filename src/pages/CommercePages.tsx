@@ -58,7 +58,7 @@ function CommerceFooter() {
   );
 }
 
-function PageShell({ children }: { children: React.ReactNode }) {
+export function PageShell({ children }: { children: React.ReactNode }) {
   return <div className="app-shell commerce-shell"><CommerceHeader /><main>{children}</main><CommerceFooter /></div>;
 }
 
@@ -215,4 +215,3 @@ export function ConsultationLandingPage() {
     </PageShell>
   );
 }
-

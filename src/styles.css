@@ -318,6 +318,67 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .appointment-success p { font-size: 12px; }
 .commerce-footer { width: min(1180px, calc(100% - 32px)); }
 
+/* 藏易閣兌換碼管理後台 */
+.admin-page { min-height: 720px; padding: 44px 0 90px; }
+.admin-entry-card { display: grid; gap: 17px; width: min(560px, 100%); margin: 42px auto; padding: 28px; color: #39524e; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
+.admin-entry-card h1 { margin: 0; color: var(--ink); font-size: clamp(31px, 8vw, 48px); }
+.admin-entry-card p { margin: 0; line-height: 1.75; }
+.admin-entry-card code { padding: 3px 6px; color: #165b55; background: #e0ece7; border-radius: 6px; font-size: 11px; }
+.admin-entry-card form, .admin-entry-card label { display: grid; gap: 9px; }
+.admin-entry-card label { color: #38534f; font-size: 12px; font-weight: 800; }
+.admin-entry-card > small { color: #7c8984; line-height: 1.6; }
+.admin-lock { display: grid; place-items: center; width: 54px; height: 54px; color: #fffaf0; background: var(--ink); border-radius: 50%; font: 900 21px "Noto Serif TC", serif; }
+.admin-login-button { display: flex; align-items: center; justify-content: space-between; text-decoration: none; }
+.admin-dashboard { display: grid; gap: 20px; }
+.admin-dashboard-head { display: flex; flex-direction: column; gap: 19px; padding: 12px 0 8px; }
+.admin-dashboard-head h1 { margin: 8px 0 11px; color: var(--ink); font-size: clamp(37px, 9vw, 65px); }
+.admin-dashboard-head p { max-width: 690px; margin: 0; color: #65736e; }
+.admin-head-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.admin-head-actions button, .admin-head-actions a { display: grid; place-items: center; min-height: 44px; padding: 9px 14px; color: var(--ink); background: transparent; border: 1px solid rgba(18,63,70,.2); border-radius: 999px; font-size: 11px; font-weight: 800; text-decoration: none; }
+.admin-create-card { display: grid; gap: 18px; padding: 23px; color: #f0f6f4; background: linear-gradient(135deg, #123f46, #165b55); border-radius: 22px; box-shadow: 0 18px 45px rgba(9,45,53,.17); }
+.admin-create-card h2 { margin: 0 0 7px; color: white; font-size: 23px; }
+.admin-create-card p { margin: 0; color: #bcd0ca; font-size: 12px; }
+.admin-create-card label { display: grid; gap: 8px; color: #dbe8e4; font-size: 11px; font-weight: 800; }
+.admin-create-card input { background: rgba(255,255,255,.97); }
+.admin-create-card .primary-button { color: var(--ink); background: #f6f0e2; }
+.issued-code-card { display: grid; gap: 18px; padding: 23px; color: #193e3d; background: #d9eee6; border: 2px solid #79bda9; border-radius: 21px; }
+.issued-code-card span { color: #397a6c; font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+.issued-code-card h2 { margin: 8px 0; overflow-wrap: anywhere; color: var(--ink); font: 900 clamp(23px, 6vw, 37px)/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .035em; }
+.issued-code-card p, .issued-code-card small { margin: 0; color: #58736c; font-size: 11px; line-height: 1.6; }
+.issued-code-actions { display: flex; flex-direction: column; gap: 8px; }
+.issued-code-actions button { min-height: 48px; }
+.admin-error { margin: 0; }
+.admin-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+.admin-stats button { display: flex; min-height: 76px; padding: 16px; align-items: center; justify-content: space-between; color: #536761; background: var(--paper); border: 1px solid var(--line); border-radius: 15px; }
+.admin-stats button.active { color: white; background: var(--ink); border-color: var(--ink); }
+.admin-stats span { font-size: 11px; font-weight: 800; }
+.admin-stats strong { font: 900 25px "Noto Serif TC", serif; }
+.admin-list-section { overflow: hidden; background: rgba(255,253,248,.78); border: 1px solid var(--line); border-radius: 22px; }
+.admin-list-heading { display: grid; gap: 15px; padding: 22px; border-bottom: 1px solid var(--line); }
+.admin-list-heading h2 { margin: 0; color: var(--ink); }
+.admin-list-heading p { margin: 5px 0 0; color: #7a8581; font-size: 11px; }
+.admin-list-heading label { display: grid; gap: 6px; color: #49635e; font-size: 10px; font-weight: 800; }
+.redemption-admin-list { display: grid; gap: 11px; padding: 12px; }
+.redemption-admin-row { display: grid; gap: 16px; padding: 18px; background: var(--paper); border: 1px solid rgba(18,63,70,.1); border-radius: 16px; }
+.redemption-code-id { display: grid; grid-template-columns: auto 1fr; gap: 7px 10px; align-items: center; }
+.redemption-code-id strong { color: var(--ink); font: 900 20px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.redemption-code-id small { grid-column: 2; color: #8b938f; font-size: 9px; }
+.admin-status { display: inline-flex; grid-row: 1 / 3; align-self: stretch; align-items: center; padding: 6px 9px; border-radius: 9px; font-size: 10px; font-weight: 900; }
+.admin-status.issued { color: #176655; background: #d8eee5; }
+.admin-status.redeemed { color: #325684; background: #dce8f5; }
+.admin-status.revoked { color: #8c4942; background: #f3dfdc; }
+.redemption-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.redemption-times p { margin: 0; padding: 10px; color: #405955; background: #f0f3ed; border-radius: 9px; font-size: 10px; }
+.redemption-times span { display: block; margin-bottom: 4px; color: #818c87; font-size: 9px; }
+.redemption-note { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.redemption-note label { display: grid; gap: 6px; color: #4a615d; font-size: 10px; font-weight: 800; }
+.redemption-note input { min-width: 0; }
+.redemption-note button, .redemption-row-actions button { min-height: 44px; padding: 9px 12px; color: var(--ink); background: #e5efeb; border: 0; border-radius: 9px; font-size: 10px; font-weight: 900; }
+.redemption-row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.redemption-row-actions button.danger { color: #8b3e38; background: #f4e3df; }
+.redemption-row-actions small { flex-basis: 100%; color: #58736c; }
+.admin-empty { padding: 45px 20px; color: #7e8984; text-align: center; }
+
 @media (min-width: 680px) {
   .date-grid { grid-template-columns: repeat(4, 1fr); }
   .location-grid { grid-template-columns: repeat(2, 1fr); }
@@ -333,6 +394,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .service-choices > div { flex-flow: row wrap; justify-content: center; max-width: 780px; }
   .service-choices button { min-width: 220px; }
   .contact-buttons { grid-template-columns: repeat(3, 1fr); }
+  .admin-entry-card { padding: 42px; }
+  .admin-create-card { grid-template-columns: minmax(230px, .8fr) minmax(260px, 1fr) auto; align-items: end; padding: 28px; }
+  .issued-code-card { grid-template-columns: 1fr auto; align-items: center; padding: 28px; }
+  .issued-code-card > small { grid-column: 1 / -1; }
+  .issued-code-actions { min-width: 180px; }
+  .admin-stats { grid-template-columns: repeat(4, 1fr); }
+  .admin-list-heading { grid-template-columns: 1fr minmax(220px, 330px); align-items: end; }
 }
 
 @media (min-width: 900px) {
@@ -360,6 +428,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .redeem-card, .appointment-card { padding: 34px; }
   .workspace-heading { flex-direction: row; justify-content: space-between; align-items: end; }
   .book-report-pages { grid-template-columns: repeat(2, 1fr); }
+  .admin-dashboard-head { flex-direction: row; align-items: end; justify-content: space-between; }
+  .admin-head-actions { justify-content: flex-end; }
+  .redemption-admin-row { grid-template-columns: minmax(145px, .6fr) minmax(250px, .9fr) minmax(280px, 1.2fr); align-items: center; }
+  .redemption-row-actions { grid-column: 1 / -1; justify-content: flex-end; }
+  .redemption-row-actions small { flex-basis: auto; margin-right: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

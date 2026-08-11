@@ -13,6 +13,7 @@ const BOOK_CHAPTERS = [
 const memoryCodes = new Map();
 const memorySessions = new Map();
 const memoryAppointments = new Map();
+const memoryAdmins = new Map();
 
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -70,13 +71,67 @@ function safeText(value, maxLength) {
   return String(value || "").trim().slice(0, maxLength);
 }
 
-function adminAuthorized(request, env) {
-  const expected = String(env.REDEMPTION_ADMIN_SECRET || "");
-  const provided = String(request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+function secretMatches(providedValue, expectedValue) {
+  const provided = String(providedValue || "");
+  const expected = String(expectedValue || "");
   if (!expected || !provided || expected.length !== provided.length) return false;
   let difference = 0;
   for (let index = 0; index < expected.length; index += 1) difference |= expected.charCodeAt(index) ^ provided.charCodeAt(index);
   return difference === 0;
+}
+
+function platformUserId(request) {
+  return safeText(request.headers.get("oai-authenticated-user-id"), 200);
+}
+
+function sameOrigin(request) {
+  const origin = request.headers.get("origin");
+  return !origin || origin === new URL(request.url).origin;
+}
+
+async function adminIdentityHash(env, userId) {
+  return sha256(`admin:${env.REDEMPTION_ADMIN_SECRET}:${userId}`);
+}
+
+async function adminAuthorized(request, env) {
+  const expected = String(env.REDEMPTION_ADMIN_SECRET || "");
+  const provided = String(request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (secretMatches(provided, expected)) return true;
+  const userId = platformUserId(request);
+  if (!expected || !userId) return false;
+  const userHash = await adminIdentityHash(env, userId);
+  const seenAt = nowIso();
+  if (!env.DB) {
+    const admin = memoryAdmins.get(userHash);
+    if (!admin) return false;
+    admin.lastSeenAt = seenAt;
+    return true;
+  }
+  const admin = await env.DB.prepare("SELECT user_id_hash FROM redemption_admins WHERE user_id_hash = ? LIMIT 1").bind(userHash).first();
+  if (!admin) return false;
+  await env.DB.prepare("UPDATE redemption_admins SET last_seen_at = ? WHERE user_id_hash = ?").bind(seenAt, userHash).run();
+  return true;
+}
+
+async function adminSession(request, env) {
+  const configured = Boolean(env?.REDEMPTION_ADMIN_SECRET);
+  const signedIn = Boolean(platformUserId(request));
+  return { configured, signedIn, authorized: configured && signedIn ? await adminAuthorized(request, env) : false };
+}
+
+async function bindAdmin(request, env, providedSecret) {
+  const userId = platformUserId(request);
+  if (!userId) return { error: "請先使用 ChatGPT 帳號安全登入。", status: 401 };
+  if (!secretMatches(providedSecret, env.REDEMPTION_ADMIN_SECRET)) return { error: "管理密碼不正確。", status: 401 };
+  const userHash = await adminIdentityHash(env, userId);
+  const timestamp = nowIso();
+  if (!env.DB) memoryAdmins.set(userHash, { createdAt: timestamp, lastSeenAt: timestamp });
+  else {
+    await env.DB.prepare(
+      "INSERT INTO redemption_admins (user_id_hash, created_at, last_seen_at) VALUES (?, ?, ?) ON CONFLICT(user_id_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at",
+    ).bind(userHash, timestamp, timestamp).run();
+  }
+  return { authorized: true };
 }
 
 async function readJson(request) {
@@ -89,17 +144,18 @@ async function createRedemption(env, input = {}) {
   const rawCode = issueRawCode();
   const hash = await codeHash(env, rawCode);
   const id = crypto.randomUUID();
-  const orderId = input.orderId || null;
+  const orderId = safeText(input.orderId, 80) || null;
+  const note = safeText(input.note, 120) || null;
   const createdAt = nowIso();
-  const record = { id, orderId, hash, last4: normalizeCode(rawCode).slice(-4), product: "book399", status: "issued", createdAt };
+  const record = { id, orderId, note, hash, last4: normalizeCode(rawCode).slice(-4), product: "book399", status: "issued", createdAt };
 
   if (!env.DB) {
     memoryCodes.set(hash, record);
     return { rawCode, ...record };
   }
   await env.DB.prepare(
-    "INSERT INTO redemption_codes (id, order_id, code_hash, code_last4, product, status, created_at) VALUES (?, ?, ?, ?, 'book399', 'issued', ?)",
-  ).bind(id, orderId, hash, record.last4, createdAt).run();
+    "INSERT INTO redemption_codes (id, order_id, note, code_hash, code_last4, product, status, created_at) VALUES (?, ?, ?, ?, ?, 'book399', 'issued', ?)",
+  ).bind(id, orderId, note, hash, record.last4, createdAt).run();
   return { rawCode, ...record };
 }
 
@@ -170,11 +226,23 @@ async function saveAppointment(env, body) {
 }
 
 async function listRedemptions(env) {
-  if (!env.DB) return Array.from(memoryCodes.values()).map(({ id, orderId, last4, product, status, createdAt, redeemedAt, revokedAt }) => ({ id, orderId, last4, product, status, createdAt, redeemedAt, revokedAt }));
+  if (!env.DB) return Array.from(memoryCodes.values()).map(({ id, orderId, note, last4, product, status, createdAt, redeemedAt, revokedAt }) => ({ id, orderId, note, last4, product, status, createdAt, redeemedAt, revokedAt }));
   const result = await env.DB.prepare(
-    "SELECT id, order_id AS orderId, code_last4 AS last4, product, status, created_at AS createdAt, redeemed_at AS redeemedAt, revoked_at AS revokedAt FROM redemption_codes ORDER BY created_at DESC LIMIT 100",
+    "SELECT id, order_id AS orderId, note, code_last4 AS last4, product, status, created_at AS createdAt, redeemed_at AS redeemedAt, revoked_at AS revokedAt FROM redemption_codes ORDER BY created_at DESC LIMIT 100",
   ).all();
   return result.results || [];
+}
+
+async function updateRedemptionNote(env, id, note) {
+  const cleanNote = safeText(note, 120) || null;
+  if (!env.DB) {
+    const record = Array.from(memoryCodes.values()).find((item) => item.id === id);
+    if (!record) return false;
+    record.note = cleanNote;
+    return true;
+  }
+  const result = await env.DB.prepare("UPDATE redemption_codes SET note = ? WHERE id = ?").bind(cleanNote, id).run();
+  return Number(result.meta?.changes || 0) === 1;
 }
 
 async function revokeRedemption(env, id) {
@@ -192,23 +260,27 @@ async function revokeRedemption(env, id) {
 
 async function reissueRedemption(env, id) {
   let orderId = null;
+  let note = null;
   if (!env.DB) {
     const record = Array.from(memoryCodes.values()).find((item) => item.id === id);
     if (!record || record.status !== "issued") return null;
     orderId = record.orderId;
+    note = record.note;
   } else {
-    const record = await env.DB.prepare("SELECT order_id AS orderId, status FROM redemption_codes WHERE id = ? LIMIT 1").bind(id).first();
+    const record = await env.DB.prepare("SELECT order_id AS orderId, note, status FROM redemption_codes WHERE id = ? LIMIT 1").bind(id).first();
     if (!record || record.status !== "issued") return null;
     orderId = record.orderId;
+    note = record.note;
   }
   if (!await revokeRedemption(env, id)) return null;
-  return createRedemption(env, { orderId });
+  return createRedemption(env, { orderId, note });
 }
 
 export async function handleCommerceApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
-  if (!env?.REDEMPTION_PEPPER && path !== "/api/appointments") return json({ error: "兌換服務尚未完成安全設定。" }, 503);
+  const adminIdentityPath = path === "/api/admin/session" || path === "/api/admin/bootstrap";
+  if (!env?.REDEMPTION_PEPPER && path !== "/api/appointments" && !adminIdentityPath) return json({ error: "兌換服務尚未完成安全設定。" }, 503);
 
   try {
     if (path === "/api/redeem" && request.method === "POST") {
@@ -223,13 +295,25 @@ export async function handleCommerceApi(request, env) {
     if (path === "/api/appointments" && request.method === "POST") {
       return json(await saveAppointment(env, await readJson(request)), 201);
     }
+    if (path === "/api/admin/session" && request.method === "GET") return json(await adminSession(request, env));
+    if (path === "/api/admin/bootstrap" && request.method === "POST") {
+      if (!sameOrigin(request)) return json({ error: "請求來源不符。" }, 403);
+      if (!env?.REDEMPTION_ADMIN_SECRET) return json({ error: "管理員機密尚未設定。" }, 503);
+      const result = await bindAdmin(request, env, (await readJson(request)).secret);
+      return result.error ? json({ error: result.error }, result.status) : json(result, 201);
+    }
     if (path.startsWith("/api/admin/redemptions")) {
       if (!env?.REDEMPTION_ADMIN_SECRET) return json({ error: "管理員機密尚未設定。" }, 503);
-      if (!adminAuthorized(request, env)) return json({ error: "未授權。" }, 401);
+      if (!sameOrigin(request)) return json({ error: "請求來源不符。" }, 403);
+      if (!await adminAuthorized(request, env)) return json({ error: "請先使用已綁定的 ChatGPT 帳號登入。" }, 401);
       if (path === "/api/admin/redemptions" && request.method === "GET") return json({ items: await listRedemptions(env) });
       if (path === "/api/admin/redemptions" && request.method === "POST") {
         const issued = await createRedemption(env, await readJson(request));
-        return json({ id: issued.id, code: issued.rawCode, last4: issued.last4, status: issued.status, createdAt: issued.createdAt }, 201);
+        return json({ id: issued.id, code: issued.rawCode, note: issued.note, last4: issued.last4, status: issued.status, createdAt: issued.createdAt }, 201);
+      }
+      if (path === "/api/admin/redemptions/note" && request.method === "POST") {
+        const body = await readJson(request);
+        return await updateRedemptionNote(env, safeText(body.id, 80), body.note) ? json({ ok: true }) : json({ error: "找不到這筆兌換碼。" }, 404);
       }
       if (path === "/api/admin/redemptions/revoke" && request.method === "POST") {
         const body = await readJson(request);
@@ -238,7 +322,7 @@ export async function handleCommerceApi(request, env) {
       if (path === "/api/admin/redemptions/reissue" && request.method === "POST") {
         const body = await readJson(request);
         const issued = await reissueRedemption(env, safeText(body.id, 80));
-        return issued ? json({ id: issued.id, code: issued.rawCode, last4: issued.last4, status: issued.status, createdAt: issued.createdAt }, 201) : json({ error: "兌換碼不存在或無法補發。" }, 400);
+        return issued ? json({ id: issued.id, code: issued.rawCode, note: issued.note, last4: issued.last4, status: issued.status, createdAt: issued.createdAt }, 201) : json({ error: "兌換碼不存在或無法補發。" }, 400);
       }
     }
     return json({ error: "Not found" }, 404);
@@ -252,6 +336,6 @@ export const __commerceMemoryForTests = {
     memoryCodes.clear();
     memorySessions.clear();
     memoryAppointments.clear();
+    memoryAdmins.clear();
   },
 };
-
