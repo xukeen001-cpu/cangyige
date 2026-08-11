@@ -28,10 +28,11 @@ function assetBody(asset) {
 
 function serveAsset(pathname, method) {
   const requestedPath = pathname === "/" ? "/index.html" : pathname;
-  const asset = STATIC_ASSETS[requestedPath]
-    || (!pathname.startsWith("/api/") && STATIC_ASSETS["/index.html"] && !pathname.includes(".") ? STATIC_ASSETS["/index.html"] : null);
+  const directAsset = STATIC_ASSETS[requestedPath];
+  const isAppRoute = !directAsset && !pathname.startsWith("/api/") && Boolean(STATIC_ASSETS["/index.html"]) && !pathname.includes(".");
+  const asset = directAsset || (isAppRoute ? STATIC_ASSETS["/index.html"] : null);
   if (!asset) return new Response("Not found", { status: 404, headers: securityHeaders });
-  const cacheControl = requestedPath === "/sw.js" || requestedPath === "/manifest.webmanifest" || requestedPath === "/index.html"
+  const cacheControl = isAppRoute || requestedPath === "/sw.js" || requestedPath === "/manifest.webmanifest" || requestedPath === "/index.html"
     ? "no-cache"
     : requestedPath.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=86400";
   return new Response(method === "HEAD" ? null : assetBody(asset), {

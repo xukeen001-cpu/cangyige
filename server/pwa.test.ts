@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 describe("可安裝 PWA", () => {
   const manifest = JSON.parse(readFileSync(resolve("public/manifest.webmanifest"), "utf8"));
   const serviceWorker = readFileSync(resolve("public/sw.js"), "utf8");
+  const sitesWorker = readFileSync(resolve("server/sites-worker-entry.mjs"), "utf8");
   const html = readFileSync(resolve("index.html"), "utf8");
   const customerCopy = [
     readFileSync(resolve("src/App.tsx"), "utf8"),
@@ -32,6 +33,7 @@ describe("可安裝 PWA", () => {
     expect(html).toContain('rel="manifest"');
     expect(serviceWorker).toContain("APP_SHELL");
     expect(serviceWorker).toContain('url.pathname.startsWith("/api/")');
+    expect(sitesWorker).toContain('isAppRoute || requestedPath === "/sw.js"');
   });
 
   it("所有客戶文案與分享封面都使用繁體中文", () => {
