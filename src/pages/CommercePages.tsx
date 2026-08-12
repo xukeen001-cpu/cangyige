@@ -15,14 +15,11 @@ const PRODUCT_PATH = "/product?v=flow-20260811";
 const REDEEM_PATH = "/redeem?v=flow-20260811";
 
 const BOOK_CHAPTERS = [
-  { number: "01", title: "命盤總覽", detail: "四柱、五行、十神、日主與命局重點", coverage: "依目前命盤生成" },
-  { number: "02", title: "核心性格與命格特質", detail: "性格、優勢、盲點、行為模式與人生傾向", coverage: "依目前命盤生成" },
-  { number: "03", title: "事業與發展方向", detail: "工作模式、職涯傾向、發展方向與轉折", coverage: "依目前命盤生成" },
-  { number: "04", title: "財運與財富模式", detail: "財富來源、賺錢模式、守財能力、風險與機會", coverage: "依目前命盤生成" },
-  { number: "05", title: "感情、婚姻與伴侶", detail: "感情模式、夫妻宮、伴侶特質與重要階段", coverage: "依目前命盤生成" },
-  { number: "06", title: "大運人生走勢", detail: "各步大運的事業、財運、感情、機會與風險", coverage: "依目前命盤生成" },
-  { number: "07", title: "關鍵流年與近期機會", detail: "重要年份、近期流年、機會與需要注意的風險", coverage: "依目前命盤生成" },
-  { number: "08", title: "人生重點總結", detail: "主要優勢、人生課題、重要機會與方向", coverage: "依前七章整合" },
+  { number: "卷首", title: "溫度卷首語", detail: "把命理變成理解自己與順勢選擇的工具", coverage: "依目前命盤生成" },
+  { number: "01", title: "核心命盤密碼", detail: "日元、月令格局、第一用神、第二喜神與命局高光", coverage: "依目前命盤生成" },
+  { number: "02", title: "人生關鍵領域", detail: "事業財富、感情婚姻、伴侶類型與隱性天賦", coverage: "依目前命盤生成" },
+  { number: "03", title: "歲運與流年導航", detail: "過去三年驗證、當前大運與未來三年逐年精批", coverage: "依目前命盤生成" },
+  { number: "04", title: "專屬開運方案", detail: "幸運數字、人脈互補、顏色方位與落地行動", coverage: "依喜忌用神生成" },
 ];
 
 async function copyText(value: string) {
@@ -141,7 +138,7 @@ export function ProductPage() {
     <PageShell>
       <section className="commerce-hero product-hero">
         <div>
-          <span className="eyebrow"><i />同一套規則庫 · 八章完整命書</span>
+          <span className="eyebrow"><i />專屬命盤 · 四大深度部分 · 未來三年精批</span>
           <h1>《藏易閣<br />八字命書》</h1>
           <p>不是把免費內容拉長，而是把命盤、大運、流年與人生時間軸整理成可閱讀、可保存的完整命書。</p>
           <div className="product-price"><strong>NT$399</strong><span>一次購買 · 網頁命書 · PDF 版型</span></div>
@@ -173,7 +170,7 @@ export function ProductPage() {
       </section>
 
       <section className="commerce-section">
-        <div className="section-heading centered"><span className="section-kicker">八大章節</span><h2>每一章都使用你的命盤</h2><p>系統依目前命盤與服務端既有規則庫逐層產生，不要求客戶選規則，也不以固定示例代替。</p></div>
+        <div className="section-heading centered"><span className="section-kicker">完整內容</span><h2>每一部分都使用你的命盤</h2><p>從用神、事業財富與感情，到過去驗證、未來三年及開運方案，全部依同一份命盤逐層整理。</p></div>
         <div className="chapter-grid">{BOOK_CHAPTERS.map((chapter) => <article key={chapter.number}><span>{chapter.number}</span><h3>{chapter.title}</h3><p>{chapter.detail}</p><small>{chapter.coverage}</small></article>)}</div>
       </section>
 
@@ -204,7 +201,7 @@ interface ReportSession {
       number: string;
       title: string;
       lead: string;
-      sections: Array<{ heading: string; body: string }>;
+      sections: Array<{ heading: string; body: string; badge?: string; bullets?: string[] }>;
     }>;
   };
 }
@@ -213,8 +210,8 @@ function BookWorkspace({ session }: { session: ReportSession }) {
   return (
     <section className="book-workspace">
       <div className="workspace-heading"><div><span className="status-pill">兌換成功</span><h1>《藏易閣 八字命書》</h1><p>命書資格已解鎖，有效至 {session.expiresAt.slice(0, 10)}。</p></div><button type="button" className="outline-button" onClick={() => window.print()}>列印／另存 PDF</button></div>
-      <div className="report-framework-note"><strong>本命書已使用你的實際命盤生成</strong><p>{session.chart.birthDate} {session.chart.birthTime}，{session.chart.birthLocation}，四柱為 {session.chart.yearPillar}、{session.chart.monthPillar}、{session.chart.dayPillar}、{session.chart.hourPillar}。內容由服務端既有八字規則庫逐層判斷，不使用固定示例。</p></div>
-      <div className="book-report-pages">{session.report.chapters.map((chapter) => <article key={chapter.number}><header><span>{chapter.number}</span><h2>{chapter.title}</h2></header><p className="paid-chapter-lead">{chapter.lead}</p><div className="paid-chapter-sections">{chapter.sections.map((section) => <section key={section.heading}><h3>{section.heading}</h3><p>{section.body}</p></section>)}</div></article>)}</div>
+      <div className="report-framework-note"><strong>你的專屬命盤</strong><p>{session.chart.birthDate} {session.chart.birthTime}，{session.chart.birthLocation}，四柱為 {session.chart.yearPillar}、{session.chart.monthPillar}、{session.chart.dayPillar}、{session.chart.hourPillar}。</p></div>
+      <div className="book-report-pages">{session.report.chapters.map((chapter) => <article key={chapter.number}><header><span>{chapter.number}</span><h2>{chapter.title}</h2></header><p className="paid-chapter-lead">{chapter.lead}</p><div className="paid-chapter-sections">{chapter.sections.map((section) => <section key={section.heading}>{section.badge && <span className="paid-section-badge">{section.badge}</span>}<h3>{section.heading}</h3>{section.body && <p>{section.body}</p>}{section.bullets?.length ? <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul> : null}</section>)}</div></article>)}</div>
     </section>
   );
 }

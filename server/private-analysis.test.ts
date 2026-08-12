@@ -48,14 +48,24 @@ describe("服務端私人規則分析", () => {
     expect(report.currentYear.attention).toBeTruthy();
   });
 
-  it("399 命書使用本次命盤與既有規則產生八章實際內容", () => {
+  it("399 命書使用本次命盤與既有規則產生卷首及四大深度部分", () => {
     const paid = analyzePaidChart(chart, 2026);
     const serialized = JSON.stringify(paid);
-    expect(paid.chapters).toHaveLength(8);
-    expect(paid.chapters.every((chapter: { lead: string; sections: unknown[] }) => chapter.lead.length >= 20 && chapter.sections.length >= 3)).toBe(true);
+    expect(paid.chapters).toHaveLength(5);
+    expect(paid.chapters.every((chapter: { lead: string; sections: unknown[] }) => chapter.lead.length >= 20 && chapter.sections.length >= 1)).toBe(true);
     expect(serialized).toContain("甲戌、己巳、庚戌、庚辰");
     expect(serialized).toContain("壬申大運");
     expect(serialized).toContain("魁罡結構");
+    expect(serialized).toContain("第一用神：木");
+    expect(serialized).toContain("第二喜神：水");
+    expect(serialized).toContain("最需節制：火");
+    expect(serialized).toContain("2026 年 · 丙午｜未來導航");
+    expect(serialized).toContain("2027 年 · 丁未｜未來導航");
+    expect(serialized).toContain("2028 年 · 戊申｜未來導航");
+    expect(serialized).toContain("3、8");
+    expect(serialized).toContain("1、6");
+    expect(serialized).not.toMatch(/R-[A-Z]|根據檔案|系統檢索|排盤計算中|正在讀取資料庫/);
+    expect(serialized).not.toMatch(/必定死亡|一定得癌症|必定自傷|一定家暴/);
     expect(serialized).not.toMatch(/等待命盤|待補規則|假資料|placeholder/i);
   });
 

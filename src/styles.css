@@ -335,6 +335,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .paid-chapter-sections section { padding: 15px; background: #f4f4ed; border-radius: 10px; }
 .paid-chapter-sections h3 { margin: 0 0 7px; color: var(--ink); font-size: 15px; }
 .paid-chapter-sections p { margin: 0; line-height: 1.75; }
+.paid-section-badge { display: inline-flex; margin-bottom: 9px; padding: 4px 9px; color: #315b54; background: #dbeae3; border: 1px solid #c7ddd3; border-radius: 999px; font-size: 10px; font-weight: 900; letter-spacing: .04em; }
+.paid-chapter-sections ul { display: grid; gap: 7px; margin: 12px 0 0; padding-left: 20px; color: #53625d; font-size: 13px; line-height: 1.7; }
+.paid-chapter-sections li::marker { color: var(--clay); }
 
 .consultation-intro .eyebrow { margin-bottom: 16px; }
 .service-metric { display: flex; gap: 9px; margin: 24px 0; }

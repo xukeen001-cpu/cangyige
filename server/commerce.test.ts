@@ -110,8 +110,8 @@ describe("藏易閣兌換碼與預約服務", () => {
     const first = await handleCommerceApi(request("/api/redeem", "POST", { code: issued.code, chartToken: saved.token }), env);
     expect(first.status).toBe(200);
     const redeemed = await first.json();
-    expect(redeemed.chapters).toHaveLength(8);
-    expect(redeemed.report.chapters).toHaveLength(8);
+    expect(redeemed.chapters).toHaveLength(5);
+    expect(redeemed.report.chapters).toHaveLength(5);
     expect(redeemed.chart.dayPillar).toBe("庚戌");
     expect(JSON.stringify(redeemed.report)).toContain("甲戌、己巳、庚戌、庚辰");
     expect(JSON.stringify(redeemed.report)).not.toMatch(/等待命盤|待補規則|假資料|placeholder/i);

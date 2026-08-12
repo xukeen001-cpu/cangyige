@@ -2,14 +2,11 @@ import { analyzePaidChart, validatePrivateChart } from "./private-analysis.mjs";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BOOK_CHAPTERS = [
-  "01 命盤總覽",
-  "02 核心性格與命格特質",
-  "03 事業與發展方向",
-  "04 財運與財富模式",
-  "05 感情、婚姻與伴侶",
-  "06 大運人生走勢",
-  "07 關鍵流年與近期機會",
-  "08 人生重點總結",
+  "卷首語",
+  "01 核心命盤密碼解析",
+  "02 人生關鍵領域深度剖析",
+  "03 歲運引動與流年導航",
+  "04 專屬開運定製方案",
 ];
 
 const memoryCodes = new Map();
