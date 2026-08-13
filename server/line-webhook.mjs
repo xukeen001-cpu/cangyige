@@ -1,7 +1,10 @@
 import { getLineConversationMode, setLineConversationMode } from "./stage-one-data.mjs";
 
 const MAX_BODY_BYTES = 512_000;
-const HUMAN_KEYWORDS = ["真人客服", "人工客服", "聯絡真人", "真人老師", "付款確認"];
+const HUMAN_KEYWORDS = [
+  "真人客服", "人工客服", "聯絡真人", "真人老師", "客服協助", "客服",
+  "兌換碼", "兌換問題", "付款確認", "我要購買", "購買命書", "人工匯款", "我已匯款", "末五碼",
+];
 const BOT_KEYWORDS = ["恢復自動服務", "恢復機器人"];
 const PRODUCT_PATH = "/product?v=flow-20260811";
 const REDEEM_PATH = "/redeem?v=flow-20260811";
@@ -79,9 +82,6 @@ function keywordMessages(text, request, env) {
   if (/真人|解盤|預約|3600/.test(normalized)) {
     return [textMessage(`真人完整解盤為 45 分鐘，費用 NT$3,600。請先整理 1～3 個問題與希望時段，再由客服確認付款及預約。\n${siteUrl(request, env, "/consultation")}`)];
   }
-  if (/兌換|客服|末五碼/.test(normalized)) {
-    return [textMessage(`需要輸入命書兌換碼，請前往：\n${siteUrl(request, env, REDEEM_PATH)}\n\n若要處理付款、末五碼或其他服務問題，請直接輸入「真人客服」。`)];
-  }
   if (/影音|影片|youtube|頻道/.test(normalized)) {
     return [textMessage("藏易閣影音頻道入口已保留，正式網址尚未設定。設定完成後會在圖文選單直接開啟，不會自行連到不明網址。")];
   }
@@ -120,12 +120,12 @@ async function handleEvent(event, request, env) {
 
   const postbackAction = event.type === "postback" ? new URLSearchParams(event.postback?.data || "").get("action") : "";
   const incomingText = event.type === "message" && event.message?.type === "text" ? event.message.text.trim() : "";
-  const wantsHuman = postbackAction === "human" || HUMAN_KEYWORDS.some((keyword) => incomingText.includes(keyword));
+  const wantsHuman = ["human", "support"].includes(postbackAction) || HUMAN_KEYWORDS.some((keyword) => incomingText.includes(keyword));
   const wantsBot = postbackAction === "bot" || BOT_KEYWORDS.some((keyword) => incomingText.includes(keyword));
 
   if (wantsHuman && userId) {
     await setLineConversationMode(env, userId, "human", "user_requested");
-    return replyLine(env, event.replyToken, [textMessage("已為你切換到人工處理狀態。客服會繼續協助付款、預約、兌換碼或一般服務問題；這段期間自動回覆不會干擾對話。")]);
+    return replyLine(env, event.replyToken, [textMessage("您的需求已收到，現在已轉交真人客服。請直接在這裡留下兌換碼問題、付款末五碼或訂單資訊；真人客服將依序為您服務，請稍候。")]);
   }
   if (wantsBot && userId) {
     await setLineConversationMode(env, userId, "bot", "user_resumed_bot");
@@ -137,7 +137,7 @@ async function handleEvent(event, request, env) {
     return replyLine(env, event.replyToken, keywordMessages(incomingText, request, env));
   }
   if (event.type === "postback") {
-    const pathByAction = { free: "/#birth-form", book399: PRODUCT_PATH, consultation: "/consultation", redeem: REDEEM_PATH, support: REDEEM_PATH };
+    const pathByAction = { free: "/#birth-form", book399: PRODUCT_PATH, consultation: "/consultation", redeem: REDEEM_PATH };
     const path = pathByAction[postbackAction];
     if (path) return replyLine(env, event.replyToken, [textMessage(siteUrl(request, env, path))]);
   }

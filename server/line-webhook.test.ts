@@ -65,6 +65,9 @@ describe("LINE Messaging API Webhook", () => {
       message: { type: "text", text: "真人客服" },
     }]), env);
     expect(fetch).toHaveBeenCalledTimes(1);
+    const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
+    expect(JSON.parse(String(init.body)).messages[0].text).toContain("已轉交真人客服");
+    expect(JSON.parse(String(init.body)).messages[0].text).toContain("請稍候");
 
     await handleLineWebhook(await webhookRequest([{
       type: "message",
@@ -75,11 +78,10 @@ describe("LINE Messaging API Webhook", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("399、真人解盤與兌換碼訊息導向正式網站頁面", async () => {
+  it("399 與真人解盤訊息導向正式網站頁面", async () => {
     const samples = [
       ["399 命書", "/product?v=flow-20260811"],
       ["真人解盤", "/consultation"],
-      ["兌換碼", "/redeem?v=flow-20260811"],
     ];
     for (const [text, expectedPath] of samples) {
       await handleLineWebhook(await webhookRequest([{
@@ -91,6 +93,37 @@ describe("LINE Messaging API Webhook", () => {
       const init = vi.mocked(fetch).mock.calls.at(-1)?.[1] as RequestInit;
       const payload = JSON.parse(String(init.body));
       expect(payload.messages[0].text).toContain(`https://example.test${expectedPath}`);
+    }
+  });
+
+  it("兌換碼／客服按鈕直接切換真人並回覆等待訊息", async () => {
+    for (const event of [
+      { type: "message", replyToken: "reply-code", source: { type: "user", userId: "U-code" }, message: { type: "text", text: "兌換碼／真人客服" } },
+      { type: "postback", replyToken: "reply-support", source: { type: "user", userId: "U-support" }, postback: { data: "action=support" } },
+    ]) {
+      await handleLineWebhook(await webhookRequest([event]), env);
+      const init = vi.mocked(fetch).mock.calls.at(-1)?.[1] as RequestInit;
+      const message = JSON.parse(String(init.body)).messages[0].text;
+      expect(message).toContain("已轉交真人客服");
+      expect(message).not.toContain("https://example.test/redeem");
+    }
+  });
+
+  it("網站送出的購買與兌換求助訊息不會再回傳商品或兌換頁", async () => {
+    for (const text of [
+      "我要購買《藏易閣 八字命書》NT$399，請提供人工匯款說明。",
+      "我的《藏易閣 八字命書》兌換碼需要客服協助。",
+    ]) {
+      await handleLineWebhook(await webhookRequest([{
+        type: "message",
+        replyToken: `reply-${text}`,
+        source: { type: "user", userId: `U-${text}` },
+        message: { type: "text", text },
+      }]), env);
+      const init = vi.mocked(fetch).mock.calls.at(-1)?.[1] as RequestInit;
+      const message = JSON.parse(String(init.body)).messages[0].text;
+      expect(message).toContain("已轉交真人客服");
+      expect(message).not.toMatch(/https?:\/\//);
     }
   });
 

@@ -118,7 +118,7 @@ LINE Developers Console 設定順序：
 4. 確認部署環境變數已保存並重新部署後，按 Webhook URL 旁的 **Verify**。只有顯示成功才算完成串接。
 5. 在 LINE Official Account Manager 的回應設定中使用 Bot 模式、開啟 Webhook；若歡迎訊息由本專案處理，請關閉管理後台內建的加入好友歡迎訊息，避免使用者收到兩次。
 
-Webhook 已實作原始請求本文的 HMAC-SHA256 簽章驗證、512 KB 大小限制、`follow`、文字訊息、`postback`、歡迎訊息、免費排盤、399 命書、真人解盤、兌換碼／客服入口，以及切換人工後暫停 Bot 回覆。自動測試使用假憑證，不會接觸正式 Secret／Token：
+Webhook 已實作原始請求本文的 HMAC-SHA256 簽章驗證、512 KB 大小限制、`follow`、文字訊息、`postback`、歡迎訊息、免費排盤、399 命書、真人解盤、兌換碼／客服入口，以及切換人工後暫停 Bot 回覆。兌換碼／客服按鈕會直接建立人工服務狀態並回覆等待訊息，不再把客戶導回網站形成循環。自動測試使用假憑證，不會接觸正式 Secret／Token：
 
 ```powershell
 pnpm exec vitest run server/line-webhook.test.ts

@@ -15,7 +15,7 @@
 3. 真人解盤：`https://bazi-mingshu-app.xukeen001.chatgpt.site/consultation`
 4. 影音頻道：送出文字 `影音頻道`，由 Webhook 回覆預留說明
 5. 蝦皮商城：`https://shopee.tw/shop/955564906`
-6. 兌換碼／客服：`https://bazi-mingshu-app.xukeen001.chatgpt.site/redeem`
+6. 兌換碼／客服：送出文字 `兌換碼／真人客服`，由 Webhook 立即回覆「已轉交真人客服，請稍候」並暫停 Bot 自動回覆
 
 圖片：`public/line-rich-menu.png`（2500 × 1686 PNG）
 

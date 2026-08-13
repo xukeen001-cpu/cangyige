@@ -9,7 +9,7 @@ import {
   type SavedChartSummary,
 } from "../lib/chart-session";
 
-const LINE_URL = "https://line.me/R/ti/p/@445vswqi";
+const LINE_CHAT_URL = "https://line.me/R/oaMessage/%40445vswqi/?";
 const REPORT_TOKEN_KEY = "zangyige-book-session";
 const PRODUCT_PATH = "/product?v=flow-20260811";
 const REDEEM_PATH = "/redeem?v=flow-20260811";
@@ -38,7 +38,7 @@ async function copyText(value: string) {
 }
 
 function openLine(message: string) {
-  void copyText(message).finally(() => window.open(LINE_URL, "_blank", "noopener,noreferrer"));
+  void copyText(message).finally(() => window.open(`${LINE_CHAT_URL}${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer"));
 }
 
 function CommerceHeader() {
@@ -278,7 +278,7 @@ export function RedeemPage() {
             <label>兌換碼<input autoCapitalize="characters" autoComplete="off" placeholder="ZY-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} /></label>
             {message && <p className="form-error" role="alert">{message}</p>}
             <button className="primary-button full-button" disabled={status === "loading" || !code.trim()}>{status === "loading" ? "正在驗證並產生命書…" : "兌換並產生完整命書"}</button>
-            <button className="support-link" type="button" onClick={() => openLine("我的《藏易閣 八字命書》兌換碼需要客服協助。")}>兌換碼有問題？聯絡真人客服</button>
+            <button className="support-link" type="button" onClick={() => openLine("兌換碼／真人客服：我的《藏易閣 八字命書》兌換碼需要協助。")}>兌換碼有問題？開啟 LINE 真人客服</button>
           </form>}
         </div>
       </section>
