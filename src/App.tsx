@@ -129,8 +129,8 @@ function ChartOverview({ chart }: { chart: BaziResult }) {
 function FeatureSection({ features }: { features: PublicFeature[] }) {
   return (
     <section className="report-section">
-      <div className="section-heading"><span className="section-kicker">命盤特點</span><h2>先看最容易被你驗證的部分</h2><p>這裡直接說明你的表現和現實傾向，不展示規則名稱、十神標籤或內部推導過程。</p></div>
-      <div className="feature-grid">{features.map((feature, index) => <article className="feature-card" key={`${feature.category}-${feature.title}`}><span className="feature-number">0{index + 1}</span><small>{feature.category}</small><h3>{feature.title}</h3><p>{feature.body}</p></article>)}</div>
+      <div className="section-heading feature-heading"><h2>命盤特點</h2></div>
+      <div className="feature-grid">{features.map((feature) => <article className="feature-card" key={`${feature.category}-${feature.title}`}><h3>{feature.title}</h3><p>{feature.body}</p></article>)}</div>
     </section>
   );
 }
@@ -160,7 +160,7 @@ function LuckTimeline({ chart, outlooks }: { chart: BaziResult; outlooks: LuckOu
 function PastReviews({ reviews, feedback, onFeedback }: { reviews: YearReview[]; feedback: Record<number, FeedbackValue>; onFeedback: (year: number, value: FeedbackValue) => void }) {
   return (
     <section className="report-section dark-section" id="past-review">
-      <div className="section-heading light"><span className="section-kicker">過去事件驗證</span><h2>回看最近五年，逐年核對實際結果</h2><p>每年只保留最明顯的結論，不顯示內部規則、十神名稱或推理依據。你的回饋只保存在目前的瀏覽器工作階段。</p></div>
+      <div className="section-heading light"><span className="section-kicker">過去事件驗證</span><h2>回看最近五年，逐年核對實際結果</h2></div>
       <div className="year-review-list">{reviews.map((review) => <article className="year-card" key={review.year}><div className="year-card-heading"><span><strong>{review.year}</strong><small>{review.pillar}年</small></span><em>{review.headline}</em></div><p className="year-direct">{review.summary}</p>{review.details.length > 0 && <ul>{review.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}<div className="feedback-row"><small>你的實際感受</small>{(["很符合", "部分符合", "不太符合"] as FeedbackValue[]).map((value) => <button type="button" className={feedback[review.year] === value ? "active" : ""} key={value} onClick={() => onFeedback(review.year, value)}>{value}</button>)}</div></article>)}</div>
     </section>
   );

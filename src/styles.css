@@ -159,11 +159,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--clay); box-shado
 .boundary-warning p { margin: 4px 0 0; line-height: 1.5; }
 
 .report-section { padding: 95px 0 15px; }
+.feature-heading { margin-bottom: 22px; }
+.feature-heading h2 { margin: 0; }
 .feature-grid { display: grid; gap: 13px; }
-.feature-card { position: relative; min-height: 230px; background: var(--paper); }
-.feature-number { position: absolute; top: 20px; right: 20px; color: rgba(23,60,54,.09); font: 900 43px "Noto Serif TC", serif; }
-.feature-card small { color: var(--clay); font-size: 11px; font-weight: 800; letter-spacing: .1em; }
-.feature-card h3 { margin: 19px 0 9px; color: var(--ink); font-size: 21px; }
+.feature-card { min-height: 205px; background: var(--paper); }
+.feature-card h3 { margin: 0 0 11px; color: var(--ink); font-size: 21px; }
 .feature-card p { margin: 0; color: #64706a; font-size: 14px; }
 .split-heading { display: flex; flex-direction: column; gap: 16px; }
 .next-luck { align-self: flex-start; padding: 11px 14px; color: var(--ink); background: #dcebe7; border-radius: 11px; }

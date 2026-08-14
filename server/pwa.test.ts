@@ -7,8 +7,9 @@ describe("可安裝 PWA", () => {
   const serviceWorker = readFileSync(resolve("public/sw.js"), "utf8");
   const sitesWorker = readFileSync(resolve("server/sites-worker-entry.mjs"), "utf8");
   const html = readFileSync(resolve("index.html"), "utf8");
+  const appSource = readFileSync(resolve("src/App.tsx"), "utf8");
   const customerCopy = [
-    readFileSync(resolve("src/App.tsx"), "utf8"),
+    appSource,
     readFileSync(resolve("src/components/BirthChartForm.tsx"), "utf8"),
     readFileSync(resolve("src/pages/CommercePages.tsx"), "utf8"),
     readFileSync(resolve("src/lib/chart-session.ts"), "utf8"),
@@ -44,5 +45,12 @@ describe("可安裝 PWA", () => {
     expect(existsSync(resolve("public/og-traditional.png"))).toBe(true);
     expect(customerCopy).not.toMatch(/[书费盘运势师国时发后这问题当现进个与门录页应医疗隐护网联财钱岁气节惊]/);
     expect(customerCopy).not.toMatch(/咨詢|關系|反饋|復制|注冊|采用|坐標|備注|范圍|并/);
+  });
+
+  it("命盤特點直接顯示內容，不再出現內部推導說明", () => {
+    expect(appSource).toContain('<h2>命盤特點</h2>');
+    expect(appSource).not.toContain("先看最容易被你驗證的部分");
+    expect(appSource).not.toContain("不展示規則名稱、十神標籤或內部推導過程");
+    expect(appSource).not.toContain("feature-number");
   });
 });

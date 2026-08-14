@@ -139,6 +139,41 @@ function luckForYear(chart, year) {
   return chart.majorLuckCycles.find((cycle) => cycle.startDate <= date && cycle.endDate >= date) || null;
 }
 
+function direction(value, threshold = 1) {
+  if (value >= threshold) return 1;
+  if (value <= -threshold) return -1;
+  return 0;
+}
+
+function classifyYearTone(luckEffect, annualEffect, reinforced, disrupted) {
+  if (disrupted) return "sharp-turn";
+  const luckDirection = direction(luckEffect, 1.5);
+  const annualDirection = direction(annualEffect, 1);
+  if (luckDirection > 0 && annualDirection > 0) return reinforced ? "accelerating" : "advancing";
+  if (luckDirection > 0 && annualDirection < 0) return "supported-dip";
+  if (luckDirection < 0 && annualDirection > 0) return "temporary-relief";
+  if (luckDirection < 0 && annualDirection < 0) return reinforced ? "compounded-pressure" : "pressure";
+  if (luckDirection > 0) return "supported";
+  if (luckDirection < 0) return "restrained";
+  if (annualDirection > 0) return "opening";
+  if (annualDirection < 0) return "slowing";
+  return "transition";
+}
+
+function countNatalGods(chart, structure) {
+  const counts = { 比肩: 0, 劫財: 0, 食神: 0, 傷官: 0, 偏財: 0, 正財: 0, 七殺: 0, 正官: 0, 偏印: 0, 正印: 0 };
+  structure.stems.forEach((stem, index) => {
+    if (index !== 2) counts[tenGod(chart.dayMaster, stem)] += index === 1 ? 1.5 : 1;
+  });
+  structure.branches.forEach((branch, branchIndex) => {
+    HIDDEN[branch].forEach((stem, hiddenIndex) => {
+      const weight = hiddenIndex === 0 ? (branchIndex === 1 ? 2 : 1.2) : 0.35;
+      counts[tenGod(chart.dayMaster, stem)] += weight;
+    });
+  });
+  return counts;
+}
+
 function candidate(domain, score, positive, headline, detail) {
   return { domain, score, positive, headline, detail };
 }
@@ -156,12 +191,18 @@ function annualCandidates(chart, structure, year) {
   const luckBranchElement = luck ? BRANCH_ELEMENT[luck.pillar[1]] : null;
   const annualEffect = elementEffect(structure, annualElement) * 1.2 + elementEffect(structure, branchElement) * 1.45;
   const luckEffect = luck ? elementEffect(structure, luckStemElement) * 1.4 + elementEffect(structure, luckBranchElement) * 1.8 : 0;
-  const combinedEffect = annualEffect + luckEffect;
   const candidates = [];
   const clashesLuckLu = Boolean(luck && CLASHES[annualBranch] === luck.pillar[1] && luck.pillar[1] === structure.luBranch);
-  const positive = combinedEffect > 0 && !clashesLuckLu;
-  const sameAsLuck = luck && (annualElement === luckStemElement || branchElement === luckBranchElement);
-  const amplifier = sameAsLuck ? 1.5 : 0;
+  const clashesNatalLu = structure.luPositions.length > 0 && CLASHES[annualBranch] === structure.luBranch;
+  const annualElements = [annualElement, branchElement];
+  const luckElements = luck ? [luckStemElement, luckBranchElement] : [];
+  const reinforcesLuck = Boolean(luck && annualElements.some((annual) => luckElements.some((major) => annual === major || GENERATES[annual] === major)));
+  const amplifier = reinforcesLuck ? 1.5 : 0;
+  const reinforcementEffect = reinforcesLuck ? direction(luckEffect, 0.1) * 1.2 : 0;
+  const combinedEffect = annualEffect + luckEffect + reinforcementEffect;
+  const disrupted = clashesLuckLu || clashesNatalLu;
+  const tone = classifyYearTone(luckEffect, annualEffect, reinforcesLuck, disrupted);
+  const positive = !disrupted && (annualEffect > 0.75 || (annualEffect >= -0.75 && combinedEffect > 0));
 
   const wealthGods = new Set(["偏財", "正財"]);
   const companionGods = new Set(["比肩", "劫財"]);
@@ -237,7 +278,7 @@ function annualCandidates(chart, structure, year) {
     }
   }
 
-  if (structure.luPositions.length && CLASHES[annualBranch] === structure.luBranch) {
+  if (clashesNatalLu) {
     candidates.push(candidate("money", 9.5, false, "財運出現明顯損耗", "原局的財富根基受到衝擊，容易出現收入下降、投資失誤或持續性支出。"));
   }
 
@@ -275,51 +316,104 @@ function annualCandidates(chart, structure, year) {
   for (const item of candidates.sort((a, b) => b.score - a.score)) {
     if (!unique.some((existing) => existing.domain === item.domain && existing.headline === item.headline)) unique.push(item);
   }
-  return { pillar, annualEffect, luckEffect, combinedEffect, luck, candidates: unique };
+  return { pillar, annualEffect, luckEffect, combinedEffect, luck, reinforcesLuck, disrupted, tone, candidates: unique };
 }
 
 function publicYearReview(chart, structure, year) {
   const analysis = annualCandidates(chart, structure, year);
   const primary = analysis.candidates[0];
   const secondary = analysis.candidates.find((item) => item.domain !== primary.domain) || analysis.candidates[1];
-  const details = secondary ? [secondary.detail] : [];
-  const summary = `${year} 年，${primary.detail}`;
+  const contextByTone = {
+    "sharp-turn": ["這不是普通的小波動，原本穩定的安排會在這一年被迫重整。", "這是整個十年裡轉折特別明顯的一年，事情通常不會照原計畫維持。"],
+    accelerating: ["整體也在走強，前面累積的能力、人脈或資源會在這一年加快兌現。", "十年環境與當年機會同時加分，成果會比平常更集中地出現。"],
+    advancing: ["這一年順著整體上升方向往前走，主動爭取通常比被動等待更容易見到結果。", "外部條件正在配合，原本推不動的事情會開始有明確進展。"],
+    "supported-dip": ["當年雖然比較卡，但整個階段沒有轉壞；比較像短期回撤，不會把前面的累積全部推翻。", "這是上升階段裡的一次減速，問題集中在當年，不會一路拖成長期下滑。"],
+    "temporary-relief": ["這一年會比前後幾年好過，能補回部分進度或收入，但還不是全面翻身。", "原本的壓力暫時鬆開，可以追回成果，但仍不適合一次把規模放太大。"],
+    "compounded-pressure": ["原本的壓力在這一年被再次放大，工作、金錢與關係不能同時冒進。", "十年壓力與當年問題疊在一起，越想一次解決全部，消耗反而越大。"],
+    pressure: ["這一年比同一階段的其他年份更吃力，先守住現金與已經穩定的關係。", "事情不是完全做不成，但每往前一步都要付出更多成本，宜先保留退路。"],
+    supported: ["整體仍有支撐，當年的問題多半能處理完，不至於一路失控。", "十年環境沒有轉壞，當年只要抓住主線，結果仍能收回來。"],
+    restrained: ["長期壓力仍在，當年即使有機會，也需要先看成本和承接能力。", "表面有新機會，實際仍受原有壓力限制，先求落袋比追求規模更重要。"],
+    opening: ["這一年會打開一個新窗口，越早把方向收斂，越容易留下實際成果。", "外部開始出現可用機會，選一個最有把握的方向推進會更有效。"],
+    slowing: ["這一年速度明顯放慢，舊問題與未完成事項會先回來要求處理。", "進度容易被既有責任拖住，先清掉積壓，後面才有空間重新啟動。"],
+    transition: ["這一年重點在換方法、換順序，結果不一定立刻出現，但方向會開始改變。", "表面變化不大，實際上做事方式與資源配置正在重新排列。"],
+  };
+  const cleanDetail = (text) => text.replace(/^這一年[，會]?/, "").replace(/^這是/, "這是");
+  const domainOrder = ["money", "relationship", "work", "career", "family", "mobility", "plans", "support", "stagnation", "steady"];
+  const contextOptions = contextByTone[analysis.tone];
+  const context = contextOptions[(year + Math.max(0, domainOrder.indexOf(primary.domain)) * 2) % contextOptions.length];
+  const details = secondary ? [`另外，${cleanDetail(secondary.detail)}`] : [];
+  const summary = `${cleanDetail(primary.detail)} ${context}`;
   return { year, pillar: analysis.pillar, headline: primary.headline, summary, details };
 }
 
 function buildFeatures(chart, structure) {
+  const counts = countNatalGods(chart, structure);
+  const companionCount = counts.比肩 + counts.劫財;
+  const outputCount = counts.食神 + counts.傷官;
+  const wealthCount = counts.偏財 + counts.正財;
+  const officerCount = counts.七殺 + counts.正官;
+  const resourceCount = counts.偏印 + counts.正印;
   const features = [];
   if (structure.isKuiGang) {
     features.push({
       category: "性格",
       title: "主見很強，不喜歡被人替你做決定",
-      body: "你認定目標後會持續推進，面對壓力也不容易退讓。工作和關係裡最在意的是能力、效率和實際結果，遇到反覆或含糊的人會明顯失去耐心。",
+      body: "你認定方向後很難被動搖，壓力越大反而越想把事情扛住。最明顯的優點是敢決定、敢負責；最容易吃虧的地方，是明知不合適也不願先退一步。",
     });
+  } else if (structure.isJianLu) {
+    features.push({ category: "性格", title: "自主性很強，習慣靠自己做出成績", body: "你不喜歡等別人安排，手上有決定權時表現最好。遇到能力相近的人容易互不相讓，合作前先把權責分清，反而能把競爭變成成果。" });
   } else if (structure.strength === "strong") {
-    features.push({ category: "性格", title: "抗壓能力強，習慣自己掌握節奏", body: "你遇到問題通常先自己處理，不喜歡過度依賴別人。優點是可靠，缺點是容易把別人的責任也接到自己身上。" });
+    features.push({ category: "性格", title: "抗壓能力強，越忙越想自己掌握", body: "你遇到問題通常先處理，不太願意把主導權交出去。這讓你在關鍵時刻很可靠，但也容易默默接下本來不屬於你的責任。" });
   } else if (structure.strength === "weak") {
-    features.push({ category: "性格", title: "觀察力強，但環境會明顯影響狀態", body: "你很快能看懂別人和局勢，選擇合適團隊時表現很好；長期處在壓力大、支持少的環境裡，行動力會明顯下降。" });
+    features.push({ category: "性格", title: "看人和環境很快，但狀態容易受周圍影響", body: "你不是沒有主見，而是會先確認局勢與他人的反應。待在資源清楚、有人互補的環境裡進步很快；長期被催逼或缺少支援時，效率會明顯下降。" });
   } else {
-    features.push({ category: "性格", title: "做事能進能退，重視實際條件", body: "你不會只憑情緒作決定，會先看資源和後果。真正決定之後執行穩定，但前期比較需要確認方向。" });
+    features.push({ category: "性格", title: "能進能退，做決定前會先看現實條件", body: "你不容易只憑一時情緒押下去，會先看資源、風險和後果。方向確認後執行很穩，但條件一直變動時，也會反覆衡量比較久。" });
   }
 
   if (structure.thickResource) {
-    features.push({ category: "做事", title: "想得周全，但容易準備過頭", body: "你擅長吸收資料、整理方法和處理複雜問題，別人會覺得你可靠。不過考慮過多時，行動會變慢，最需要的是設定期限後直接執行。" });
-    features.push({ category: "工作", title: "適合靠專業能力、作品或專案變現", body: "你不是只靠每天拿時間換錢的類型。把知識做成作品、專案、顧問方案或產品，更容易一次拿到一筆比較明顯的收入。" });
+    features.push({ category: "做事", title: "想得很完整，但常在準備階段停太久", body: "你擅長吸收資料、找方法、補漏洞，複雜事情交給你通常比較放心。真正的卡點不是能力不足，而是想把每個細節都確認後才出手，容易錯過第一個時機。" });
+  } else if (["辰", "午", "酉", "亥"].some((branch) => structure.branches.filter((item) => item === branch).length >= 2)) {
+    features.push({ category: "做事", title: "腦中會反覆推演，容易自己跟自己較勁", body: "你對做過的決定會一再檢查，表面看起來很冷靜，心裡其實已經演練很多遍。這讓你不容易犯低級錯誤，但重要事情最好設定停止修改的時間。" });
+  } else if (outputCount >= 3) {
+    features.push({ category: "做事", title: "有自己的方法，討厭照本宣科", body: "你擅長把別人沒說清楚的事重新整理，再用自己的方式做出來。規則太死時會失去耐心，但只要目標明確，你的解題速度通常比按流程慢慢走更快。" });
   } else if (structure.strength === "strong") {
-    features.push({ category: "工作", title: "適合負責結果，不適合長期只做配合", body: "你在目標明確、可以主導執行的工作裡發揮更好。職位沒有決定權卻要承擔全部責任時，消耗會很快。" });
+    features.push({ category: "做事", title: "一旦答應就會做到，卻不太會及時喊停", body: "你把承諾看得重，遇到問題會先補位而不是先解釋。事情拖久後容易變成一個人硬撐，所以開始前先定範圍，比事後補救更重要。" });
   } else {
-    features.push({ category: "工作", title: "需要穩定支持，才容易持續做大", body: "你不是沒有能力，而是資源、團隊和工作制度對結果影響很大。有人補足執行或資源後，發展速度會明顯提升。" });
+    features.push({ category: "做事", title: "先確認安全感與資源，之後才會全力投入", body: "你不是慢，而是不喜歡在條件不清楚時盲目衝。前期若把人、錢和期限確認好，後面的持續力會比臨時起意更強。" });
   }
 
-  if (structure.strength === "strong") {
-    features.push({ category: "金錢", title: "你的收入更偏專案型，不是單靠固定薪水", body: "有作品、專案或業務成果時，收入會一次進來一筆；事情沒有推出去時，收入起伏也會比一般人明顯。" });
+  if (outputCount >= Math.max(officerCount, resourceCount) && outputCount >= 3) {
+    features.push({ category: "工作", title: "工作要能做出成果，不適合長期只守流程", body: "你最能發揮的地方，是把想法變成作品、方案、內容或可以交付的服務。若每天只有重複執行、沒有改善空間，做久後會明顯失去動力。" });
+  } else if (officerCount >= 3 && structure.strength !== "weak") {
+    features.push({ category: "工作", title: "能扛責任，也容易被放到要求高的位置", body: "你在有標準、有難度、需要負責結果的工作裡更容易被看見。真正要注意的是責任增加時，權限與回報也要同步增加，否則會只剩下壓力。" });
+  } else if (resourceCount >= 3) {
+    features.push({ category: "工作", title: "適合處理複雜資訊，靠專業深度建立位置", body: "研究、顧問、規劃、管理或需要長期累積的工作更能發揮你的長處。你不是靠搶快取勝，而是靠把別人理不清的問題整理出可靠答案。" });
+  } else if (structure.strength === "strong") {
+    features.push({ category: "工作", title: "適合負責結果，不適合有責無權", body: "目標清楚、能主導執行時，你的效率和承擔力會被看見。若職位沒有決定權，卻要承擔全部後果，做得越久消耗越大。" });
   } else {
-    features.push({ category: "金錢", title: "賺錢機會不少，但承接能力決定結果", body: "面對大專案時，合作、現金流和執行資源比機會本身更重要。規模擴得太快，反而容易讓收入變成壓力。" });
+    features.push({ category: "工作", title: "選對團隊比單靠意志更重要", body: "制度、資源和合作對你的結果影響很大。有人補上你不擅長的部分後，發展速度會明顯提升；若所有責任都自己扛，能力反而容易被消耗掉。" });
+  }
+
+  if (structure.strength === "weak" && wealthCount >= 3) {
+    features.push({ category: "金錢", title: "賺錢機會會來，但規模太大反而變成壓力", body: "你容易看到可以做大的機會，真正決定最後能不能留下錢的，是現金流、團隊與交付能力。先接得住再放大，比一開始追求大金額更有利。" });
+  } else if (companionCount >= 3 && structure.strength === "strong") {
+    features.push({ category: "金錢", title: "錢最容易耗在合作分帳、人情與重複投入", body: "你有把收入做起來的能力，但最後留多少，常被合作條件和周圍的人影響。出資、分工、分帳先寫清楚，會比事後靠關係協調更能守住成果。" });
+  } else if (wealthCount >= 3) {
+    features.push({ category: "金錢", title: "對市場和賺錢機會敏感，收入不只靠固定薪水", body: "業務、專案、副業或一次性的收入機會較容易被你看見。方向做對時進帳會很有感，但同時做太多，收入也容易跟著分散。" });
+  } else if (wealthCount < 1) {
+    features.push({ category: "金錢", title: "先把專業做出名聲，錢才會跟著進來", body: "你的收入不是靠短期追價或到處找機會堆出來的。把一項能力做深、讓別人願意指名找你，會比頻繁換方向更容易累積。" });
+  } else {
+    features.push({ category: "金錢", title: "收入與實際成果綁得很緊", body: "完成一件能交付、能被看見的成果時，收入自然會跟上；方向分散或只停在準備階段時，進帳就會明顯變慢。" });
   }
 
   const spouseGod = tenGod(chart.dayMaster, HIDDEN[chart.dayPillar[1]][0]);
-  if (["七殺", "正官"].includes(spouseGod)) {
+  const spouseBranch = chart.dayPillar[1];
+  const otherBranches = structure.branches.filter((_, index) => index !== 2);
+  if (otherBranches.some((branch) => CLASHES[spouseBranch] === branch)) {
+    features.push({ category: "感情", title: "感情裡最大的課題，是生活節奏和決定權", body: "你不是沒有感情，而是關係一進入現實生活，時間、距離、工作安排或誰做決定就容易需要重談。把問題拖著不說，比直接談清楚更傷關係。" });
+  } else if (otherBranches.some((branch) => COMBINES[spouseBranch] === branch)) {
+    features.push({ category: "感情", title: "一投入就會把對方放進生活規劃", body: "你不太喜歡只談感覺，確認關係後會自然考慮住哪裡、怎麼分工、未來怎麼走。優點是願意承擔，缺點是容易為了維持關係讓步過多。" });
+  } else if (["七殺", "正官"].includes(spouseGod)) {
     features.push({ category: "感情", title: "感情裡容易遇到強勢、有要求的對象", body: "你會被能力強、行動明確的人吸引，但關係穩定後，誰做決定、誰承擔責任會成為重點。界限不清時，壓力感會越來越明顯。" });
   } else if (["偏印", "正印"].includes(spouseGod)) {
     features.push({ category: "感情", title: "感情表達偏實際，重視可靠和照顧", body: "你不會只靠浪漫判斷關係，更看重對方能不能理解你、處理現實問題。心裡在意時會主動承擔，但不一定經常說出來。" });
@@ -329,15 +423,6 @@ function buildFeatures(chart, structure) {
     features.push({ category: "感情", title: "感情需要清楚溝通，最怕長期猜測", body: "你在關係裡重視真實反應和行動一致。話沒有說明白時容易各自堅持，越早講清需求，關係越穩定。" });
   }
 
-  const current = chart.currentMajorLuck;
-  if (current) {
-    const stemEffect = elementEffect(structure, STEM_META[current.pillar[0]][0]);
-    const branchEffect = elementEffect(structure, BRANCH_ELEMENT[current.pillar[1]]);
-    const currentPositive = stemEffect + branchEffect > 0;
-    features.push(currentPositive
-      ? { category: "歲運", title: `${current.startDate.slice(0, 4)} 至 ${current.endDate.slice(0, 4)} 是整體上升期`, body: "這十年更適合擴大專業成果、建立事業位置和增加收入來源。主動推出作品或專案，比等待別人安排更有利。" }
-      : { category: "歲運", title: `${current.startDate.slice(0, 4)} 至 ${current.endDate.slice(0, 4)} 要先穩住基礎`, body: "這十年責任和消耗偏大，擴張速度不宜過快。先控制成本、關係負擔和長期承諾，結果會比硬撐更好。" });
-  }
   return features.slice(0, 5).map(({ category, title, body }) => ({ category, title, body }));
 }
 
@@ -348,22 +433,56 @@ function buildLuckOutlooks(chart, structure) {
     const effect = elementEffect(structure, stemElement) + elementEffect(structure, branchElement) * 1.3;
     const clashesNatalLu = CLASHES[cycle.pillar[1]] === structure.luBranch && structure.luPositions.length > 0;
     const stemGod = tenGod(chart.dayMaster, cycle.pillar[0]);
+    const dayBranch = chart.dayPillar[1];
+    const monthBranch = chart.monthPillar[1];
+    const clashesRelationship = CLASHES[cycle.pillar[1]] === dayBranch;
+    const clashesWork = CLASHES[cycle.pillar[1]] === monthBranch;
+    const combinesRelationship = COMBINES[cycle.pillar[1]] === dayBranch;
+    const isTransitionBranch = ["丑", "辰", "未", "戌"].includes(cycle.pillar[1]);
+    const positiveThemes = {
+      比肩: "自主性和執行力變強，適合自己掌握核心決定，靠個人能力做出位置。",
+      劫財: "同業、人脈與合作機會增加，能借力做大，但分工與分配必須先說清楚。",
+      食神: "穩定產出、技術與服務品質更容易被看見，適合把專業做成可長期累積的成果。",
+      傷官: "新做法、表達與創意更突出，適合打破舊流程、推出不同於以往的方案。",
+      偏財: "市場、業務與額外收入機會增加，做對方向時進帳速度會比固定收入更有感。",
+      正財: "固定客戶、穩定收入與可持續的財務安排更容易建立，適合把基本盤做厚。",
+      七殺: "挑戰與難度提高，但也能藉由高壓任務證明能力、取得更大的決定權。",
+      正官: "職位、制度與正式合作更容易確立，責任增加的同時也有機會建立名聲。",
+      偏印: "專門知識、非典型方法與深入研究開始形成辨識度，適合走出自己的專業路線。",
+      正印: "資格、資源、方法與長期準備開始派上用場，靠穩定累積比搶快更有利。",
+    };
+    const negativeThemes = {
+      比肩: "凡事想自己來，容易同時扛下太多責任；忙得很多，真正留下的成果卻有限。",
+      劫財: "同業競爭、合作分帳與人情支出變多，最容易出現做得多、最後留下不多。",
+      食神: "產出不少，但節奏容易變慢，成果與收入之間會隔著較長的等待期。",
+      傷官: "想法與意見變多，反覆修改、溝通摩擦和對制度的不耐也會一起增加。",
+      偏財: "機會看起來很多，但投入、應酬與追逐市場的成本更高，賺到的未必能留下。",
+      正財: "固定支出與現實責任增加，收入雖然維持，能自由運用的錢卻變少。",
+      七殺: "期限、競爭與硬性要求一起加重，容易長期處在被催促、被迫扛責任的狀態。",
+      正官: "制度、主管或現實規範帶來限制，責任提高卻未必立刻得到相等回報。",
+      偏印: "容易鑽進細節或改走冷門方向，準備很多，對外落地和被市場理解卻比較慢。",
+      正印: "流程、顧慮與準備工作變多，事情容易停在反覆確認，真正落地的速度下降。",
+    };
+    const theme = effect >= 0 ? positiveThemes[stemGod] : negativeThemes[stemGod];
     let summary;
     if (clashesNatalLu) {
       summary = "這十年的財務消耗明顯，容易經歷收入回落、投資失誤或資產持續減少，不適合高風險擴張。";
+    } else if (clashesRelationship) {
+      summary = `${theme} 感情、合作或居住安排會出現一次明顯重整，穩定與否取決於現實條件能不能談清楚。`;
+    } else if (clashesWork) {
+      summary = `${theme} 工作內容、團隊或發展方向不會一直維持原狀，這一步運中通常要經歷一次換位或轉向。`;
+    } else if (combinesRelationship) {
+      summary = `${theme} 關係與現實生活會綁得更緊，容易確認合作、同居、婚姻或共同財務安排。`;
     } else if (effect >= 2.5) {
-      summary = ["偏財", "正財"].includes(stemGod)
-        ? "這十年財運明顯走強，適合發展業務、增加收入來源和累積資產。"
-        : "這十年事業和收入往上走，做專案、推作品、擴大業務都比以前容易見到成果。";
+      summary = `${theme} 整體屬於能主動累積成果的十年，越早集中方向，越容易把優勢留下來。`;
     } else if (effect <= -2.5) {
-      summary = ["七殺", "正官"].includes(stemGod)
-        ? "這十年工作壓力和責任明顯加重，職位可能提高，但身體與關係消耗也會變大。"
-        : "這十年阻力多，錢和精力會被長期事務佔住，擴張過快就容易把已經賺到的再花出去。";
+      summary = `${theme} 這十年先守住現金、健康與關係界線，比同時擴大多個目標更重要。`;
     } else {
       summary = effect >= 0
-        ? "這十年前半段先換方向，後半段開始見到成果，收入會隨著新方向穩定下來。"
-        : "這十年前半段還能維持，後半段消耗會加重，事業和資金都不適合同時擴大。";
+        ? `${theme} 整體不是突然暴起，而是靠方向收斂後逐步見到成果。`
+        : `${theme} 整體有機會也有消耗，不能只看表面忙碌，要看最後是否真的留下錢與位置。`;
     }
+    if (isTransitionBranch && !clashesNatalLu) summary += " 前半段延續原有主題，後半段會逐漸轉向下一個十年。";
     return { index: cycle.index, pillar: cycle.pillar, summary };
   });
 }
@@ -386,7 +505,20 @@ function buildCurrentYear(chart, structure, year) {
     opportunity: positive?.detail || opportunityFallback[primary.domain] || "集中完成一件最重要的事，成果會比同時鋪開多個計畫更明顯。",
     risk: negative?.detail || "發展速度加快後，最大的風險是同時答應太多事情，造成時間和資金分散。",
     attention: primary.domain === "money" ? "現金流與大額支出" : primary.domain === "relationship" ? "感情關係與現實安排" : primary.domain === "career" || primary.domain === "work" ? "工作責任與選擇" : "長期計畫與執行節奏",
-    trend: `${primary.headline}。${primary.detail}`,
+    trend: `${primary.headline}。${primary.detail} ${{
+      "sharp-turn": "這是整個十年裡變動特別明顯的一年。",
+      accelerating: "整體走勢也在幫忙，前面累積的成果更容易在今年放大。",
+      advancing: "今年順著整體上升方向前進，主動爭取比被動等待更有利。",
+      "supported-dip": "今年雖然卡，但只屬短期減分，沒有推翻整個階段的優勢。",
+      "temporary-relief": "今年比前後年份好過，但主要是緩解壓力、補回進度。",
+      "compounded-pressure": "原本的壓力在今年被再次放大，不適合同時冒進。",
+      pressure: "今年比同一階段其他年份更吃力，先守再攻比較有利。",
+      supported: "整體仍有支撐，問題可以處理，但不宜分散資源。",
+      restrained: "長期壓力還在，今年的機會必須先算清成本。",
+      opening: "今年會打開新窗口，方向越集中，成果越明顯。",
+      slowing: "今年會先處理舊問題，進度比預期慢。",
+      transition: "今年重點在換方法與重新排序，不在一次做大。",
+    }[analysis.tone]}`,
   };
 }
 

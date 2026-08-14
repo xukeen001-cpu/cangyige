@@ -32,13 +32,30 @@ describe("服務端私人規則分析", () => {
     expect(serialized).not.toMatch(/Rule ID|R-[A-Z]|internalBasis|basis|用神|忌神|十神|劫財|七殺|正官|偏財|正財/);
     expect(report.features).toHaveLength(5);
     expect(report.features[0].title).toContain("主見很強");
+    expect(new Set(report.features.map((item: { category: string }) => item.category)).size).toBe(5);
   });
 
   it("過去五年每年只有一個明確主結論", () => {
     expect(report.pastReviews.map((item: { year: number }) => item.year)).toEqual([2021, 2022, 2023, 2024, 2025]);
     expect(report.pastReviews.every((item: { headline: string; summary: string }) => item.headline.length >= 4 && item.summary.length >= 15)).toBe(true);
     expect(report.pastReviews.find((item: { year: number }) => item.year === 2022)?.headline).toBe("財運明顯回落，容易破財");
+    expect(new Set(report.pastReviews.map((item: { headline: string }) => item.headline)).size).toBe(5);
     expect(JSON.stringify(report.pastReviews)).not.toMatch(/先控制|相關領域|這一年的重點|整體趨勢|需要留意/);
+  });
+
+  it("免費驗證確實以大運為底盤，再由流年與原局互動決定結果", () => {
+    const year2022 = __privateTestOnly.annualCandidates(chart, __privateTestOnly.calculateStructure(chart), 2022);
+    const year2023 = __privateTestOnly.annualCandidates(chart, __privateTestOnly.calculateStructure(chart), 2023);
+    expect(year2022.luck?.pillar).toBe("壬申");
+    expect(year2022.tone).toBe("sharp-turn");
+    expect(year2022.disrupted).toBe(true);
+    expect(year2023.luck?.pillar).toBe("壬申");
+    expect(year2023.reinforcesLuck).toBe(true);
+    expect(year2023.tone).toBe("accelerating");
+  });
+
+  it("全部大運不再大量重複同一段概況", () => {
+    expect(new Set(report.luckOutlooks.map((item: { summary: string }) => item.summary)).size).toBe(report.luckOutlooks.length);
   });
 
   it("當前年份直接給機會、風險和注意領域", () => {
