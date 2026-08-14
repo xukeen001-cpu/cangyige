@@ -9,6 +9,7 @@ describe("可安裝 PWA", () => {
   const html = readFileSync(resolve("index.html"), "utf8");
   const appSource = readFileSync(resolve("src/App.tsx"), "utf8");
   const commerceSource = readFileSync(resolve("src/pages/CommercePages.tsx"), "utf8");
+  const pdfSource = readFileSync(resolve("src/lib/report-pdf.ts"), "utf8");
   const styles = readFileSync(resolve("src/styles.css"), "utf8");
   const customerCopy = [
     appSource,
@@ -62,5 +63,15 @@ describe("可安裝 PWA", () => {
     expect(commerceSource).not.toMatch(/過去三年驗證|未來三年精批/);
     expect(styles).not.toContain("min-height: 260mm");
     expect(styles).toContain("page-break-after: auto");
+  });
+
+  it("399 命書可直接下載繁體中文 PDF，並保留列印備援", () => {
+    expect(commerceSource).toContain("createReportPdfDownload");
+    expect(commerceSource).toContain("下載 PDF");
+    expect(commerceSource).toContain("開啟 PDF");
+    expect(commerceSource).toContain("window.print()");
+    expect(pdfSource).toContain('type: "application/pdf"');
+    expect(existsSync(resolve("public/fonts/NotoSansTC-VF.ttf"))).toBe(true);
+    expect(existsSync(resolve("public/fonts/OFL.txt"))).toBe(true);
   });
 });

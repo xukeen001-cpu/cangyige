@@ -9,6 +9,7 @@ import {
   type SavedChartEntry,
   type SavedChartSummary,
 } from "../lib/chart-session";
+import { createReportPdfDownload } from "../lib/report-pdf";
 
 const LINE_CHAT_URL = "https://line.me/R/oaMessage/%40445vswqi/?";
 const LEGACY_REPORT_TOKEN_KEY = "zangyige-book-session";
@@ -275,14 +276,47 @@ interface ReportSession {
 }
 
 function BookWorkspace({ session, onClose }: { session: ReportSession; onClose: () => void }) {
+  const [pdfState, setPdfState] = useState<"idle" | "building" | "ready" | "error">("idle");
+  const [pdfMessage, setPdfMessage] = useState("");
+  const [pdfDownload, setPdfDownload] = useState<{ url: string; filename: string } | null>(null);
   const preface = session.report.chapters.find((chapter) => chapter.number === "卷首");
   const chapters = session.report.chapters.filter((chapter) => chapter.number !== "卷首");
+  useEffect(() => () => {
+    if (pdfDownload) URL.revokeObjectURL(pdfDownload.url);
+  }, [pdfDownload]);
+
+  const downloadPdf = async () => {
+    setPdfState("building");
+    setPdfMessage("正在整理完整命書，第一次產生約需數秒，請不要關閉頁面。");
+    try {
+      const prepared = await createReportPdfDownload(session);
+      setPdfDownload(prepared);
+      const link = document.createElement("a");
+      link.href = prepared.url;
+      link.download = prepared.filename;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setPdfState("ready");
+      setPdfMessage("PDF 已產生。若手機沒有自動下載，請點下方的「開啟 PDF」。");
+    } catch (cause) {
+      setPdfState("error");
+      setPdfMessage(cause instanceof Error ? cause.message : "PDF 暫時無法產生，請稍後再試。");
+    }
+  };
+
+  const printReport = () => {
+    setPdfMessage("已送出列印指令；若沒有出現列印視窗，代表目前的內建瀏覽器不支援，請改用「下載 PDF」。");
+    window.setTimeout(() => window.print(), 50);
+  };
   const renderSections = (chapter: ReportSession["report"]["chapters"][number]) => (
     <div className="paid-chapter-sections">{chapter.sections.map((section) => <section className={section.layout === "wide" ? "paid-section-wide" : undefined} key={section.heading}>{section.badge && <span className="paid-section-badge">{section.badge}</span>}<h3>{section.heading}</h3>{section.body && <p>{section.body}</p>}{section.bullets?.length ? <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul> : null}</section>)}</div>
   );
   return (
     <section className="book-workspace">
-      <div className="workspace-heading"><div><span className="status-pill">已解鎖命書</span><h1>《藏易閣 八字命書》</h1><p>命書資格已解鎖，有效至 {session.expiresAt.slice(0, 10)}。</p></div><div className="workspace-actions"><button type="button" className="outline-button" onClick={onClose}>返回我的命盤</button><button type="button" className="outline-button" onClick={() => window.print()}>列印／另存 PDF</button></div></div>
+      <div className="workspace-heading"><div><span className="status-pill">已解鎖命書</span><h1>《藏易閣 八字命書》</h1><p>命書資格已解鎖，有效至 {session.expiresAt.slice(0, 10)}。</p></div><div className="workspace-action-panel"><div className="workspace-actions"><button type="button" className="outline-button" onClick={onClose}>返回我的命盤</button><button type="button" className="primary-button pdf-download-button" disabled={pdfState === "building"} onClick={downloadPdf}>{pdfState === "building" ? "正在產生 PDF…" : "下載 PDF"}</button><button type="button" className="outline-button" onClick={printReport}>列印</button></div>{pdfMessage && <div className={`pdf-status is-${pdfState}`} role="status"><span>{pdfMessage}</span>{pdfDownload && <a href={pdfDownload.url} download={pdfDownload.filename} target="_blank" rel="noopener noreferrer">開啟 PDF</a>}</div>}</div></div>
       <div className="report-framework-note"><strong>你的專屬命盤</strong><p>{session.chart.birthDate} {session.chart.birthTime}，{session.chart.birthLocation}，四柱為 {session.chart.yearPillar}、{session.chart.monthPillar}、{session.chart.dayPillar}、{session.chart.hourPillar}。</p></div>
       {preface && <article className="book-preface"><header><span>{preface.number}</span><h2>{preface.title}</h2></header><p className="paid-chapter-lead">{preface.lead}</p>{renderSections(preface)}</article>}
       <div className="book-report-pages">{chapters.map((chapter) => <article data-chapter={chapter.number} key={chapter.number}><header><span>{chapter.number}</span><h2>{chapter.title}</h2></header><p className="paid-chapter-lead">{chapter.lead}</p>{renderSections(chapter)}</article>)}</div>
