@@ -130,6 +130,44 @@ describe("藏易閣兌換碼與預約服務", () => {
     expect(second.status).toBe(400);
   });
 
+  it("同一裝置可管理多份命盤，每份命盤分別顯示兌換狀態並恢復自己的命書", async () => {
+    const firstChart = await saveChart();
+    const secondChart = await saveChart(alternateChart);
+
+    const firstBefore = await handleCommerceApi(new Request("https://example.test/api/chart-session", {
+      headers: { "X-Chart-Token": firstChart.token },
+    }), env);
+    expect((await firstBefore.json()).entitlement.status).toBe("locked");
+
+    const firstCodeResponse = await handleCommerceApi(request("/api/admin/redemptions", "POST", { note: "第一份命盤" }, true), env);
+    const firstCode = await firstCodeResponse.json();
+    const firstRedeemed = await handleCommerceApi(request("/api/redeem", "POST", { code: firstCode.code, chartToken: firstChart.token }), env);
+    expect(firstRedeemed.status).toBe(200);
+
+    const firstAfter = await handleCommerceApi(new Request("https://example.test/api/chart-session", {
+      headers: { "X-Chart-Token": firstChart.token },
+    }), env);
+    const firstStatus = await firstAfter.json();
+    expect(firstStatus.entitlement.status).toBe("unlocked");
+    expect(firstStatus.entitlement.redeemedAt).toBeTruthy();
+
+    const secondStatusResponse = await handleCommerceApi(new Request("https://example.test/api/chart-session", {
+      headers: { "X-Chart-Token": secondChart.token },
+    }), env);
+    expect((await secondStatusResponse.json()).entitlement.status).toBe("locked");
+
+    const restored = await handleCommerceApi(request("/api/report-session/restore", "POST", { chartToken: firstChart.token }), env);
+    expect(restored.status).toBe(200);
+    const restoredPayload = await restored.json();
+    expect(restoredPayload.token).toMatch(/^[A-Za-z0-9_-]{40,}$/);
+    expect(restoredPayload.chart.id).toBe(firstChart.chart.id);
+    expect(restoredPayload.chart.id).not.toBe(secondChart.chart.id);
+    expect(restoredPayload.report.chapters).toHaveLength(5);
+
+    const lockedRestore = await handleCommerceApi(request("/api/report-session/restore", "POST", { chartToken: secondChart.token }), env);
+    expect(lockedRestore.status).toBe(404);
+  });
+
   it("沒有命盤、無效兌換碼或已使用兌換碼都不能產生命書", async () => {
     const created = await handleCommerceApi(request("/api/admin/redemptions", "POST", {}, true), env);
     const issued = await created.json();

@@ -2,15 +2,17 @@ import { useEffect, useState } from "react";
 import { BirthChartForm } from "../components/BirthChartForm";
 import type { BaziResult } from "../lib/bazi/types";
 import {
-  clearCurrentChart,
   currentChartToken,
-  loadCurrentChart,
+  loadChartLibrary,
   saveCurrentChart,
+  selectChartToken,
+  type SavedChartEntry,
   type SavedChartSummary,
 } from "../lib/chart-session";
 
 const LINE_CHAT_URL = "https://line.me/R/oaMessage/%40445vswqi/?";
-const REPORT_TOKEN_KEY = "zangyige-book-session";
+const LEGACY_REPORT_TOKEN_KEY = "zangyige-book-session";
+const REPORT_TOKEN_LIBRARY_KEY = "zangyige-book-session-library-v2";
 const PRODUCT_PATH = "/product?v=flow-20260811";
 const REDEEM_PATH = "/redeem?v=flow-20260811";
 
@@ -71,15 +73,45 @@ export function PageShell({ children }: { children: React.ReactNode }) {
   return <div className="app-shell commerce-shell"><CommerceHeader /><main>{children}</main><CommerceFooter /></div>;
 }
 
-function useSavedChart() {
-  const [chart, setChart] = useState<SavedChartSummary | null>(null);
+function reportTokenLibrary() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(REPORT_TOKEN_LIBRARY_KEY) || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, string> : {};
+  } catch {
+    return {} as Record<string, string>;
+  }
+}
+
+function saveReportToken(chartId: string, token: string) {
+  localStorage.setItem(REPORT_TOKEN_LIBRARY_KEY, JSON.stringify({ ...reportTokenLibrary(), [chartId]: token }));
+}
+
+function clearReportToken(chartId: string) {
+  const tokens = reportTokenLibrary();
+  delete tokens[chartId];
+  localStorage.setItem(REPORT_TOKEN_LIBRARY_KEY, JSON.stringify(tokens));
+}
+
+function useChartLibrary() {
+  const [entries, setEntries] = useState<SavedChartEntry[]>([]);
+  const [selectedToken, setSelectedToken] = useState("");
+  const [adding, setAdding] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const refresh = async (preferredToken = "") => {
+    const loaded = await loadChartLibrary();
+    const nextToken = preferredToken || currentChartToken() || loaded[0]?.token || "";
+    if (nextToken && loaded.some((entry) => entry.token === nextToken)) selectChartToken(nextToken);
+    setEntries(loaded);
+    setSelectedToken(nextToken);
+    setAdding(loaded.length === 0);
+    return loaded;
+  };
+
   useEffect(() => {
-    loadCurrentChart()
-      .then(setChart)
-      .catch((cause) => setError(cause instanceof Error ? cause.message : "無法讀取目前命盤。"))
+    refresh()
+      .catch((cause) => setError(cause instanceof Error ? cause.message : "無法讀取命盤清單。"))
       .finally(() => setLoading(false));
   }, []);
 
@@ -87,7 +119,9 @@ function useSavedChart() {
     setLoading(true);
     setError("");
     try {
-      setChart(await saveCurrentChart(result));
+      await saveCurrentChart(result);
+      await refresh(currentChartToken());
+      setAdding(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "命盤保存失敗，請稍後再試。");
       throw cause;
@@ -96,20 +130,52 @@ function useSavedChart() {
     }
   };
 
-  const change = () => {
-    clearCurrentChart();
-    setChart(null);
+  const select = (token: string) => {
+    selectChartToken(token);
+    setSelectedToken(token);
+    setAdding(false);
+    setError("");
+  };
+
+  const add = () => {
+    setAdding(true);
     setError("");
     window.setTimeout(() => document.getElementById("book-birth-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
-  return { chart, loading, error, create, change };
+  const selected = entries.find((entry) => entry.token === selectedToken) || entries[0] || null;
+  return { entries, selected, adding, loading, error, create, select, add, cancelAdd: () => setAdding(false), refresh };
 }
 
-function ChartConfirmation({ chart, onChange, children }: { chart: SavedChartSummary; onChange: () => void; children?: React.ReactNode }) {
+function ChartLibrarySelector({ entries, selectedToken, onSelect, onAdd }: { entries: SavedChartEntry[]; selectedToken: string; onSelect: (token: string) => void; onAdd: () => void }) {
+  const unlocked = entries.filter((entry) => entry.entitlement.status === "unlocked").length;
+  return (
+    <section className="chart-library-card" aria-label="我的命盤清單">
+      <div className="chart-library-heading">
+        <div><span className="section-kicker">我的命盤</span><h2>選擇要查看或兌換的命盤</h2></div>
+        <div className="chart-library-count"><strong>{entries.length}</strong><span>份命盤</span><small>{unlocked} 已解鎖 · {entries.length - unlocked} 未解鎖</small></div>
+      </div>
+      <div className="chart-library-list" role="tablist" aria-label="切換命盤">
+        {entries.map((entry, index) => {
+          const selected = entry.token === selectedToken;
+          const unlockedEntry = entry.entitlement.status === "unlocked";
+          return <button key={entry.chart.id} type="button" role="tab" aria-selected={selected} className={`chart-library-item${selected ? " is-selected" : ""}`} onClick={() => onSelect(entry.token)}>
+            <span className={`chart-status ${unlockedEntry ? "is-unlocked" : "is-locked"}`}>{unlockedEntry ? "已解鎖命書" : "尚未解鎖"}</span>
+            <strong>命盤 {index + 1} · {entry.chart.birthDate.replaceAll("-", "/")}</strong>
+            <span>{entry.chart.gender === "male" ? "男" : "女"} · {entry.chart.birthLocation} · {entry.chart.birthTime}</span>
+            <small>{entry.chart.yearPillar}　{entry.chart.monthPillar}　{entry.chart.dayPillar}　{entry.chart.hourPillar}</small>
+          </button>;
+        })}
+        <button className="chart-library-add" type="button" onClick={onAdd}><span>＋</span><strong>新增另一份命盤</strong><small>家人、伴侶或朋友可分開建立與兌換</small></button>
+      </div>
+    </section>
+  );
+}
+
+function ChartConfirmation({ chart, status, onAdd, children }: { chart: SavedChartSummary; status: "locked" | "unlocked"; onAdd: () => void; children?: React.ReactNode }) {
   return (
     <div className="chart-confirmation-card">
-      <div className="chart-ready-heading"><span>✓</span><div><strong>您的命盤資料已準備完成</strong><small>後續會使用這一份命盤，不需要再次輸入出生資料。</small></div></div>
+      <div className="chart-ready-heading"><span>✓</span><div><strong>目前選擇的命盤</strong><small>{status === "unlocked" ? "這份命盤已完成兌換，可以隨時回來查看命書。" : "兌換碼只會綁定這一份命盤，送出前請再次確認。"}</small></div></div>
       <dl>
         <div><dt>出生日期</dt><dd>{chart.birthDate}</dd></div>
         <div><dt>出生時間</dt><dd>{chart.birthTime}</dd></div>
@@ -121,18 +187,19 @@ function ChartConfirmation({ chart, onChange, children }: { chart: SavedChartSum
       <small className="chart-reference">命盤資料代號：{chart.reference}</small>
       <div className="chart-confirmation-actions">
         {children}
-        <button className="outline-button" type="button" onClick={onChange}>更換命盤</button>
+        <button className="outline-button" type="button" onClick={onAdd}>新增另一份命盤</button>
       </div>
     </div>
   );
 }
 
 export function ProductPage() {
-  const saved = useSavedChart();
-  const purchaseMessage = `我要購買《藏易閣 八字命書》NT$399，請提供人工匯款說明。${saved.chart ? `\n命盤資料代號：${saved.chart.reference}` : ""}`;
+  const saved = useChartLibrary();
+  const selectedChart = saved.selected?.chart || null;
+  const purchaseMessage = `我要購買《藏易閣 八字命書》NT$399，請提供人工匯款說明。${selectedChart ? `\n命盤資料代號：${selectedChart.reference}\n出生資料：${selectedChart.birthDate} ${selectedChart.birthTime}，${selectedChart.birthLocation}` : ""}`;
   const beginPurchase = () => {
-    if (saved.chart) openLine(purchaseMessage);
-    else document.getElementById("book-birth-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (selectedChart) openLine(purchaseMessage);
+    else saved.add();
   };
   return (
     <PageShell>
@@ -143,7 +210,7 @@ export function ProductPage() {
           <p>不是把免費內容拉長，而是把命盤、大運、流年與人生時間軸整理成可閱讀、可保存的完整命書。</p>
           <div className="product-price"><strong>NT$399</strong><span>一次購買 · 網頁命書 · PDF 版型</span></div>
           <div className="commerce-actions">
-            <button className="primary-button" type="button" onClick={beginPurchase}>{saved.chart ? "到 LINE 取得付款說明" : "先準備我的命盤"} <span>→</span></button>
+            <button className="primary-button" type="button" onClick={beginPurchase}>{selectedChart ? "用目前命盤購買" : "先準備我的命盤"} <span>→</span></button>
             <a className="outline-link" href={REDEEM_PATH}>我已有兌換碼</a>
           </div>
           <small className="commerce-note">付款採人工銀行匯款。銀行帳號只由 LINE 官方帳號提供，不寫在公開網站中。</small>
@@ -152,20 +219,21 @@ export function ProductPage() {
       </section>
 
       <section className="commerce-section chart-gate-section" id="current-chart">
-        {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取目前命盤…</strong></div>}
-        {!saved.loading && saved.chart && <ChartConfirmation chart={saved.chart} onChange={saved.change}>
-          <button className="primary-button" type="button" onClick={() => openLine(purchaseMessage)}>確認使用此命盤 <span>→</span></button>
+        {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取命盤清單…</strong></div>}
+        {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={saved.selected?.token || ""} onSelect={saved.select} onAdd={saved.add} />}
+        {!saved.loading && selectedChart && !saved.adding && <ChartConfirmation chart={selectedChart} status={saved.selected?.entitlement.status || "locked"} onAdd={saved.add}>
+          <button className="primary-button" type="button" onClick={() => openLine(purchaseMessage)}>確認用這份命盤購買 <span>→</span></button>
         </ChartConfirmation>}
-        {!saved.loading && !saved.chart && <BirthChartForm
+        {!saved.loading && saved.adding && <div className="chart-add-panel"><BirthChartForm
           compact
           sectionId="book-birth-form"
           resultScrollId="current-chart"
-          kicker="準備命盤"
-          title="只需輸入一次出生資料"
-          description="若你是從 LINE 直接進入，請在這裡完成排盤；之後付款與兌換都會沿用同一份命盤。"
-          submitLabel="排盤並使用這份資料"
+          kicker={saved.entries.length ? "新增命盤" : "準備命盤"}
+          title={saved.entries.length ? "建立另一份命盤" : "只需輸入一次出生資料"}
+          description="每一份命盤會分開保存與顯示兌換狀態，不會覆蓋原本的命盤或命書。"
+          submitLabel="排盤並加入我的命盤"
           onResult={saved.create}
-        />}
+        />{saved.entries.length > 0 && <button className="support-link" type="button" onClick={saved.cancelAdd}>取消新增，回到目前命盤</button>}</div>}
         {saved.error && <p className="form-error chart-gate-error" role="alert">{saved.error}</p>}
       </section>
 
@@ -182,7 +250,7 @@ export function ProductPage() {
           <li><strong>03</strong><span>確認後取得一筆訂單專用、一次性兌換碼。</span></li>
           <li><strong>04</strong><span>回網站輸入兌換碼，進入網頁命書與 PDF 版型。</span></li>
         </ol>
-        <button className="primary-button" type="button" onClick={beginPurchase}>{saved.chart ? "複製購買訊息並加入 LINE" : "先完成出生資料"} <span>→</span></button>
+        <button className="primary-button" type="button" onClick={beginPurchase}>{selectedChart ? "複製目前命盤的購買訊息" : "先完成出生資料"} <span>→</span></button>
       </section>
     </PageShell>
   );
@@ -206,10 +274,10 @@ interface ReportSession {
   };
 }
 
-function BookWorkspace({ session }: { session: ReportSession }) {
+function BookWorkspace({ session, onClose }: { session: ReportSession; onClose: () => void }) {
   return (
     <section className="book-workspace">
-      <div className="workspace-heading"><div><span className="status-pill">兌換成功</span><h1>《藏易閣 八字命書》</h1><p>命書資格已解鎖，有效至 {session.expiresAt.slice(0, 10)}。</p></div><button type="button" className="outline-button" onClick={() => window.print()}>列印／另存 PDF</button></div>
+      <div className="workspace-heading"><div><span className="status-pill">已解鎖命書</span><h1>《藏易閣 八字命書》</h1><p>命書資格已解鎖，有效至 {session.expiresAt.slice(0, 10)}。</p></div><div className="workspace-actions"><button type="button" className="outline-button" onClick={onClose}>返回我的命盤</button><button type="button" className="outline-button" onClick={() => window.print()}>列印／另存 PDF</button></div></div>
       <div className="report-framework-note"><strong>你的專屬命盤</strong><p>{session.chart.birthDate} {session.chart.birthTime}，{session.chart.birthLocation}，四柱為 {session.chart.yearPillar}、{session.chart.monthPillar}、{session.chart.dayPillar}、{session.chart.hourPillar}。</p></div>
       <div className="book-report-pages">{session.report.chapters.map((chapter) => <article key={chapter.number}><header><span>{chapter.number}</span><h2>{chapter.title}</h2></header><p className="paid-chapter-lead">{chapter.lead}</p><div className="paid-chapter-sections">{chapter.sections.map((section) => <section key={section.heading}>{section.badge && <span className="paid-section-badge">{section.badge}</span>}<h3>{section.heading}</h3>{section.body && <p>{section.body}</p>}{section.bullets?.length ? <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul> : null}</section>)}</div></article>)}</div>
     </section>
@@ -217,34 +285,71 @@ function BookWorkspace({ session }: { session: ReportSession }) {
 }
 
 export function RedeemPage() {
-  const saved = useSavedChart();
+  const saved = useChartLibrary();
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [message, setMessage] = useState("");
   const [session, setSession] = useState<ReportSession | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem(REPORT_TOKEN_KEY);
-    if (!token) return;
-    fetch("/api/report-session", { headers: { Accept: "application/json", "X-Report-Token": token } })
+    const legacyToken = localStorage.getItem(LEGACY_REPORT_TOKEN_KEY);
+    if (!legacyToken) return;
+    fetch("/api/report-session", { headers: { Accept: "application/json", "X-Report-Token": legacyToken } })
       .then(async (response) => response.ok ? response.json() : Promise.reject())
-      .then((result) => setSession({ ...result, token }))
-      .catch(() => localStorage.removeItem(REPORT_TOKEN_KEY));
+      .then((result: ReportSession) => {
+        saveReportToken(result.chart.id, legacyToken);
+        localStorage.removeItem(LEGACY_REPORT_TOKEN_KEY);
+      })
+      .catch(() => localStorage.removeItem(LEGACY_REPORT_TOKEN_KEY));
   }, []);
+
+  const openReport = async (entry: SavedChartEntry) => {
+    setStatus("loading");
+    setMessage("");
+    try {
+      const storedToken = reportTokenLibrary()[entry.chart.id];
+      if (storedToken) {
+        const response = await fetch("/api/report-session", { headers: { Accept: "application/json", "X-Report-Token": storedToken } });
+        if (response.ok) {
+          setSession({ ...await response.json(), token: storedToken });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setStatus("idle");
+          return;
+        }
+        clearReportToken(entry.chart.id);
+      }
+      const response = await fetch("/api/report-session/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chartToken: entry.token }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "命書暫時無法開啟，請聯絡客服。");
+      saveReportToken(entry.chart.id, payload.token);
+      setSession(payload);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setStatus("idle");
+    } catch (cause) {
+      setStatus("error");
+      setMessage(cause instanceof Error ? cause.message : "命書暫時無法開啟，請聯絡客服。");
+    }
+  };
 
   const redeem = async (event: React.FormEvent) => {
     event.preventDefault();
     setStatus("loading");
     setMessage("");
     try {
-      const chartToken = currentChartToken();
-      if (!chartToken || !saved.chart) throw new Error("請先確認出生資料並完成排盤，再輸入兌換碼。");
+      const chartToken = saved.selected?.token;
+      if (!chartToken || !saved.selected) throw new Error("請先選擇要兌換的命盤，再輸入兌換碼。");
+      if (saved.selected.entitlement.status === "unlocked") throw new Error("這份命盤已經解鎖，請直接開啟命書或選擇另一份命盤。");
       const response = await fetch("/api/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, chartToken }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "兌換失敗，請聯絡客服。");
-      localStorage.setItem(REPORT_TOKEN_KEY, payload.token);
+      saveReportToken(payload.chart.id, payload.token);
       setSession(payload);
       setCode("");
+      await saved.refresh(chartToken);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (cause) {
       setStatus("error");
@@ -254,32 +359,41 @@ export function RedeemPage() {
     setStatus("idle");
   };
 
-  if (session) return <PageShell><BookWorkspace session={session} /></PageShell>;
+  if (session) return <PageShell><BookWorkspace session={session} onClose={() => { setSession(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} /></PageShell>;
+
+  const selected = saved.selected;
+  const unlocked = selected?.entitlement.status === "unlocked";
 
   return (
     <PageShell>
       <section className="redeem-layout">
-        <div className="redeem-copy"><span className="section-kicker">一次性兌換</span><h1>{saved.chart ? <>確認命盤<br />輸入兌換碼</> : <>先準備命盤<br />再輸入兌換碼</>}</h1><p>付款經人工確認後，客服會從藏易閣官方 LINE 發送兌換碼。一筆訂單一碼，只能綁定一份命盤並生成一次完整命書。</p><ul><li>不用複製或貼上命盤文字</li><li>兌換碼與這份命盤一對一綁定</li><li>兌換後建立 30 天命書工作階段</li></ul></div>
+        <div className="redeem-copy"><span className="section-kicker">我的 399 命書</span><h1>多份命盤<br />分開管理</h1><p>你可以保存自己、家人或朋友的多份命盤。先選擇命盤，再決定要查看已解鎖命書，或使用新兌換碼解鎖。</p><ul><li>每份命盤各自顯示解鎖狀態</li><li>一個兌換碼只綁定選中的一份命盤</li><li>已解鎖命書可從清單再次開啟</li></ul></div>
         <div className="redeem-flow-column">
-          {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取目前命盤…</strong></div>}
-          {!saved.loading && !saved.chart && <BirthChartForm
+          {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取命盤與兌換狀態…</strong></div>}
+          {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={selected?.token || ""} onSelect={saved.select} onAdd={saved.add} />}
+          {!saved.loading && saved.adding && <div className="chart-add-panel"><BirthChartForm
             compact
             sectionId="book-birth-form"
             resultScrollId=""
-            kicker="尚未找到命盤"
-            title="請先輸入出生資料"
-            description="系統會自動排盤並保存；下一步只需輸入客服提供的兌換碼。"
-            submitLabel="排盤並繼續兌換"
+            kicker={saved.entries.length ? "新增命盤" : "尚未找到命盤"}
+            title={saved.entries.length ? "建立另一份命盤" : "請先輸入出生資料"}
+            description="新命盤會加入清單，不會覆蓋原本已兌換或尚未兌換的命盤。"
+            submitLabel="排盤並加入命盤清單"
             onResult={saved.create}
-          />}
-          {!saved.loading && saved.chart && <ChartConfirmation chart={saved.chart} onChange={saved.change} />}
+          />{saved.entries.length > 0 && <button className="support-link" type="button" onClick={saved.cancelAdd}>取消新增，回到命盤清單</button>}</div>}
+          {!saved.loading && selected && !saved.adding && <ChartConfirmation chart={selected.chart} status={selected.entitlement.status} onAdd={saved.add}>
+            {unlocked && <button className="primary-button" type="button" disabled={status === "loading"} onClick={() => openReport(selected)}>{status === "loading" ? "正在開啟命書…" : "查看這份已解鎖命書"} <span>→</span></button>}
+          </ChartConfirmation>}
           {saved.error && <p className="form-error" role="alert">{saved.error}</p>}
-          {saved.chart && <form className="redeem-card" onSubmit={redeem}>
+          {selected && !saved.adding && !unlocked && <form className="redeem-card" onSubmit={redeem}>
+            <div className="redeem-selected-note"><span>即將解鎖</span><strong>{selected.chart.birthDate.replaceAll("-", "/")} · {selected.chart.gender === "male" ? "男" : "女"} · {selected.chart.birthLocation}</strong><small>兌換後無法改綁其他命盤，請先確認選擇正確。</small></div>
             <label>兌換碼<input autoCapitalize="characters" autoComplete="off" placeholder="ZY-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} /></label>
             {message && <p className="form-error" role="alert">{message}</p>}
             <button className="primary-button full-button" disabled={status === "loading" || !code.trim()}>{status === "loading" ? "正在驗證並產生命書…" : "兌換並產生完整命書"}</button>
             <button className="support-link" type="button" onClick={() => openLine("兌換碼／真人客服：我的《藏易閣 八字命書》兌換碼需要協助。")}>兌換碼有問題？開啟 LINE 真人客服</button>
           </form>}
+          {selected && !saved.adding && unlocked && <div className="unlocked-summary"><span>✓</span><div><strong>這份命盤已完成兌換</strong><p>兌換時間：{selected.entitlement.redeemedAt?.slice(0, 10) || "已記錄"}。不需要再次輸入兌換碼。</p></div></div>}
+          {message && unlocked && <p className="form-error" role="alert">{message}</p>}
         </div>
       </section>
     </PageShell>

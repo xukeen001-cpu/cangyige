@@ -260,6 +260,37 @@ async function findChart(env, token, includeExpired = false) {
   return { id: row.id, fingerprint: row.fingerprint, chart: JSON.parse(row.chartJson), createdAt: row.createdAt, expiresAt: row.expiresAt };
 }
 
+async function findChartEntitlement(env, chartId, chartExpiresAt) {
+  const now = nowIso();
+  if (!env.DB) {
+    const redemption = Array.from(memoryCodes.values())
+      .filter((record) => record.status === "redeemed" && record.chartId === chartId && memoryReports.has(record.id))
+      .sort((left, right) => String(right.redeemedAt || "").localeCompare(String(left.redeemedAt || "")))[0];
+    if (!redemption) return { status: "locked", redeemedAt: null, reportExpiresAt: null };
+    const activeSession = Array.from(memorySessions.values())
+      .filter((session) => session.redemptionId === redemption.id && session.chartId === chartId && session.expiresAt > now)
+      .sort((left, right) => right.expiresAt.localeCompare(left.expiresAt))[0];
+    return {
+      status: "unlocked",
+      redeemedAt: redemption.redeemedAt || null,
+      reportExpiresAt: activeSession?.expiresAt || chartExpiresAt,
+    };
+  }
+  const row = await env.DB.prepare(
+    `SELECT rc.redeemed_at AS redeemedAt,
+            (SELECT MAX(rs.expires_at) FROM report_sessions rs
+             WHERE rs.redemption_id = rc.id AND rs.chart_id = rc.chart_id AND rs.expires_at > ?) AS reportExpiresAt
+     FROM redemption_codes rc
+     JOIN book_reports br ON br.redemption_id = rc.id AND br.chart_id = rc.chart_id
+     WHERE rc.chart_id = ? AND rc.status = 'redeemed'
+     ORDER BY rc.redeemed_at DESC
+     LIMIT 1`,
+  ).bind(now, chartId).first();
+  return row
+    ? { status: "unlocked", redeemedAt: row.redeemedAt || null, reportExpiresAt: row.reportExpiresAt || chartExpiresAt }
+    : { status: "locked", redeemedAt: null, reportExpiresAt: null };
+}
+
 function chartTokenFromRequest(request, body = null) {
   return safeText(body?.chartToken || request.headers.get("x-chart-token"), 200);
 }
@@ -359,6 +390,61 @@ async function validateSession(env, token) {
   return { product: row.product, expiresAt: row.expiresAt, chapters: BOOK_CHAPTERS, chart: summarizeChart(row.chartId, chart, row.chartExpiresAt), report: JSON.parse(row.reportJson) };
 }
 
+async function restoreReportSession(env, chartToken) {
+  await purgeExpiredCommerceData(env);
+  const chartRecord = await findChart(env, chartToken);
+  if (!chartRecord) throw new Error("找不到可使用的命盤資料，請重新選擇命盤。");
+  const now = nowIso();
+  const token = randomToken();
+  const tokenHash = await sessionHash(env, token);
+  const sessionId = crypto.randomUUID();
+
+  if (!env.DB) {
+    const redemption = Array.from(memoryCodes.values())
+      .filter((record) => record.status === "redeemed" && record.chartId === chartRecord.id && memoryReports.has(record.id))
+      .sort((left, right) => String(right.redeemedAt || "").localeCompare(String(left.redeemedAt || "")))[0];
+    if (!redemption) return null;
+    const storedReport = memoryReports.get(redemption.id);
+    memorySessions.set(tokenHash, {
+      id: sessionId,
+      redemptionId: redemption.id,
+      chartId: chartRecord.id,
+      product: redemption.product,
+      createdAt: now,
+      expiresAt: chartRecord.expiresAt,
+    });
+    return {
+      token,
+      product: redemption.product,
+      expiresAt: chartRecord.expiresAt,
+      chapters: BOOK_CHAPTERS,
+      chart: summarizeChart(chartRecord.id, chartRecord.chart, chartRecord.expiresAt),
+      report: storedReport.report,
+    };
+  }
+
+  const row = await env.DB.prepare(
+    `SELECT rc.id AS redemptionId, rc.product, br.report_json AS reportJson
+     FROM redemption_codes rc
+     JOIN book_reports br ON br.redemption_id = rc.id AND br.chart_id = rc.chart_id
+     WHERE rc.chart_id = ? AND rc.status = 'redeemed'
+     ORDER BY rc.redeemed_at DESC
+     LIMIT 1`,
+  ).bind(chartRecord.id).first();
+  if (!row) return null;
+  await env.DB.prepare(
+    "INSERT INTO report_sessions (id, redemption_id, chart_id, token_hash, created_at, expires_at, last_used_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  ).bind(sessionId, row.redemptionId, chartRecord.id, tokenHash, now, chartRecord.expiresAt, now).run();
+  return {
+    token,
+    product: row.product,
+    expiresAt: chartRecord.expiresAt,
+    chapters: BOOK_CHAPTERS,
+    chart: summarizeChart(chartRecord.id, chartRecord.chart, chartRecord.expiresAt),
+    report: JSON.parse(row.reportJson),
+  };
+}
+
 async function saveAppointment(env, body) {
   const topic = safeText(body.topic, 80);
   const questions = safeText(body.questions, 1_200);
@@ -442,7 +528,7 @@ export async function handleCommerceApi(request, env) {
     if (path === "/api/chart-session" && request.method === "GET") {
       const result = await findChart(env, chartTokenFromRequest(request));
       return result
-        ? json({ chart: summarizeChart(result.id, result.chart, result.expiresAt) })
+        ? json({ chart: summarizeChart(result.id, result.chart, result.expiresAt), entitlement: await findChartEntitlement(env, result.id, result.expiresAt) })
         : json({ error: "目前沒有可使用的命盤，請重新排盤。" }, 401);
     }
     if (path === "/api/redeem" && request.method === "POST") {
@@ -454,6 +540,12 @@ export async function handleCommerceApi(request, env) {
     if (path === "/api/report-session" && request.method === "GET") {
       const result = await validateSession(env, safeText(request.headers.get("x-report-token") || url.searchParams.get("token"), 200));
       return result ? json(result) : json({ error: "命書工作階段無效或已到期。" }, 401);
+    }
+    if (path === "/api/report-session/restore" && request.method === "POST") {
+      if (!sameOrigin(request)) return json({ error: "請求來源不符。" }, 403);
+      const body = await readJson(request);
+      const result = await restoreReportSession(env, chartTokenFromRequest(request, body));
+      return result ? json(result) : json({ error: "這份命盤尚未解鎖完整命書。" }, 404);
     }
     if (path === "/api/appointments" && request.method === "POST") {
       return json(await saveAppointment(env, await readJson(request)), 201);

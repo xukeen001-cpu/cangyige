@@ -1,6 +1,9 @@
 import type { BaziResult } from "./bazi/types";
 
-const CHART_TOKEN_KEY = "zangyige-current-chart-token";
+const LEGACY_CHART_TOKEN_KEY = "zangyige-current-chart-token";
+const CHART_LIBRARY_KEY = "zangyige-chart-library-v2";
+const SELECTED_CHART_TOKEN_KEY = "zangyige-selected-chart-token-v2";
+const MAX_SAVED_CHARTS = 12;
 
 export interface SavedChartSummary {
   id: string;
@@ -22,21 +25,107 @@ export interface SavedChartSummary {
   expiresAt: string;
 }
 
+export interface ChartEntitlement {
+  status: "locked" | "unlocked";
+  redeemedAt: string | null;
+  reportExpiresAt: string | null;
+}
+
+export interface SavedChartEntry {
+  token: string;
+  chart: SavedChartSummary;
+  entitlement: ChartEntitlement;
+}
+
 interface SavedChartResponse {
   token: string;
   chart: SavedChartSummary;
 }
 
-function token() {
-  return window.localStorage.getItem(CHART_TOKEN_KEY) || "";
+interface ChartSessionResponse {
+  chart: SavedChartSummary;
+  entitlement?: ChartEntitlement;
+}
+
+const lockedEntitlement = (): ChartEntitlement => ({
+  status: "locked",
+  redeemedAt: null,
+  reportExpiresAt: null,
+});
+
+function parseTokens(value: string | null) {
+  if (!value) return [] as string[];
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === "string" && item.length >= 16).slice(0, MAX_SAVED_CHARTS);
+  } catch {
+    return [];
+  }
+}
+
+function saveTokens(tokens: string[]) {
+  const unique = Array.from(new Set(tokens.filter(Boolean))).slice(0, MAX_SAVED_CHARTS);
+  window.localStorage.setItem(CHART_LIBRARY_KEY, JSON.stringify(unique));
+  return unique;
+}
+
+export function savedChartTokens() {
+  const stored = parseTokens(window.localStorage.getItem(CHART_LIBRARY_KEY));
+  const legacy = window.localStorage.getItem(LEGACY_CHART_TOKEN_KEY) || "";
+  if (!legacy || stored.includes(legacy)) return stored;
+  return saveTokens([legacy, ...stored]);
 }
 
 export function currentChartToken() {
-  return token();
+  const tokens = savedChartTokens();
+  const selected = window.localStorage.getItem(SELECTED_CHART_TOKEN_KEY) || window.localStorage.getItem(LEGACY_CHART_TOKEN_KEY) || "";
+  return tokens.includes(selected) ? selected : (tokens[0] || "");
+}
+
+export function selectChartToken(token: string) {
+  const tokens = savedChartTokens();
+  if (!tokens.includes(token)) throw new Error("找不到這份命盤，請重新選擇。");
+  window.localStorage.setItem(SELECTED_CHART_TOKEN_KEY, token);
+  window.localStorage.setItem(LEGACY_CHART_TOKEN_KEY, token);
 }
 
 export function clearCurrentChart() {
-  window.localStorage.removeItem(CHART_TOKEN_KEY);
+  window.localStorage.removeItem(SELECTED_CHART_TOKEN_KEY);
+  window.localStorage.removeItem(LEGACY_CHART_TOKEN_KEY);
+}
+
+export function forgetChartToken(token: string) {
+  const wasSelected = currentChartToken() === token;
+  const next = saveTokens(savedChartTokens().filter((item) => item !== token));
+  if (!wasSelected) return;
+  const replacement = next[0] || "";
+  if (replacement) selectChartToken(replacement);
+  else clearCurrentChart();
+}
+
+async function fetchChartEntry(token: string): Promise<SavedChartEntry | null> {
+  const response = await fetch("/api/chart-session", {
+    headers: { Accept: "application/json", "X-Chart-Token": token },
+  });
+  if (!response.ok) return null;
+  const payload = await response.json() as ChartSessionResponse;
+  return {
+    token,
+    chart: payload.chart,
+    entitlement: payload.entitlement || lockedEntitlement(),
+  };
+}
+
+export async function loadChartLibrary(): Promise<SavedChartEntry[]> {
+  const tokens = savedChartTokens();
+  if (!tokens.length) return [];
+  const results = await Promise.all(tokens.map((token) => fetchChartEntry(token)));
+  const entries = results.filter((entry): entry is SavedChartEntry => Boolean(entry));
+  const validTokens = saveTokens(entries.map((entry) => entry.token));
+  if (!validTokens.length) clearCurrentChart();
+  else if (!validTokens.includes(currentChartToken())) selectChartToken(validTokens[0]);
+  return entries;
 }
 
 export async function saveCurrentChart(chart: BaziResult): Promise<SavedChartSummary> {
@@ -47,20 +136,19 @@ export async function saveCurrentChart(chart: BaziResult): Promise<SavedChartSum
   });
   const payload = await response.json() as SavedChartResponse & { error?: string };
   if (!response.ok) throw new Error(payload.error || "命盤保存失敗，請稍後再試。");
-  window.localStorage.setItem(CHART_TOKEN_KEY, payload.token);
+  const tokens = savedChartTokens().filter((token) => token !== payload.token);
+  saveTokens([payload.token, ...tokens]);
+  selectChartToken(payload.token);
   return payload.chart;
 }
 
 export async function loadCurrentChart(): Promise<SavedChartSummary | null> {
-  const chartToken = token();
+  const chartToken = currentChartToken();
   if (!chartToken) return null;
-  const response = await fetch("/api/chart-session", {
-    headers: { Accept: "application/json", "X-Chart-Token": chartToken },
-  });
-  if (!response.ok) {
-    if (response.status === 401 || response.status === 404) clearCurrentChart();
+  const entry = await fetchChartEntry(chartToken);
+  if (!entry) {
+    forgetChartToken(chartToken);
     return null;
   }
-  const payload = await response.json() as { chart: SavedChartSummary };
-  return payload.chart;
+  return entry.chart;
 }
