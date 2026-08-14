@@ -8,10 +8,12 @@ describe("可安裝 PWA", () => {
   const sitesWorker = readFileSync(resolve("server/sites-worker-entry.mjs"), "utf8");
   const html = readFileSync(resolve("index.html"), "utf8");
   const appSource = readFileSync(resolve("src/App.tsx"), "utf8");
+  const commerceSource = readFileSync(resolve("src/pages/CommercePages.tsx"), "utf8");
+  const styles = readFileSync(resolve("src/styles.css"), "utf8");
   const customerCopy = [
     appSource,
     readFileSync(resolve("src/components/BirthChartForm.tsx"), "utf8"),
-    readFileSync(resolve("src/pages/CommercePages.tsx"), "utf8"),
+    commerceSource,
     readFileSync(resolve("src/lib/chart-session.ts"), "utf8"),
     readFileSync(resolve("src/pages/AdminRedemptionsPage.tsx"), "utf8"),
     readFileSync(resolve("src/components/InstallAppButton.tsx"), "utf8"),
@@ -52,5 +54,13 @@ describe("可安裝 PWA", () => {
     expect(appSource).not.toContain("先看最容易被你驗證的部分");
     expect(appSource).not.toContain("不展示規則名稱、十神標籤或內部推導過程");
     expect(appSource).not.toContain("feature-number");
+  });
+
+  it("399 命書使用緊湊卷首與連續列印版面", () => {
+    expect(commerceSource).toContain('className="book-preface"');
+    expect(commerceSource).toContain('data-chapter={chapter.number}');
+    expect(commerceSource).not.toMatch(/過去三年驗證|未來三年精批/);
+    expect(styles).not.toContain("min-height: 260mm");
+    expect(styles).toContain("page-break-after: auto");
   });
 });

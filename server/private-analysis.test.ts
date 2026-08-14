@@ -68,7 +68,11 @@ describe("服務端私人規則分析", () => {
   it("399 命書使用本次命盤與既有規則產生卷首及四大深度部分", () => {
     const paid = analyzePaidChart(chart, 2026);
     const serialized = JSON.stringify(paid);
+    const timeline = paid.chapters.find((chapter: { number: string }) => chapter.number === "03");
+    const annualSections = timeline.sections.filter((section: { heading: string }) => section.heading.includes("｜逐年詳批"));
+    const luckSections = timeline.sections.filter((section: { heading: string }) => /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]大運｜/.test(section.heading));
     expect(paid.chapters).toHaveLength(5);
+    expect(paid.formatVersion).toBe("399 高價值八字命書 V1.1");
     expect(paid.chapters.every((chapter: { lead: string; sections: unknown[] }) => chapter.lead.length >= 20 && chapter.sections.length >= 1)).toBe(true);
     expect(serialized).toContain("甲戌、己巳、庚戌、庚辰");
     expect(serialized).toContain("壬申大運");
@@ -76,9 +80,16 @@ describe("服務端私人規則分析", () => {
     expect(serialized).toContain("第一用神：木");
     expect(serialized).toContain("第二喜神：水");
     expect(serialized).toContain("最需節制：火");
-    expect(serialized).toContain("2026 年 · 丙午｜未來導航");
-    expect(serialized).toContain("2027 年 · 丁未｜未來導航");
-    expect(serialized).toContain("2028 年 · 戊申｜未來導航");
+    expect(annualSections.map((section: { heading: string }) => section.heading)).toEqual([
+      "2026 年 · 丙午｜逐年詳批",
+      "2027 年 · 丁未｜逐年詳批",
+      "2028 年 · 戊申｜逐年詳批 · 交運年",
+    ]);
+    expect(annualSections.every((section: { bullets: string[] }) => section.bullets.length === 4)).toBe(true);
+    expect(annualSections[0].body).not.toBe(annualSections[1].body);
+    expect(luckSections).toHaveLength(chart.majorLuckCycles.length);
+    expect(luckSections.every((section: { bullets: string[] }) => section.bullets.some((item) => item.startsWith("能凸顯的優勢：")) && section.bullets.some((item) => item.startsWith("帶來的好處：")) && section.bullets.some((item) => item.startsWith("可能的壞處：")))).toBe(true);
+    expect(serialized).not.toMatch(/歷史回溯|回溯驗證|過去三年|未來三年/);
     expect(serialized).toContain("3、8");
     expect(serialized).toContain("1、6");
     expect(serialized).not.toMatch(/R-[A-Z]|根據檔案|系統檢索|排盤計算中|正在讀取資料庫/);

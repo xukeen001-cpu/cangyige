@@ -20,7 +20,7 @@ const BOOK_CHAPTERS = [
   { number: "卷首", title: "溫度卷首語", detail: "把命理變成理解自己與順勢選擇的工具", coverage: "依目前命盤生成" },
   { number: "01", title: "核心命盤密碼", detail: "日元、月令格局、第一用神、第二喜神與命局高光", coverage: "依目前命盤生成" },
   { number: "02", title: "人生關鍵領域", detail: "事業財富、感情婚姻、伴侶類型與隱性天賦", coverage: "依目前命盤生成" },
-  { number: "03", title: "歲運與流年導航", detail: "過去三年驗證、當前大運與未來三年逐年精批", coverage: "依目前命盤生成" },
+  { number: "03", title: "歲運與流年導航", detail: "今年起逐年詳批至下一步大運，並整理全部大運的優勢、好處與風險", coverage: "依目前命盤生成" },
   { number: "04", title: "專屬開運方案", detail: "幸運數字、人脈互補、顏色方位與落地行動", coverage: "依喜忌用神生成" },
 ];
 
@@ -205,7 +205,7 @@ export function ProductPage() {
     <PageShell>
       <section className="commerce-hero product-hero">
         <div>
-          <span className="eyebrow"><i />專屬命盤 · 四大深度部分 · 未來三年精批</span>
+          <span className="eyebrow"><i />專屬命盤 · 四大深度部分 · 逐年詳批至下一步大運</span>
           <h1>《藏易閣<br />八字命書》</h1>
           <p>不是把免費內容拉長，而是把命盤、大運、流年與人生時間軸整理成可閱讀、可保存的完整命書。</p>
           <div className="product-price"><strong>NT$399</strong><span>一次購買 · 網頁命書 · PDF 版型</span></div>
@@ -238,7 +238,7 @@ export function ProductPage() {
       </section>
 
       <section className="commerce-section">
-        <div className="section-heading centered"><span className="section-kicker">完整內容</span><h2>每一部分都使用你的命盤</h2><p>從用神、事業財富與感情，到過去驗證、未來三年及開運方案，全部依同一份命盤逐層整理。</p></div>
+        <div className="section-heading centered"><span className="section-kicker">完整內容</span><h2>每一部分都使用你的命盤</h2><p>免費版已完成過去驗證；解鎖版集中分析今年至下一步大運的每一年，以及全部大運的優勢、好處與風險。</p></div>
         <div className="chapter-grid">{BOOK_CHAPTERS.map((chapter) => <article key={chapter.number}><span>{chapter.number}</span><h3>{chapter.title}</h3><p>{chapter.detail}</p><small>{chapter.coverage}</small></article>)}</div>
       </section>
 
@@ -269,17 +269,23 @@ interface ReportSession {
       number: string;
       title: string;
       lead: string;
-      sections: Array<{ heading: string; body: string; badge?: string; bullets?: string[] }>;
+      sections: Array<{ heading: string; body: string; badge?: string; bullets?: string[]; layout?: "wide" }>;
     }>;
   };
 }
 
 function BookWorkspace({ session, onClose }: { session: ReportSession; onClose: () => void }) {
+  const preface = session.report.chapters.find((chapter) => chapter.number === "卷首");
+  const chapters = session.report.chapters.filter((chapter) => chapter.number !== "卷首");
+  const renderSections = (chapter: ReportSession["report"]["chapters"][number]) => (
+    <div className="paid-chapter-sections">{chapter.sections.map((section) => <section className={section.layout === "wide" ? "paid-section-wide" : undefined} key={section.heading}>{section.badge && <span className="paid-section-badge">{section.badge}</span>}<h3>{section.heading}</h3>{section.body && <p>{section.body}</p>}{section.bullets?.length ? <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul> : null}</section>)}</div>
+  );
   return (
     <section className="book-workspace">
       <div className="workspace-heading"><div><span className="status-pill">已解鎖命書</span><h1>《藏易閣 八字命書》</h1><p>命書資格已解鎖，有效至 {session.expiresAt.slice(0, 10)}。</p></div><div className="workspace-actions"><button type="button" className="outline-button" onClick={onClose}>返回我的命盤</button><button type="button" className="outline-button" onClick={() => window.print()}>列印／另存 PDF</button></div></div>
       <div className="report-framework-note"><strong>你的專屬命盤</strong><p>{session.chart.birthDate} {session.chart.birthTime}，{session.chart.birthLocation}，四柱為 {session.chart.yearPillar}、{session.chart.monthPillar}、{session.chart.dayPillar}、{session.chart.hourPillar}。</p></div>
-      <div className="book-report-pages">{session.report.chapters.map((chapter) => <article key={chapter.number}><header><span>{chapter.number}</span><h2>{chapter.title}</h2></header><p className="paid-chapter-lead">{chapter.lead}</p><div className="paid-chapter-sections">{chapter.sections.map((section) => <section key={section.heading}>{section.badge && <span className="paid-section-badge">{section.badge}</span>}<h3>{section.heading}</h3>{section.body && <p>{section.body}</p>}{section.bullets?.length ? <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul> : null}</section>)}</div></article>)}</div>
+      {preface && <article className="book-preface"><header><span>{preface.number}</span><h2>{preface.title}</h2></header><p className="paid-chapter-lead">{preface.lead}</p>{renderSections(preface)}</article>}
+      <div className="book-report-pages">{chapters.map((chapter) => <article data-chapter={chapter.number} key={chapter.number}><header><span>{chapter.number}</span><h2>{chapter.title}</h2></header><p className="paid-chapter-lead">{chapter.lead}</p>{renderSections(chapter)}</article>)}</div>
     </section>
   );
 }

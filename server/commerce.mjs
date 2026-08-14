@@ -1,4 +1,4 @@
-import { analyzePaidChart, validatePrivateChart } from "./private-analysis.mjs";
+import { PAID_REPORT_FORMAT_VERSION, analyzePaidChart, validatePrivateChart } from "./private-analysis.mjs";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BOOK_CHAPTERS = [
@@ -31,6 +31,11 @@ function addDays(iso, days) {
   const date = new Date(iso);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString();
+}
+
+function currentPaidReport(chart, storedReport) {
+  if (storedReport?.formatVersion === PAID_REPORT_FORMAT_VERSION) return { report: storedReport, refreshed: false };
+  return { report: analyzePaidChart(chart), refreshed: true };
 }
 
 function randomString(length, alphabet = CODE_ALPHABET) {
@@ -372,10 +377,12 @@ async function validateSession(env, token) {
     const storedReport = memoryReports.get(session.redemptionId);
     if (!chartRecord || !storedReport) return null;
     session.lastUsedAt = now;
-    return { product: session.product, expiresAt: session.expiresAt, chapters: BOOK_CHAPTERS, chart: summarizeChart(chartRecord.id, chartRecord.chart, chartRecord.expiresAt), report: storedReport.report };
+    const resolved = currentPaidReport(chartRecord.chart, storedReport.report);
+    if (resolved.refreshed) storedReport.report = resolved.report;
+    return { product: session.product, expiresAt: session.expiresAt, chapters: BOOK_CHAPTERS, chart: summarizeChart(chartRecord.id, chartRecord.chart, chartRecord.expiresAt), report: resolved.report };
   }
   const row = await env.DB.prepare(
-    `SELECT rc.product, rs.expires_at AS expiresAt, cr.id AS chartId, cr.expires_at AS chartExpiresAt,
+    `SELECT rc.product, rs.expires_at AS expiresAt, cr.id AS chartId, cr.expires_at AS chartExpiresAt, br.id AS reportId,
             cr.chart_json AS chartJson, br.report_json AS reportJson
      FROM report_sessions rs
      JOIN redemption_codes rc ON rc.id = rs.redemption_id
@@ -387,7 +394,11 @@ async function validateSession(env, token) {
   if (!row) return null;
   await env.DB.prepare("UPDATE report_sessions SET last_used_at = ? WHERE token_hash = ?").bind(now, hash).run();
   const chart = JSON.parse(row.chartJson);
-  return { product: row.product, expiresAt: row.expiresAt, chapters: BOOK_CHAPTERS, chart: summarizeChart(row.chartId, chart, row.chartExpiresAt), report: JSON.parse(row.reportJson) };
+  const resolved = currentPaidReport(chart, JSON.parse(row.reportJson));
+  if (resolved.refreshed) {
+    await env.DB.prepare("UPDATE book_reports SET rule_version = ?, report_json = ? WHERE id = ?").bind(resolved.report.ruleVersion, JSON.stringify(resolved.report), row.reportId).run();
+  }
+  return { product: row.product, expiresAt: row.expiresAt, chapters: BOOK_CHAPTERS, chart: summarizeChart(row.chartId, chart, row.chartExpiresAt), report: resolved.report };
 }
 
 async function restoreReportSession(env, chartToken) {
@@ -405,6 +416,8 @@ async function restoreReportSession(env, chartToken) {
       .sort((left, right) => String(right.redeemedAt || "").localeCompare(String(left.redeemedAt || "")))[0];
     if (!redemption) return null;
     const storedReport = memoryReports.get(redemption.id);
+    const resolved = currentPaidReport(chartRecord.chart, storedReport.report);
+    if (resolved.refreshed) storedReport.report = resolved.report;
     memorySessions.set(tokenHash, {
       id: sessionId,
       redemptionId: redemption.id,
@@ -419,12 +432,12 @@ async function restoreReportSession(env, chartToken) {
       expiresAt: chartRecord.expiresAt,
       chapters: BOOK_CHAPTERS,
       chart: summarizeChart(chartRecord.id, chartRecord.chart, chartRecord.expiresAt),
-      report: storedReport.report,
+      report: resolved.report,
     };
   }
 
   const row = await env.DB.prepare(
-    `SELECT rc.id AS redemptionId, rc.product, br.report_json AS reportJson
+    `SELECT rc.id AS redemptionId, rc.product, br.id AS reportId, br.report_json AS reportJson
      FROM redemption_codes rc
      JOIN book_reports br ON br.redemption_id = rc.id AND br.chart_id = rc.chart_id
      WHERE rc.chart_id = ? AND rc.status = 'redeemed'
@@ -435,13 +448,17 @@ async function restoreReportSession(env, chartToken) {
   await env.DB.prepare(
     "INSERT INTO report_sessions (id, redemption_id, chart_id, token_hash, created_at, expires_at, last_used_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
   ).bind(sessionId, row.redemptionId, chartRecord.id, tokenHash, now, chartRecord.expiresAt, now).run();
+  const resolved = currentPaidReport(chartRecord.chart, JSON.parse(row.reportJson));
+  if (resolved.refreshed) {
+    await env.DB.prepare("UPDATE book_reports SET rule_version = ?, report_json = ? WHERE id = ?").bind(resolved.report.ruleVersion, JSON.stringify(resolved.report), row.reportId).run();
+  }
   return {
     token,
     product: row.product,
     expiresAt: chartRecord.expiresAt,
     chapters: BOOK_CHAPTERS,
     chart: summarizeChart(chartRecord.id, chartRecord.chart, chartRecord.expiresAt),
-    report: JSON.parse(row.reportJson),
+    report: resolved.report,
   };
 }
 
@@ -587,6 +604,11 @@ export async function handleCommerceApi(request, env) {
 }
 
 export const __commerceMemoryForTests = {
+  downgradeReports() {
+    for (const stored of memoryReports.values()) {
+      stored.report = { formatVersion: "舊版測試", ruleVersion: "舊版", chapters: [{ number: "03", title: "舊版回溯", lead: "舊版內容", sections: [] }] };
+    }
+  },
   clear() {
     memoryCodes.clear();
     memorySessions.clear();

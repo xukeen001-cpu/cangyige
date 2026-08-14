@@ -234,9 +234,14 @@ function annualCandidates(chart, structure, year) {
   }
 
   if (officerGods.has(annualGod) || officerGods.has(branchGod)) {
+    const sevenKillingsLed = annualGod === "七殺";
     candidates.push(positive
-      ? candidate("career", 5.5 + annualEffect + amplifier, true, "事業位置提升", "工作責任和可見度上升，適合爭取職位、正式合作或更大的專案。")
-      : candidate("career", 6 + Math.abs(annualEffect) + amplifier, false, "工作壓力明顯增加", "任務、期限和管理要求一起變重，容易出現被催、被管或必須硬扛的情況。"));
+      ? sevenKillingsLed
+        ? candidate("career", 5.8 + annualEffect + amplifier, true, "事業迎來一次突破機會", "高難度任務、競爭或臨時挑戰會把你推到前面，扛住後能取得更大的決定權。")
+        : candidate("career", 5.5 + annualEffect + amplifier, true, "職位或正式合作更容易確立", "工作責任和可見度上升，適合爭取職位、正式合約或更穩定的合作關係。")
+      : sevenKillingsLed
+        ? candidate("career", 6.5 + Math.abs(annualEffect) + amplifier, false, "工作會出現一段高壓硬仗", "突發任務、強硬期限與競爭同時增加，需要在很短時間內扛下結果，最怕責任加重卻沒有相應權限。")
+        : candidate("career", 6 + Math.abs(annualEffect) + amplifier, false, "工作責任與制度壓力加重", "主管要求、流程、合約或固定責任變多，事情不一定突然爆發，但會持續佔住時間與精力。"));
   }
 
   if (resourceGods.has(annualGod) || resourceGods.has(branchGod)) {
@@ -316,7 +321,7 @@ function annualCandidates(chart, structure, year) {
   for (const item of candidates.sort((a, b) => b.score - a.score)) {
     if (!unique.some((existing) => existing.domain === item.domain && existing.headline === item.headline)) unique.push(item);
   }
-  return { pillar, annualEffect, luckEffect, combinedEffect, luck, reinforcesLuck, disrupted, tone, candidates: unique };
+  return { pillar, annualGod, branchGod, annualEffect, luckEffect, combinedEffect, luck, reinforcesLuck, disrupted, tone, candidates: unique };
 }
 
 function publicYearReview(chart, structure, year) {
@@ -717,20 +722,119 @@ function yearContext(analysis) {
   return "流年帶來具體事件，但成敗仍取決於原局承接力與當前大運；集中資源會比同時多線推進更好。";
 }
 
-function detailedYearSection(chart, structure, year, mode) {
+function futureWindow(chart, targetYear) {
+  const activeLuck = luckForYear(chart, targetYear);
+  const nextLuck = activeLuck
+    ? chart.majorLuckCycles.find((cycle) => cycle.index === activeLuck.index + 1) || null
+    : chart.majorLuckCycles.find((cycle) => cycle.startDate > `${targetYear}-01-01`) || null;
+  const endYear = nextLuck ? Number(nextLuck.startDate.slice(0, 4)) : targetYear + 2;
+  return {
+    activeLuck,
+    nextLuck,
+    endYear: Math.max(targetYear, Math.min(targetYear + 10, endYear)),
+  };
+}
+
+function detailedYearSection(chart, structure, year) {
   const analysis = annualCandidates(chart, structure, year);
   const primary = analysis.candidates[0];
-  const secondary = analysis.candidates.find((item) => item.domain !== primary.domain) || analysis.candidates[1];
+  const business = analysis.candidates.find((item) => item !== primary && ["money", "work", "career"].includes(item.domain));
+  const relationship = analysis.candidates.find((item) => item !== primary && ["relationship", "family", "mobility", "plans"].includes(item.domain));
+  const transitionLuck = chart.majorLuckCycles.find((cycle) => cycle.startDate.startsWith(`${year}-`) && cycle.index > 1) || null;
+  const careerFallbackByGod = {
+    七殺: primary.positive ? "重要任務與競爭會帶來突破，爭取權限與回報要和承擔責任同步。" : "突發任務與強硬期限集中，先確認誰負責、何時完成以及是否有相應回報。",
+    正官: primary.positive ? "職位、合約與正式合作有機會確定，適合把權責和長期條件談清楚。" : "制度、主管要求與固定責任增加，工作變動前要先算清穩定收入和長期成本。",
+    偏財: primary.positive ? "專案、業務與額外收入機會增加，先抓最能落袋的一條線。" : "市場機會看似增加，但投入也大，資金沒有落袋前不宜提前擴張。",
+    正財: primary.positive ? "穩定收入與固定客戶更容易建立，適合把現有基本盤做厚。" : "固定支出和責任變多，先守住每月現金流，再談新的長期承諾。",
+    食神: primary.positive ? "作品、服務與專業輸出能穩定累積，適合持續交付並建立口碑。" : "工作做得不少但兌現較慢，需要縮短交付周期，不要一直停在調整。",
+    傷官: primary.positive ? "新方案與差異化做法更容易被看見，適合主動推出成果。" : "溝通與制度摩擦增加，重要意見要用成果和書面方案表達。",
+    比肩: "工作適合自己掌握主線，但不要把合作夥伴的責任一併扛走。",
+    劫財: "合作與同業競爭會直接影響收入，分工、分帳和客戶歸屬要先寫清楚。",
+    偏印: "專業研究可以形成優勢，但需要設定推出成果的期限，避免反覆換方法。",
+    正印: "流程、資格與準備工作增加，先完成最必要的條件，不要讓前置作業佔滿全年。",
+  };
+  const careerFallback = careerFallbackByGod[analysis.annualGod] || (primary.positive
+    ? "工作與收入可以沿著已經有效的方向往前推，但要把成果、期限和回報寫清楚。"
+    : "工作與金錢先避免同時擴張，把現金、合約與交付範圍守住會更重要。");
+  const relationshipFallbackByGod = {
+    七殺: "關係裡的控制感與急迫感會增加，重要決定要避免用命令或硬碰硬的方式處理。",
+    正官: "伴侶、家庭分工與正式承諾會變得更實際，時間和責任要先談清楚。",
+    偏財: chart.input.gender === "male" ? "認識新對象或感情變動的機會增加，但金錢與現實條件會直接影響進展。" : "家庭與關係容易一起談到金錢安排，承諾前要先確認彼此負擔。",
+    正財: chart.input.gender === "male" ? "感情更容易進入穩定與生活規劃，適合談清共同支出和未來安排。" : "關係重點在穩定生活與現實分工，不宜為了表面和諧獨自承擔全部。",
+    偏印: "需要更多個人空間與安靜時間，若長期不說明，對方容易誤解為疏遠。",
+    正印: "家庭、住居或長輩責任會更佔時間，伴侶之間要重新分配照顧與生活安排。",
+    食神: "相處氣氛較容易放鬆，適合用共同生活、旅行或具體照顧增加穩定感。",
+    傷官: "說話和情緒反應更直接，先說具體需求，不要用批評代替真正問題。",
+    比肩: "兩個人都想照自己的節奏走，越早談清時間與決定權，越不容易冷戰。",
+    劫財: "外界人情、朋友或合作容易占用關係時間，界線不清時會增加猜疑與消耗。",
+  };
+  const relationshipFallback = relationshipFallbackByGod[analysis.branchGod] || (primary.positive
+    ? "感情與家庭不一定是主事件，關係穩定的關鍵在於讓對方知道你的時間與下一步安排。"
+    : "工作壓力容易帶進關係裡，重要決定不要在疲累或情緒最高點一次定死。");
+  const toneBadge = ["accelerating", "advancing", "opening"].includes(analysis.tone)
+    ? "主動推進年"
+    : ["sharp-turn", "compounded-pressure", "pressure", "slowing"].includes(analysis.tone)
+      ? "重點調整年"
+      : "整合轉換年";
   return {
-    heading: `${year} 年 · ${analysis.pillar}${mode === "future" ? "｜未來導航" : "｜回溯驗證"}`,
-    badge: primary.positive ? "機會較明顯" : "調整較明顯",
+    heading: `${year} 年 · ${analysis.pillar}｜逐年詳批${transitionLuck ? " · 交運年" : ""}`,
+    badge: transitionLuck ? "大運交接" : toneBadge,
     body: `${primary.headline}。${primary.detail} ${yearContext(analysis)}`,
     bullets: [
-      `首要主題：${primary.domain === "money" ? "財務與資源" : primary.domain === "relationship" ? "感情與關係" : primary.domain === "work" || primary.domain === "career" ? "事業與工作" : primary.domain === "family" ? "家庭與居住" : "生活方向與節奏"}`,
-      secondary ? `連動方向：${secondary.headline}；${secondary.detail}` : "連動方向：把主要問題處理好，其他領域會隨之穩定。",
-      mode === "future" ? `行動提醒：${primary.positive ? "把目標、期限與可衡量成果先定清楚，再集中推進。" : "重大承諾分段確認，先保留現金與選擇空間。"}` : "驗證方式：回想該年是否出現相同領域的明顯轉折、投入增加或關係重整。",
+      `事業與財務：${business?.detail || careerFallback}`,
+      `感情與生活：${relationship?.detail || relationshipFallback}`,
+      transitionLuck
+        ? `交運節點：${transitionLuck.startDate} 起進入${transitionLuck.pillar}大運；這一年不能只用前一步運判斷，交運前後的工作、關係與資金安排要分開看。`
+        : `年度節奏：${analysis.reinforcesLuck ? "當年力量會把十年主題再放大，好的更容易集中兌現，壓力也不適合拖延處理。" : "當年事件是十年主題中的一次具體落點，先處理最明顯的一件事，其他問題才不會互相牽扯。"}`,
+      `行動重點：${primary.positive ? "把最有把握的目標、期限與可衡量成果定清楚，集中資源推進。" : "重大承諾分段確認，先保留現金與選擇空間，再決定是否擴大。"}`,
     ],
   };
+}
+
+const LUCK_PROFILE = {
+  比肩: { advantage: "獨立判斷、承擔與親自完成事情的能力", benefit: "更容易建立自己的位置與做事標準", risk: "太習慣自己扛，容易與同業互不相讓，也會把別人的責任接過來" },
+  劫財: { advantage: "競爭力、行動膽量與整合人脈的能力", benefit: "能透過合作、團隊或市場資源把規模做大", risk: "合作分帳、人情支出與同業競爭會直接吃掉最後留存" },
+  食神: { advantage: "穩定產出、技術服務與把複雜事情做順的能力", benefit: "專業更容易變成作品、口碑與持續收入", risk: "節奏放慢後容易安於現狀，成果與收入之間也可能隔得較久" },
+  傷官: { advantage: "創新、表達、拆解問題與突破舊方法的能力", benefit: "容易靠新方案、內容或差異化做法被看見", risk: "對規則與低效率更不耐，說話太直接時會增加職場和關係摩擦" },
+  偏財: { advantage: "市場敏感度、資源調度與抓住額外機會的能力", benefit: "業務、專案、副業與一次性收入的空間會被打開", risk: "機會越多投入也越多，容易追求規模而忽略現金是否真的落袋" },
+  正財: { advantage: "務實經營、成本意識與累積穩定成果的能力", benefit: "固定客戶、長期收入與可持續的生活基礎更容易建立", risk: "責任與固定支出同步增加，過度求穩時也可能錯過轉向時機" },
+  七殺: { advantage: "在壓力下決斷、扛難題與快速建立戰鬥力的能力", benefit: "能藉由高難度任務、競爭或轉型取得更大權限", risk: "期限、控制與外部要求容易過重，長期硬撐會消耗健康與關係" },
+  正官: { advantage: "責任感、規範管理與取得正式信任的能力", benefit: "職位、資格、名聲與穩定合作更容易確立", risk: "太在意標準與他人評價，容易承擔很多卻沒有同步談清回報" },
+  偏印: { advantage: "深入研究、直覺判斷與建立非典型專業的能力", benefit: "冷門知識、顧問、研究或個人方法更容易形成辨識度", risk: "容易鑽進細節或頻繁換方法，外界不一定立刻理解你的價值" },
+  正印: { advantage: "學習、整理、規劃與建立可靠方法的能力", benefit: "資源、資格、貴人與長期準備更容易真正派上用場", risk: "準備和顧慮變多時，容易一直補資料卻沒有把成果推出去" },
+};
+
+function paidLuckSections(chart, structure, targetYear) {
+  const current = luckForYear(chart, targetYear);
+  const outlooks = buildLuckOutlooks(chart, structure);
+  return chart.majorLuckCycles.map((cycle) => {
+    const stemGod = tenGod(chart.dayMaster, cycle.pillar[0]);
+    const profile = LUCK_PROFILE[stemGod];
+    const effect = elementEffect(structure, STEM_META[cycle.pillar[0]][0]) * 1.4
+      + elementEffect(structure, BRANCH_ELEMENT[cycle.pillar[1]]) * 1.8;
+    const clashesNatalLu = CLASHES[cycle.pillar[1]] === structure.luBranch && structure.luPositions.length > 0;
+    const clashesRelationship = CLASHES[cycle.pillar[1]] === chart.dayPillar[1];
+    const clashesWork = CLASHES[cycle.pillar[1]] === chart.monthPillar[1];
+    let specificRisk = profile.risk;
+    if (clashesNatalLu) specificRisk = "財務根基容易受到持續衝擊，收入回落、投資失誤或資產消耗會比一般階段更明顯";
+    else if (clashesRelationship) specificRisk = "感情、合作、居住與現實分工容易重整，關係不能只靠感情維持";
+    else if (clashesWork) specificRisk = "工作內容、團隊或方向較難維持原狀，轉職或換跑道的壓力會增加";
+    const benefit = effect >= 2.5
+      ? `${profile.benefit}；這是能把命盤優勢真正做出成果的一步運`
+      : effect <= -2.5
+        ? `${profile.benefit}，但要先縮小規模、守住基礎，成果才不會被長期消耗抵銷`
+        : `${profile.benefit}；機會與成本會同時出現，是否留下成果取決於方向是否集中`;
+    return {
+      heading: `${cycle.pillar}大運｜${cycle.startDate}—${cycle.endDate}`,
+      badge: cycle.index === current?.index ? "目前大運" : cycle.index === (current?.index || 0) + 1 ? "下一步大運" : `第 ${cycle.index} 步`,
+      body: outlooks.find((item) => item.index === cycle.index)?.summary || "這一步大運要用穩定節奏累積成果。",
+      bullets: [
+        `能凸顯的優勢：${profile.advantage}。`,
+        `帶來的好處：${benefit}。`,
+        `可能的壞處：${specificRisk}。`,
+      ],
+    };
+  });
 }
 
 function luckyNumberReading(useful) {
@@ -746,10 +850,7 @@ function luckyNumberReading(useful) {
   };
 }
 
-function yearSections(chart, structure, startYear, count) {
-  return Array.from({ length: count }, (_, index) => publicYearReview(chart, structure, startYear + index))
-    .map((year) => ({ heading: `${year.year} 年 · ${year.pillar}`, body: `${year.headline}。 ${year.summary.replace(`${year.year} 年，`, "")}${year.details.length ? ` ${year.details.join(" ")}` : ""}` }));
-}
+export const PAID_REPORT_FORMAT_VERSION = "399 高價值八字命書 V1.1";
 
 export function analyzePaidChart(chart, targetYear = new Date().getFullYear()) {
   validateChart(chart);
@@ -764,16 +865,21 @@ export function analyzePaidChart(chart, targetYear = new Date().getFullYear()) {
   const primaryLifestyle = ELEMENT_LIFESTYLE[useful.primary];
   const secondaryLifestyle = ELEMENT_LIFESTYLE[useful.secondary];
   const avoidLifestyle = ELEMENT_LIFESTYLE[useful.avoid];
-  const pastYears = Array.from({ length: 3 }, (_, index) => detailedYearSection(chart, structure, targetYear - 3 + index, "past"));
-  const futureYears = Array.from({ length: 3 }, (_, index) => detailedYearSection(chart, structure, targetYear + index, "future"));
+  const window = futureWindow(chart, targetYear);
+  const futureYears = Array.from({ length: window.endYear - targetYear + 1 }, (_, index) => detailedYearSection(chart, structure, targetYear + index));
+  const allLuckSections = paidLuckSections(chart, structure, targetYear);
   const chartLine = `${chart.yearPillar}、${chart.monthPillar}、${chart.dayPillar}、${chart.hourPillar}`;
   const highlight = features[0] || { title: "能把複雜事情整理成清楚方向", body: "你真正的優勢，是在現實限制中找到可執行的方法。" };
+  const futureRangeLabel = window.nextLuck
+    ? `${targetYear}—${window.endYear}（至${window.nextLuck.pillar}大運交接）`
+    : `${targetYear}—${window.endYear}`;
 
   const chapters = [
     paidChapter("卷首", "卷首語｜命不是答案，而是一張更懂自己的地圖",
       `這份命書寫給日主${chart.dayMaster}、此刻正走在${currentLuck.luck?.pillar || "起運前"}階段的你。它不替你宣判人生，而是幫你看清：什麼是天生優勢、什麼容易反覆消耗，以及什麼時候更值得主動出手。`,
       [
-        { heading: "給你的話", body: `你不需要把每一句都當成限制。先從「${highlight.title}」開始驗證，再把未來三年的提醒放回自己的工作、金錢與關係裡。能被理解的命理，才有機會真正成為選擇的工具。` },
+        { heading: "給你的話", body: `你不需要把每一句都當成限制。先把「${highlight.title}」放回自己的工作、金錢與關係裡，再看哪些年份適合主動、哪些年份需要守住。能被理解的命理，才有機會真正成為選擇的工具。` },
+        { heading: "這份命書的閱讀順序", body: "免費版已經完成過去事件驗證，這份解鎖命書不再重複舊年份。", bullets: [`先看 ${futureRangeLabel} 的逐年詳批，掌握眼前到交運前的時間順序。`, "再看全部大運總覽，理解每個十年能放大的優勢、帶來的好處與可能的壞處。", "最後把事業、財富、感情與生活建議轉成當下可執行的選擇。"] },
       ]),
     paidChapter("01", "🔐 第一部分｜核心命盤密碼解析",
       `四柱為${chartLine}，日主是${chart.dayMaster}。${strengthLanguage(structure)}；真正的命局主軸，要從月令、透干、通根與五行流動一起看。`,
@@ -803,13 +909,12 @@ export function analyzePaidChart(chart, targetYear = new Date().getFullYear()) {
         ...shenSha,
       ]),
     paidChapter("03", "📅 第三部分｜歲運引動與流年導航",
-      `大運決定十年環境，流年負責把具體事件帶到眼前。你目前處於「${currentLuck.label}」；未來三年的好壞，必須放在這個十年底盤上判斷，不能只看一個流年干支。`,
+      `大運決定十年環境，流年負責把具體事件帶到眼前。你目前處於「${currentLuck.label}」；本章從 ${targetYear} 年逐年寫到${window.nextLuck ? `${window.nextLuck.pillar}大運交接` : `${window.endYear} 年`}，再把每一步大運的優勢、好處與風險分開說明。`,
       [
-        { heading: `歷史回溯｜${targetYear - 3}—${targetYear - 1}`, badge: "先驗證，再看未來", body: "以下三年不是套用模糊形容，而是抓出工作、財務、感情、家庭或環境中最容易被你驗證的轉折。" },
-        ...pastYears,
-        { heading: `當前十年大運｜${currentLuck.luck?.pillar || "起運前"}`, badge: currentLuck.label, body: currentLuck.text, bullets: currentLuck.luck ? [`期間：${currentLuck.luck.startDate} 至 ${currentLuck.luck.endDate}`, currentLuck.effect >= 0 ? "主策略：主動累積可留下的成果，但仍要保留風險邊界。" : "主策略：先穩住底盤、現金與關係界線，等待流年帶來可用的窗口。"] : [] },
-        { heading: `未來三年精批｜${targetYear}—${targetYear + 2}`, badge: "重點導航", body: "好大運遇到壞流年，只是短暫減分；壓力大運遇到好流年，則是喘息與補成果的窗口。下面逐年說清楚。" },
+        { heading: `今年至下一步大運｜${futureRangeLabel}`, badge: "逐年詳批", layout: "wide", body: `${currentLuck.text} 好大運遇到壞流年只算短暫減分；壓力大運遇到好流年只算緩解。下面依年份把主要事件、事業財務、感情生活與行動重點逐項說清楚。` },
         ...futureYears,
+        { heading: "全部大運總覽", badge: "每一步分別判斷", layout: "wide", body: "以下不是重複同一段十年文案。每一步都結合原局喜忌、該運帶出的能力與對命盤宮位的影響，分別列出能凸顯的優勢、實際好處與可能的壞處。" },
+        ...allLuckSections,
       ]),
     paidChapter("04", "✨ 第四部分｜專屬開運定製方案",
       `真正有效的開運，不是買一件物品就改變命運，而是長期把${ELEMENT_LABEL[useful.primary]}與${ELEMENT_LABEL[useful.secondary]}的力量放進選擇、環境與行動。`,
@@ -825,7 +930,7 @@ export function analyzePaidChart(chart, targetYear = new Date().getFullYear()) {
   return {
     generatedAt: new Date().toISOString(),
     ruleVersion: "藏易閣個人規則庫 V1.0",
-    formatVersion: "399 高價值八字命書 V1.0",
+    formatVersion: PAID_REPORT_FORMAT_VERSION,
     chapters,
   };
 }

@@ -352,12 +352,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .report-framework-note { margin-bottom: 22px; padding: 21px; color: #315651; background: #deece6; border-left: 4px solid var(--clay); border-radius: 12px; }
 .report-framework-note p { margin: 8px 0; font-size: 13px; }
 .report-framework-note a { color: var(--clay-dark); font-size: 12px; font-weight: 900; }
-.book-report-pages { display: grid; gap: 13px; }
+.book-preface { margin-bottom: 13px; padding: 24px; background: linear-gradient(135deg, #f4eee1, #e7efe9); border: 1px solid var(--line); border-radius: 17px; }
+.book-report-pages { display: grid; gap: 13px; align-items: start; }
 .book-report-pages article { padding: 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 17px; page-break-inside: avoid; }
-.book-report-pages header { display: flex; gap: 13px; align-items: baseline; }
-.book-report-pages header span { color: var(--clay); font-family: "Noto Serif TC", serif; font-size: 21px; font-weight: 900; }
-.book-report-pages h2 { margin: 0; color: var(--ink); font-size: 24px; }
-.book-report-pages p { color: #687570; font-size: 13px; }
+.book-preface header, .book-report-pages header { display: flex; gap: 13px; align-items: baseline; }
+.book-preface header span, .book-report-pages header span { color: var(--clay); font-family: "Noto Serif TC", serif; font-size: 21px; font-weight: 900; }
+.book-preface h2, .book-report-pages h2 { margin: 0; color: var(--ink); font-size: 24px; }
+.book-preface p, .book-report-pages p { color: #687570; font-size: 13px; }
 .paid-chapter-lead { margin: 20px 0; padding: 16px; color: #315b54 !important; background: #e3eee9; border-radius: 11px; font-weight: 700; line-height: 1.8; }
 .paid-chapter-sections { display: grid; gap: 10px; }
 .paid-chapter-sections section { padding: 15px; background: #f4f4ed; border-radius: 10px; }
@@ -498,7 +499,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .redeem-card, .appointment-card { padding: 34px; }
   .workspace-heading { flex-direction: row; justify-content: space-between; align-items: end; }
   .workspace-actions { grid-template-columns: repeat(2, auto); }
+  .book-preface .paid-chapter-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .book-report-pages { grid-template-columns: repeat(2, 1fr); }
+  .book-report-pages article[data-chapter="03"], .book-report-pages article[data-chapter="04"] { grid-column: 1 / -1; }
+  .book-report-pages article[data-chapter="03"] .paid-chapter-sections, .book-report-pages article[data-chapter="04"] .paid-chapter-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .paid-chapter-sections .paid-section-wide { grid-column: 1 / -1; }
   .admin-dashboard-head { flex-direction: row; align-items: end; justify-content: space-between; }
   .admin-head-actions { justify-content: flex-end; }
   .redemption-admin-row { grid-template-columns: minmax(145px, .6fr) minmax(250px, .9fr) minmax(280px, 1.2fr); align-items: center; }
@@ -515,6 +520,8 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   body { background: white; }
   .commerce-shell main { width: 100%; }
   .book-workspace { padding: 0; }
+  .book-preface { margin: 0 0 7mm; padding: 0; background: white; border: 0; border-radius: 0; break-after: avoid; }
   .book-report-pages { display: block; }
-  .book-report-pages article { min-height: 260mm; margin: 0; border: 0; border-radius: 0; page-break-after: always; }
+  .book-report-pages article { min-height: 0; margin: 0 0 7mm; padding: 0; border: 0; border-radius: 0; page-break-inside: auto; page-break-after: auto; }
+  .paid-chapter-sections section { break-inside: avoid; }
 }

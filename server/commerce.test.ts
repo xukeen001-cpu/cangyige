@@ -116,6 +116,7 @@ describe("藏易閣兌換碼與預約服務", () => {
     expect(JSON.stringify(redeemed.report)).toContain("甲戌、己巳、庚戌、庚辰");
     expect(JSON.stringify(redeemed.report)).not.toMatch(/等待命盤|待補規則|假資料|placeholder/i);
 
+    __commerceMemoryForTests.downgradeReports();
     const session = await handleCommerceApi(new Request("https://example.test/api/report-session", {
       headers: { "X-Report-Token": redeemed.token },
     }), env);
@@ -124,6 +125,8 @@ describe("藏易閣兌換碼與預約服務", () => {
     expect(sessionPayload.product).toBe("book399");
     expect(sessionPayload.chart.id).toBe(saved.chart.id);
     expect(sessionPayload.report.ruleVersion).toBe("藏易閣個人規則庫 V1.0");
+    expect(sessionPayload.report.formatVersion).toBe("399 高價值八字命書 V1.1");
+    expect(JSON.stringify(sessionPayload.report)).not.toContain("舊版回溯");
 
     const otherSaved = await saveChart(alternateChart);
     const second = await handleCommerceApi(request("/api/redeem", "POST", { code: issued.code, chartToken: otherSaved.token }), env);
