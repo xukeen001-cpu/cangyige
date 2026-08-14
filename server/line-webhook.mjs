@@ -125,7 +125,7 @@ async function handleEvent(event, request, env) {
 
   if (wantsHuman && userId) {
     await setLineConversationMode(env, userId, "human", "user_requested");
-    return replyLine(env, event.replyToken, [textMessage("您的需求已收到，現在已轉交真人客服。請直接在這裡留下兌換碼問題、付款末五碼或訂單資訊；真人客服將依序為您服務，請稍候。")]);
+    return;
   }
   if (wantsBot && userId) {
     await setLineConversationMode(env, userId, "bot", "user_resumed_bot");

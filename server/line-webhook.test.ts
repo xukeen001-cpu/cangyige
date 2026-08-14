@@ -64,10 +64,7 @@ describe("LINE Messaging API Webhook", () => {
       source: { type: "user", userId: "U-human" },
       message: { type: "text", text: "真人客服" },
     }]), env);
-    expect(fetch).toHaveBeenCalledTimes(1);
-    const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
-    expect(JSON.parse(String(init.body)).messages[0].text).toContain("已轉交真人客服");
-    expect(JSON.parse(String(init.body)).messages[0].text).toContain("請稍候");
+    expect(fetch).not.toHaveBeenCalled();
 
     await handleLineWebhook(await webhookRequest([{
       type: "message",
@@ -75,7 +72,7 @@ describe("LINE Messaging API Webhook", () => {
       source: { type: "user", userId: "U-human" },
       message: { type: "text", text: "我已經匯款" },
     }]), env);
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("399 與真人解盤訊息導向正式網站頁面", async () => {
@@ -96,16 +93,13 @@ describe("LINE Messaging API Webhook", () => {
     }
   });
 
-  it("兌換碼／客服按鈕直接切換真人並回覆等待訊息", async () => {
+  it("兌換碼／客服按鈕只切換真人，不再重複發送 Webhook 等待訊息", async () => {
     for (const event of [
       { type: "message", replyToken: "reply-code", source: { type: "user", userId: "U-code" }, message: { type: "text", text: "兌換碼／真人客服" } },
       { type: "postback", replyToken: "reply-support", source: { type: "user", userId: "U-support" }, postback: { data: "action=support" } },
     ]) {
       await handleLineWebhook(await webhookRequest([event]), env);
-      const init = vi.mocked(fetch).mock.calls.at(-1)?.[1] as RequestInit;
-      const message = JSON.parse(String(init.body)).messages[0].text;
-      expect(message).toContain("已轉交真人客服");
-      expect(message).not.toContain("https://example.test/redeem");
+      expect(fetch).not.toHaveBeenCalled();
     }
   });
 
@@ -120,10 +114,7 @@ describe("LINE Messaging API Webhook", () => {
         source: { type: "user", userId: `U-${text}` },
         message: { type: "text", text },
       }]), env);
-      const init = vi.mocked(fetch).mock.calls.at(-1)?.[1] as RequestInit;
-      const message = JSON.parse(String(init.body)).messages[0].text;
-      expect(message).toContain("已轉交真人客服");
-      expect(message).not.toMatch(/https?:\/\//);
+      expect(fetch).not.toHaveBeenCalled();
     }
   });
 
