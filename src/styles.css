@@ -194,6 +194,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--clay); box-shado
 .year-card-heading strong { color: #9cdac9; font: 900 31px "Noto Serif TC", serif; }
 .year-card-heading small { color: #91a79c; font-size: 10px; }
 .year-card-heading em { padding: 7px 10px; color: #d7e1dc; background: rgba(255,255,255,.08); border-radius: 8px; font-size: 11px; font-style: normal; }
+.year-life-stage { display: inline-flex; margin-top: 12px; padding: 4px 8px; color: #bce7dc; background: rgba(156,218,201,.1); border-radius: 999px; font-size: 10px; font-weight: 800; }
 .year-card ul { margin: 20px 0; padding-left: 19px; }
 .year-card li { margin: 7px 0; color: #e3e9e6; font-size: 13px; line-height: 1.6; }
 .year-direct { margin: 17px 0 5px; color: #bce7dc; font-size: 13px; font-weight: 700; }

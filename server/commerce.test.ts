@@ -125,7 +125,7 @@ describe("藏易閣兌換碼與預約服務", () => {
     expect(sessionPayload.product).toBe("book399");
     expect(sessionPayload.chart.id).toBe(saved.chart.id);
     expect(sessionPayload.report.ruleVersion).toBe("藏易閣個人規則庫 V1.0");
-    expect(sessionPayload.report.formatVersion).toBe("399 高價值八字命書 V1.1");
+    expect(sessionPayload.report.formatVersion).toBe("399 高價值八字命書 V1.2");
     expect(JSON.stringify(sessionPayload.report)).not.toContain("舊版回溯");
 
     const otherSaved = await saveChart(alternateChart);

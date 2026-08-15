@@ -57,6 +57,34 @@ function annualPillar(year) {
   return `${stems[index % 10]}${branches[index % 12]}`;
 }
 
+function ageInYear(chart, year) {
+  const birthYear = Number(String(chart.input.birthDate || "").slice(0, 4));
+  return Math.max(0, year - birthYear);
+}
+
+function lifeStageForAge(age) {
+  if (age < 6) return { kind: "early-childhood", label: "幼兒成長期", age, isMinor: true, primaryLabel: "成長與適應", secondaryLabel: "家庭與照顧" };
+  if (age < 15) return { kind: "school-age", label: "學齡成長期", age, isMinor: true, primaryLabel: "學習與課業", secondaryLabel: "家庭與同儕" };
+  if (age < 20) return { kind: "teen", label: "升學探索期", age, isMinor: true, primaryLabel: "課業與方向", secondaryLabel: "家庭與同儕" };
+  if (age < 30) return { kind: "young-adult", label: "成年起步期", age, isMinor: false, primaryLabel: "事業與財務", secondaryLabel: "感情與生活" };
+  if (age < 55) return { kind: "adult", label: "事業發展期", age, isMinor: false, primaryLabel: "事業與財務", secondaryLabel: "感情與生活" };
+  if (age < 65) return { kind: "mature", label: "整合轉換期", age, isMinor: false, primaryLabel: "財務與生活安排", secondaryLabel: "家庭與身心狀態" };
+  return { kind: "senior", label: "安定生活期", age, isMinor: false, primaryLabel: "資產與生活安排", secondaryLabel: "家庭與身心狀態" };
+}
+
+function lifeStageForYear(chart, year) {
+  return lifeStageForAge(ageInYear(chart, year));
+}
+
+function lifeStageForLuckCycle(cycle) {
+  const startAge = Math.max(0, Math.floor(cycle.startAge));
+  const endAge = Math.max(startAge, Math.floor(cycle.endAge));
+  if (startAge < 20 && endAge >= 20) {
+    return { kind: "coming-of-age", label: "升學至成年轉換期", age: startAge, endAge, isMinor: false, primaryLabel: "升學與成年起步", secondaryLabel: "家庭、人際與生活" };
+  }
+  return { ...lifeStageForAge(Math.floor((startAge + endAge) / 2)), startAge, endAge };
+}
+
 function addScore(scores, element, value) {
   scores[element] = (scores[element] || 0) + value;
 }
@@ -176,6 +204,69 @@ function countNatalGods(chart, structure) {
 
 function candidate(domain, score, positive, headline, detail) {
   return { domain, score, positive, headline, detail };
+}
+
+function ageAdjustedCandidate(item, stage) {
+  if (!stage.isMinor && stage.kind !== "senior") return item;
+  const positive = item.positive;
+  const domain = item.domain;
+  let headline;
+  let detail;
+
+  if (stage.kind === "early-childhood") {
+    if (["work", "career", "support", "stagnation", "steady"].includes(domain)) {
+      headline = positive ? "成長與學習反應較順" : "成長節奏需要更多耐心";
+      detail = positive ? "理解、模仿與表達反應會比較活躍，固定作息和穩定陪伴能讓能力更快被看見。" : "睡眠、作息、情緒或適應速度容易反覆，照顧方式越一致，孩子越容易慢慢穩下來。";
+    } else if (domain === "money") {
+      headline = positive ? "家庭照顧資源較穩定" : "家庭照顧與支出壓力增加";
+      detail = positive ? "家中較容易把時間與資源放到孩子需要的照顧、學習或生活安排上。" : "家中容易因照顧、醫療、用品或生活調整增加支出與時間壓力，重點是先排好家庭資源。";
+    } else if (domain === "relationship") {
+      headline = positive ? "情緒安全感與互動較順" : "情緒依附與互動較敏感";
+      detail = positive ? "與主要照顧者的互動較容易建立安全感，也願意用表情、語言或行動回應他人。" : "對照顧者情緒、陌生環境或分離較敏感，需要固定回應與可預期的生活節奏。";
+    } else {
+      headline = positive ? "生活環境調整後更穩定" : "家庭或生活環境有明顯變化";
+      detail = positive ? "居住、照顧或日常安排的調整能逐步穩定下來，孩子的適應也會跟著變好。" : "居住、照顧者或家庭作息容易改變，孩子需要比平常更多時間熟悉新環境。";
+    }
+  } else if (stage.kind === "school-age") {
+    if (["work", "career", "support", "stagnation", "steady"].includes(domain)) {
+      headline = positive ? "學習表現與理解力有進步" : "課業與專注力比較吃力";
+      detail = positive ? "新的學習方法、老師引導或固定練習容易看到進步，適合把優勢科目和興趣做出成果。" : "課業、規則或專注力壓力增加，重點是調整方法與節奏，不是單純要求孩子投入更多時間。";
+    } else if (domain === "money") {
+      headline = positive ? "學習資源與家庭支持增加" : "教育投入與家庭支出增加";
+      detail = positive ? "家中較有機會提供課程、工具或環境支持，孩子能把資源轉成具體學習成果。" : "補習、才藝、設備或家庭安排的投入變多，要先分清真正需要與跟風支出。";
+    } else if (domain === "relationship") {
+      headline = positive ? "同儕互動更容易融入" : "同儕相處與情緒反應較敏感";
+      detail = positive ? "在班級、團體或朋友之間較容易找到位置，合作與表達會比平常順。" : "容易在意同學評價、朋友變化或公平問題，需要練習把感受和界線說清楚。";
+    } else {
+      headline = positive ? "家庭與學校安排逐步穩定" : "家庭、學校或生活環境有調整";
+      detail = positive ? "作息、班級或家庭分工調整後更順，穩定環境能直接幫助學習。" : "轉班、搬家、家庭責任或日常安排容易變動，要先照顧適應感，再要求表現。";
+    }
+  } else if (stage.kind === "teen") {
+    if (["work", "career", "support", "stagnation", "steady"].includes(domain)) {
+      headline = positive ? "升學與能力方向更清楚" : "課業壓力與方向選擇增加";
+      detail = positive ? "考試、作品、技能或升學準備容易做出進步，越早集中一個主方向，成果越明顯。" : "考試、選科或未來方向容易反覆，先確認真正擅長與願意持續的領域，不宜只跟著別人的期待走。";
+    } else if (domain === "money") {
+      headline = positive ? "升學與能力培養資源增加" : "升學投入與消費壓力增加";
+      detail = positive ? "家中較願意支持課程、證照、作品或升學準備，資源用在明確目標上最有效。" : "課程、設備、社交或升學費用增加，這一階段重點是建立實際金錢觀與選擇能力。";
+    } else if (domain === "relationship") {
+      headline = positive ? "同儕關係與自我表達更順" : "同儕關係與情緒界線需要整理";
+      detail = positive ? "在朋友、社團或團體中更容易被看見，也較能找到理解自己的人。" : "容易因朋友評價、群體壓力或情緒反應影響狀態，需要分清自己的選擇與別人的期待。";
+    } else {
+      headline = positive ? "生活與升學安排逐步明朗" : "家庭、學校或未來安排有變動";
+      detail = positive ? "家庭支持與個人方向更容易協調，適合把下一階段的學習計畫具體定下來。" : "搬遷、轉學、家庭期待或升學計畫容易調整，先把可控制的準備做好。";
+    }
+  } else {
+    if (["work", "career"].includes(domain)) {
+      headline = positive ? "生活角色與經驗價值被看見" : "生活責任與身心節奏需要重整";
+      detail = positive ? "累積的經驗適合轉成顧問、傳承、興趣或更有自主性的安排，不必再用過度忙碌證明自己。" : "責任、作息與身體負荷容易互相牽動，重要事情要減量並保留休息與支援。";
+    } else if (domain === "relationship") {
+      headline = positive ? "家庭陪伴與關係支持增加" : "家庭分工與陪伴需要調整";
+      detail = positive ? "家人、伴侶與生活圈較能互相支持，適合把重要安排提前說清楚。" : "家庭照顧、伴侶需求或生活節奏容易有落差，分工與醫療生活安排要提早討論。";
+    } else {
+      return item;
+    }
+  }
+  return { ...item, headline, detail };
 }
 
 function annualCandidates(chart, structure, year) {
@@ -317,11 +408,12 @@ function annualCandidates(chart, structure, year) {
       : candidate("steady", 3, false, "整體進展偏慢", "這一年主要是處理舊問題和控制消耗，不適合同時開啟太多新計畫。"));
   }
 
+  const lifeStage = lifeStageForYear(chart, year);
   const unique = [];
-  for (const item of candidates.sort((a, b) => b.score - a.score)) {
+  for (const item of candidates.map((entry) => ageAdjustedCandidate(entry, lifeStage)).sort((a, b) => b.score - a.score)) {
     if (!unique.some((existing) => existing.domain === item.domain && existing.headline === item.headline)) unique.push(item);
   }
-  return { pillar, annualGod, branchGod, annualEffect, luckEffect, combinedEffect, luck, reinforcesLuck, disrupted, tone, candidates: unique };
+  return { pillar, annualGod, branchGod, annualEffect, luckEffect, combinedEffect, luck, reinforcesLuck, disrupted, tone, age: lifeStage.age, lifeStage, candidates: unique };
 }
 
 function publicYearReview(chart, structure, year) {
@@ -342,13 +434,27 @@ function publicYearReview(chart, structure, year) {
     slowing: ["這一年速度明顯放慢，舊問題與未完成事項會先回來要求處理。", "進度容易被既有責任拖住，先清掉積壓，後面才有空間重新啟動。"],
     transition: ["這一年重點在換方法、換順序，結果不一定立刻出現，但方向會開始改變。", "表面變化不大，實際上做事方式與資源配置正在重新排列。"],
   };
+  const minorContextByTone = {
+    "sharp-turn": "這一年家庭、學校或生活節奏的變化較明顯，先幫孩子建立可預期的日常安排。",
+    accelerating: "整體環境與當年狀態同時加分，學習、表達或適應上的進步會更集中。",
+    advancing: "這一年適合穩定培養一項能力，持續練習比臨時加壓更容易看到成果。",
+    "supported-dip": "這只是成長階段中的短暫卡關，調整方法後仍能接回原本的進度。",
+    "temporary-relief": "這一年比前後年份好適應，適合補回課業、作息或情緒上的穩定感。",
+    "compounded-pressure": "家庭安排與孩子自身壓力同時增加，課業、同儕與作息不要一次全部加碼。",
+    pressure: "這一年比較需要耐心與陪伴，先穩住睡眠、情緒和學習節奏，再要求表現。",
+    supported: "整體仍有支援，只要家庭與學校做法一致，問題多半能慢慢處理好。",
+    restrained: "外在要求較多，孩子需要清楚的小目標與固定回饋，不適合只用比較或責備推動。",
+    opening: "這一年會出現新的學習或興趣入口，先讓孩子實際嘗試，再決定是否長期投入。",
+    slowing: "這一年進度較慢，先把基礎、作息與未完成的學習問題補好。",
+    transition: "這一年重點是適應新階段，家庭、學校與孩子之間需要重新找到合適節奏。",
+  };
   const cleanDetail = (text) => text.replace(/^這一年[，會]?/, "").replace(/^這是/, "這是");
   const domainOrder = ["money", "relationship", "work", "career", "family", "mobility", "plans", "support", "stagnation", "steady"];
-  const contextOptions = contextByTone[analysis.tone];
+  const contextOptions = analysis.lifeStage.isMinor ? [minorContextByTone[analysis.tone]] : contextByTone[analysis.tone];
   const context = contextOptions[(year + Math.max(0, domainOrder.indexOf(primary.domain)) * 2) % contextOptions.length];
   const details = secondary ? [`另外，${cleanDetail(secondary.detail)}`] : [];
   const summary = `${cleanDetail(primary.detail)} ${context}`;
-  return { year, pillar: analysis.pillar, headline: primary.headline, summary, details };
+  return { year, pillar: analysis.pillar, age: analysis.age, lifeStage: analysis.lifeStage.label, headline: primary.headline, summary, details };
 }
 
 function buildFeatures(chart, structure) {
@@ -431,6 +537,72 @@ function buildFeatures(chart, structure) {
   return features.slice(0, 5).map(({ category, title, body }) => ({ category, title, body }));
 }
 
+function buildFeaturesForYear(chart, structure, year) {
+  const stage = lifeStageForYear(chart, year);
+  if (!stage.isMinor) return buildFeatures(chart, structure);
+  const base = buildFeatures(chart, structure);
+  const counts = countNatalGods(chart, structure);
+  const outputCount = counts.食神 + counts.傷官;
+  const resourceCount = counts.偏印 + counts.正印;
+  const officerCount = counts.七殺 + counts.正官;
+  const personality = base.find((item) => item.category === "性格") || base[0];
+  const method = base.find((item) => item.category === "做事") || base[1];
+  const learning = resourceCount >= Math.max(outputCount, officerCount)
+    ? { title: "先理解再練習，靠整理與方法學得更穩", body: stage.kind === "early-childhood" ? "對熟悉的語言、步驟與生活規律反應較好。照顧者用固定方式示範，比一直更換方法更容易建立能力。" : "理解原理、整理重點與反覆複習是主要優勢。若一直收集資料卻沒有練習和輸出，反而容易覺得自己還沒準備好。" }
+    : outputCount >= officerCount
+      ? { title: "透過表達、作品與實作，學習效果最好", body: stage.kind === "early-childhood" ? "用遊戲、圖像、動作和口語互動，比只要求安靜聽從更能帶出反應。" : "把內容說出來、做成作品或實際操作時，理解速度會明顯提升；只有背誦而缺少運用，容易失去興趣。" }
+      : { title: "目標和規則清楚時，學習表現最穩", body: stage.kind === "early-childhood" ? "清楚而一致的生活規則能增加安全感，但要求太急時容易先出現情緒反應。" : "有明確期限、範圍與回饋時比較能持續投入；標準一直改變或只剩責備，會讓壓力蓋過原本能力。" };
+  const family = structure.strength === "weak"
+    ? { title: "對家庭氣氛很敏感，穩定陪伴直接影響狀態", body: "照顧者的情緒、說話方式與家庭節奏會被快速感受到。要求之前先給清楚支持與可預期安排，孩子比較能把能力穩定表現出來。" }
+    : { title: "越被尊重自主性，越願意主動配合", body: "有自己的想法，不喜歡所有事情都被替代決定。家長可以給兩個可接受的選項，既保留界線，也讓孩子練習負責。" };
+  const peers = structure.strength === "strong"
+    ? { title: "同儕相處有主見，需要練習輪流與協商", body: "在團體中容易很快提出自己的做法。這是帶領能力的起點，但也要練習聽完別人、輪流決定，才不會因太直接影響友誼。" }
+    : { title: "很在意同儕反應，需要建立自己的判斷", body: "容易先觀察別人的態度再決定怎麼做。穩定的自我肯定與清楚界線，能減少被朋友情緒或群體壓力帶著走。" };
+  return [
+    { category: "性格", title: personality.title, body: personality.body },
+    { category: "做事", title: method.title, body: method.body },
+    { category: stage.kind === "early-childhood" ? "成長" : "學習", ...learning },
+    { category: "家庭", ...family },
+    { category: "同儕", ...peers },
+  ];
+}
+
+function youngerLuckSummary(cycle, stemGod, effect, stage, flags) {
+  const positiveThemes = {
+    比肩: "自主性與動手完成事情的能力變強，適合建立固定習慣並練習為自己的選擇負責。",
+    劫財: "同儕互動、團隊活動與競爭感增加，能在合作中學會表達與分工。",
+    食神: "學習、興趣、作品與表達較容易穩定累積，越常實作越能看見進步。",
+    傷官: "想法與表達變得活躍，適合用創作、實驗或不同方法找到真正擅長的方向。",
+    偏財: "家庭較願意投入學習、活動與能力培養，孩子也更重視實際成果。",
+    正財: "生活規律、學習資源與家庭安排較容易穩定，適合把基礎一步一步做好。",
+    七殺: "目標、競賽與挑戰增加，適度的難度能帶出抗壓與解題能力。",
+    正官: "規則、考試與責任感變得重要，在標準清楚的環境裡更容易取得肯定。",
+    偏印: "觀察、研究與獨特興趣更突出，適合深入培養一項真正有熱情的能力。",
+    正印: "老師、家人、方法與學習資源較能提供支持，穩定累積會比搶快更有利。",
+  };
+  const pressureThemes = {
+    比肩: "主見變強，也更不喜歡被指揮；若每件事都硬碰硬，家庭和同儕摩擦會增加。",
+    劫財: "同儕比較、朋友影響與競爭感增加，需要練習界線，不要為了融入而勉強自己。",
+    食神: "興趣不少但進度容易放慢，需要固定完成一件作品或任務，避免只停在想做。",
+    傷官: "對規則和低效率更不耐，說話太直接時容易和老師、家人或同儕發生摩擦。",
+    偏財: "課程、活動、設備或社交投入增加，家庭要先分清真正需要與短期跟風。",
+    正財: "作息、課業與家庭要求變多，孩子容易把責任都悶在心裡，需要保留喘息空間。",
+    七殺: "考試、競賽或外在要求偏強，長期只靠催促會放大焦慮與反抗。",
+    正官: "規則與成績壓力增加，若標準太僵硬，容易只怕犯錯而不敢嘗試。",
+    偏印: "容易鑽進自己的想法或反覆換方法，需要有人協助把興趣轉成具體成果。",
+    正印: "準備、補習與顧慮變多，容易一直吸收卻沒有練習與輸出。",
+  };
+  const theme = effect >= 0 ? positiveThemes[stemGod] : pressureThemes[stemGod];
+  if (stage.kind === "coming-of-age") {
+    return `${theme} 這一步大運橫跨未成年與成年：前半先看升學、能力、家庭與同儕；滿二十歲後，才逐步轉入工作、收入與成人關係，不把整個十年都用婚姻或財運概括。`;
+  }
+  let summary = `${stage.label}以學習、家庭、同儕與成長環境為主。${theme}`;
+  if (flags.clashesRelationship) summary += " 情緒安全感、同儕互動或與家人的相處方式會有一次較明顯調整。";
+  else if (flags.clashesWork) summary += " 班級、學校、學習方法或主要生活節奏較難一直維持原狀。";
+  else if (flags.clashesNatalLu) summary += " 家庭在教育、照顧或生活安排上的投入與壓力會比較明顯。";
+  return summary;
+}
+
 function buildLuckOutlooks(chart, structure) {
   return chart.majorLuckCycles.map((cycle) => {
     const stemElement = STEM_META[cycle.pillar[0]][0];
@@ -444,6 +616,14 @@ function buildLuckOutlooks(chart, structure) {
     const clashesWork = CLASHES[cycle.pillar[1]] === monthBranch;
     const combinesRelationship = COMBINES[cycle.pillar[1]] === dayBranch;
     const isTransitionBranch = ["丑", "辰", "未", "戌"].includes(cycle.pillar[1]);
+    const lifeStage = lifeStageForLuckCycle(cycle);
+    if (lifeStage.isMinor || lifeStage.kind === "coming-of-age") {
+      return {
+        index: cycle.index,
+        pillar: cycle.pillar,
+        summary: youngerLuckSummary(cycle, stemGod, effect, lifeStage, { clashesNatalLu, clashesRelationship, clashesWork }),
+      };
+    }
     const positiveThemes = {
       比肩: "自主性和執行力變強，適合自己掌握核心決定，靠個人能力做出位置。",
       劫財: "同業、人脈與合作機會增加，能借力做大，但分工與分配必須先說清楚。",
@@ -497,6 +677,35 @@ function buildCurrentYear(chart, structure, year) {
   const positive = analysis.candidates.find((item) => item.positive);
   const negative = analysis.candidates.find((item) => !item.positive);
   const primary = analysis.candidates[0];
+  if (analysis.lifeStage.isMinor) {
+    const tone = ["accelerating", "advancing", "opening", "supported"].includes(analysis.tone)
+      ? "今年適合穩定培養一項能力，進步會比同時安排很多課程更明顯。"
+      : ["sharp-turn", "compounded-pressure", "pressure", "slowing"].includes(analysis.tone)
+        ? "今年先穩住作息、情緒與學習方法，不用拿短期表現替孩子定型。"
+        : "今年重點是適應與調整方法，家庭和學校的做法越一致，孩子越容易穩定。";
+    const attentionByDomain = {
+      money: analysis.lifeStage.kind === "early-childhood" ? "家庭照顧與生活資源" : "學習資源與家庭投入",
+      relationship: analysis.lifeStage.kind === "early-childhood" ? "情緒安全感與依附" : "同儕相處與情緒界線",
+      work: analysis.lifeStage.primaryLabel,
+      career: analysis.lifeStage.primaryLabel,
+      family: "家庭氣氛與生活安排",
+      mobility: "學校、居住與適應狀態",
+      plans: analysis.lifeStage.kind === "teen" ? "升學與未來方向" : "成長安排與生活節奏",
+      support: analysis.lifeStage.primaryLabel,
+      stagnation: analysis.lifeStage.primaryLabel,
+      steady: "作息、學習與穩定累積",
+    };
+    return {
+      year,
+      pillar: analysis.pillar,
+      age: analysis.age,
+      lifeStage: analysis.lifeStage.label,
+      opportunity: positive?.detail || (analysis.lifeStage.kind === "early-childhood" ? "固定陪伴與穩定作息能帶出更好的成長反應。" : "選定一項最需要加強的能力，持續練習會看到具體進步。"),
+      risk: negative?.detail || "最大的問題不是能力不足，而是要求太多、節奏太急，讓情緒與專注力先被消耗。",
+      attention: attentionByDomain[primary.domain] || analysis.lifeStage.primaryLabel,
+      trend: `${primary.headline}。${primary.detail} ${tone}`,
+    };
+  }
   const opportunityFallback = {
     career: "工作職責和曝光度會上升，可以藉由重要任務建立位置，但要同步爭取相應權限與回報。",
     work: "把現有專業成果做成明確專案或服務，能在壓力中保住實際產出。",
@@ -507,6 +716,8 @@ function buildCurrentYear(chart, structure, year) {
   return {
     year,
     pillar: analysis.pillar,
+    age: analysis.age,
+    lifeStage: analysis.lifeStage.label,
     opportunity: positive?.detail || opportunityFallback[primary.domain] || "集中完成一件最重要的事，成果會比同時鋪開多個計畫更明顯。",
     risk: negative?.detail || "發展速度加快後，最大的風險是同時答應太多事情，造成時間和資金分散。",
     attention: primary.domain === "money" ? "現金流與大額支出" : primary.domain === "relationship" ? "感情關係與現實安排" : primary.domain === "career" || primary.domain === "work" ? "工作責任與選擇" : "長期計畫與執行節奏",
@@ -741,6 +952,28 @@ function detailedYearSection(chart, structure, year) {
   const business = analysis.candidates.find((item) => item !== primary && ["money", "work", "career"].includes(item.domain));
   const relationship = analysis.candidates.find((item) => item !== primary && ["relationship", "family", "mobility", "plans"].includes(item.domain));
   const transitionLuck = chart.majorLuckCycles.find((cycle) => cycle.startDate.startsWith(`${year}-`) && cycle.index > 1) || null;
+  if (analysis.lifeStage.isMinor) {
+    const supportive = ["accelerating", "advancing", "opening", "supported"].includes(analysis.tone);
+    const learningFallback = analysis.lifeStage.kind === "early-childhood"
+      ? supportive ? "理解、表達與適應反應較活躍，固定作息和一致陪伴能讓進步更穩定。" : "成長與適應節奏容易反覆，照顧者先統一做法，不要同時更換太多規則。"
+      : supportive ? "學習或能力培養容易見到進步，選一項最重要的方向持續練習。" : "課業、專注或升學準備較吃力，需要調整方法與目標，不宜只增加時間和壓力。";
+    const familyFallback = analysis.lifeStage.kind === "early-childhood"
+      ? "主要照顧者的情緒與回應方式會直接影響安全感，生活節奏越可預期越好。"
+      : "家庭支持與同儕互動都會影響表現，先把感受和需要說清楚，再處理成績或結果。";
+    return {
+      heading: `${year} 年 · ${analysis.pillar}｜逐年詳批${transitionLuck ? " · 交運年" : ""}`,
+      badge: `${transitionLuck ? "大運交接 · " : ""}${analysis.lifeStage.label} · 該年滿 ${analysis.age} 歲`,
+      body: `${primary.headline}。${primary.detail} ${supportive ? "這一年適合穩定培養能力與安全感，把進步落在日常習慣與具體表現上。" : "這一年先處理成長、家庭與學習上的實際壓力，不用把短期狀態看成長期定型。"}`,
+      bullets: [
+        `${analysis.lifeStage.primaryLabel}：${business?.detail || learningFallback}`,
+        `${analysis.lifeStage.secondaryLabel}：${relationship?.detail || familyFallback}`,
+        transitionLuck
+          ? `交運節點：${transitionLuck.startDate} 起進入${transitionLuck.pillar}大運；交運前後先觀察學習、家庭、同儕與生活環境如何改變。`
+          : `年度節奏：${analysis.reinforcesLuck ? "當年力量會把這個成長階段的主題放大，進步與壓力都更容易被看見。" : "當年的變化主要落在一兩件具體事情，先穩住最明顯的問題即可。"}`,
+        `陪伴重點：${analysis.lifeStage.kind === "teen" ? "讓本人參與升學與生活決定，家長負責提供資訊、界線和可承擔的選項。" : "用固定作息、清楚規則和具體鼓勵建立安全感，不用比較或貼標籤代替引導。"}`,
+      ],
+    };
+  }
   const careerFallbackByGod = {
     七殺: primary.positive ? "重要任務與競爭會帶來突破，爭取權限與回報要和承擔責任同步。" : "突發任務與強硬期限集中，先確認誰負責、何時完成以及是否有相應回報。",
     正官: primary.positive ? "職位、合約與正式合作有機會確定，適合把權責和長期條件談清楚。" : "制度、主管要求與固定責任增加，工作變動前要先算清穩定收入和長期成本。",
@@ -781,8 +1014,8 @@ function detailedYearSection(chart, structure, year) {
     badge: transitionLuck ? "大運交接" : toneBadge,
     body: `${primary.headline}。${primary.detail} ${yearContext(analysis)}`,
     bullets: [
-      `事業與財務：${business?.detail || careerFallback}`,
-      `感情與生活：${relationship?.detail || relationshipFallback}`,
+      `${analysis.lifeStage.primaryLabel}：${business?.detail || careerFallback}`,
+      `${analysis.lifeStage.secondaryLabel}：${relationship?.detail || relationshipFallback}`,
       transitionLuck
         ? `交運節點：${transitionLuck.startDate} 起進入${transitionLuck.pillar}大運；這一年不能只用前一步運判斷，交運前後的工作、關係與資金安排要分開看。`
         : `年度節奏：${analysis.reinforcesLuck ? "當年力量會把十年主題再放大，好的更容易集中兌現，壓力也不適合拖延處理。" : "當年事件是十年主題中的一次具體落點，先處理最明顯的一件事，其他問題才不會互相牽扯。"}`,
@@ -804,26 +1037,48 @@ const LUCK_PROFILE = {
   正印: { advantage: "學習、整理、規劃與建立可靠方法的能力", benefit: "資源、資格、貴人與長期準備更容易真正派上用場", risk: "準備和顧慮變多時，容易一直補資料卻沒有把成果推出去" },
 };
 
+const YOUNGER_LUCK_PROFILE = {
+  比肩: { advantage: "自主性、動手完成與為選擇負責的能力", benefit: "更容易建立自己的學習節奏與做事信心", risk: "主見太強時容易和家人、老師或同儕互不相讓" },
+  劫財: { advantage: "團隊參與、競爭與整合同儕力量的能力", benefit: "能在朋友、社團或團體活動中找到位置", risk: "容易受同儕比較、朋友情緒或群體壓力影響" },
+  食神: { advantage: "穩定學習、表達、實作與培養興趣的能力", benefit: "才藝、作品與生活能力更容易持續累積", risk: "節奏太鬆時容易拖延，需要固定完成具體成果" },
+  傷官: { advantage: "創意、表達、提問與找到不同方法的能力", benefit: "容易在作品、口語、實驗或特殊興趣中被看見", risk: "對規則不耐或說話太直接時，容易增加師生與同儕摩擦" },
+  偏財: { advantage: "對實際成果、資源與外在機會的敏感度", benefit: "家庭投入的課程、活動與能力培養更容易找到方向", risk: "活動與消費選擇變多，容易投入很多卻沒有集中成果" },
+  正財: { advantage: "規律、務實與一步一步完成目標的能力", benefit: "作息、學習資源與家庭安排更容易建立穩定基礎", risk: "要求與責任太多時，容易因怕做不好而變得緊繃" },
+  七殺: { advantage: "面對挑戰、競賽與壓力時快速成長的能力", benefit: "適度難度能帶出抗壓、膽量與解決問題的能力", risk: "外在要求過強時容易焦慮、反抗或長期硬撐" },
+  正官: { advantage: "遵守規則、承擔責任與完成標準的能力", benefit: "在考試、班級或目標清楚的環境裡容易得到肯定", risk: "太在意成績與評價時，容易只怕犯錯而不敢嘗試" },
+  偏印: { advantage: "觀察、研究與深入特殊興趣的能力", benefit: "冷門興趣與獨特方法有機會形成長期專長", risk: "容易鑽進自己的世界或一直換方法，需要協助落實成果" },
+  正印: { advantage: "理解、記憶、整理與運用學習資源的能力", benefit: "老師、家人與穩定方法更能幫助能力成形", risk: "準備與補充太多時，容易缺少練習、輸出與自主判斷" },
+};
+
 function paidLuckSections(chart, structure, targetYear) {
   const current = luckForYear(chart, targetYear);
   const outlooks = buildLuckOutlooks(chart, structure);
   return chart.majorLuckCycles.map((cycle) => {
     const stemGod = tenGod(chart.dayMaster, cycle.pillar[0]);
-    const profile = LUCK_PROFILE[stemGod];
+    const lifeStage = lifeStageForLuckCycle(cycle);
+    const youngerStage = lifeStage.isMinor || lifeStage.kind === "coming-of-age";
+    const profile = youngerStage ? YOUNGER_LUCK_PROFILE[stemGod] : LUCK_PROFILE[stemGod];
     const effect = elementEffect(structure, STEM_META[cycle.pillar[0]][0]) * 1.4
       + elementEffect(structure, BRANCH_ELEMENT[cycle.pillar[1]]) * 1.8;
     const clashesNatalLu = CLASHES[cycle.pillar[1]] === structure.luBranch && structure.luPositions.length > 0;
     const clashesRelationship = CLASHES[cycle.pillar[1]] === chart.dayPillar[1];
     const clashesWork = CLASHES[cycle.pillar[1]] === chart.monthPillar[1];
     let specificRisk = profile.risk;
-    if (clashesNatalLu) specificRisk = "財務根基容易受到持續衝擊，收入回落、投資失誤或資產消耗會比一般階段更明顯";
+    if (youngerStage && clashesNatalLu) specificRisk = "家庭在教育、照顧、活動或生活安排上的投入與壓力較明顯";
+    else if (youngerStage && clashesRelationship) specificRisk = "情緒安全感、家庭互動或同儕關係容易經歷一次明顯重整";
+    else if (youngerStage && clashesWork) specificRisk = "班級、學校、學習方式或主要生活節奏較難一直維持原狀";
+    else if (clashesNatalLu) specificRisk = "財務根基容易受到持續衝擊，收入回落、投資失誤或資產消耗會比一般階段更明顯";
     else if (clashesRelationship) specificRisk = "感情、合作、居住與現實分工容易重整，關係不能只靠感情維持";
     else if (clashesWork) specificRisk = "工作內容、團隊或方向較難維持原狀，轉職或換跑道的壓力會增加";
-    const benefit = effect >= 2.5
-      ? `${profile.benefit}；這是能把命盤優勢真正做出成果的一步運`
-      : effect <= -2.5
-        ? `${profile.benefit}，但要先縮小規模、守住基礎，成果才不會被長期消耗抵銷`
-        : `${profile.benefit}；機會與成本會同時出現，是否留下成果取決於方向是否集中`;
+    const benefit = youngerStage
+      ? lifeStage.kind === "coming-of-age"
+        ? `${profile.benefit}；前半先落在升學與能力，滿二十歲後才轉入工作、收入與成人關係`
+        : `${profile.benefit}；這一步的判斷重點是成長、學習、家庭與同儕`
+      : effect >= 2.5
+        ? `${profile.benefit}；這是能把命盤優勢真正做出成果的一步運`
+        : effect <= -2.5
+          ? `${profile.benefit}，但要先縮小規模、守住基礎，成果才不會被長期消耗抵銷`
+          : `${profile.benefit}；機會與成本會同時出現，是否留下成果取決於方向是否集中`;
     return {
       heading: `${cycle.pillar}大運｜${cycle.startDate}—${cycle.endDate}`,
       badge: cycle.index === current?.index ? "目前大運" : cycle.index === (current?.index || 0) + 1 ? "下一步大運" : `第 ${cycle.index} 步`,
@@ -850,12 +1105,52 @@ function luckyNumberReading(useful) {
   };
 }
 
-export const PAID_REPORT_FORMAT_VERSION = "399 高價值八字命書 V1.1";
+function paidLifeSections(chart, structure, features, relationship, workAndMoney, shenSha, lifeStage) {
+  if (!lifeStage.isMinor) {
+    return [
+      { heading: "事業定位｜上班、創業與發力方式", body: workAndMoney.work, bullets: [workAndMoney.business, workAndMoney.partnership] },
+      { heading: "財富密碼｜收入型態與守財關鍵", body: workAndMoney.money, bullets: ["正財重點：把穩定專業、固定客戶或可持續服務做深。", "偏財重點：專案、業務、跨域合作與額外收入要先驗證，再放大。", structure.strength === "strong" ? "收入增加後先分出留存，再談擴張；不要讓人情與重複投入吃掉成果。" : "先確認現金流與承接能力；機會放大時，成本與責任也會同步放大。"] },
+      { heading: "情感與婚姻｜你需要的伴侶", body: `${spouseStarReading(chart, structure)} ${relationship.style} ${relationship.interaction}` },
+      { heading: "關係改善方案", badge: "可立即實行", body: "重要關係不要只問『有沒有感情』，要同時確認決策權、金錢、時間與未來安排。", bullets: ["爭議出現時先說具體事件，不用人格評價代替溝通。", "共同支出、家庭責任與個人空間，最好在關係穩定前講清楚。", "若長期感到壓迫、害怕或失去安全感，優先尋求可信任親友或專業資源協助，不必獨自承受。"] },
+      ...shenSha,
+    ];
+  }
+  const learning = features.find((item) => ["成長", "學習"].includes(item.category));
+  const family = features.find((item) => item.category === "家庭");
+  const peers = features.find((item) => item.category === "同儕");
+  const teen = lifeStage.kind === "teen";
+  const early = lifeStage.kind === "early-childhood";
+  return [
+    { heading: early ? "成長方式｜理解、表達與生活適應" : teen ? "升學方向｜能力、考試與選擇" : "學習方式｜課業、理解與表達", body: learning?.body || "穩定方法與持續練習，比臨時加壓更容易把能力帶出來。", bullets: [learning?.title || "先找到真正有效的學習方式。", teen ? "升學與選科要同時看能力、興趣與可持續性，不只看短期排名。" : "一次只調整一個學習變因，才能看出什麼方法真正有效。"] },
+    { heading: "家庭環境｜安全感與支持方式", body: family?.body || "家庭氣氛、照顧方式與生活規律會直接影響表現。", bullets: [family?.title || "穩定陪伴比反覆催促更有效。", "家中規則要簡單、一致、可做到；不同照顧者不要在孩子面前互相推翻。"] },
+    { heading: early ? "互動發展｜依附與情緒表達" : "同儕人際｜朋友、團體與情緒界線", body: peers?.body || "人際互動要練習表達需要，也要保留自己的判斷。", bullets: [peers?.title || "先理解情緒，再處理行為。", teen ? "朋友與群體很重要，但重大決定仍要回到自己的能力與長期方向。" : "遇到同儕問題時先釐清具體事件，不用『乖不乖』替代真正原因。"] },
+    { heading: "興趣與潛能｜值得長期培養的能力", body: structure.thickResource ? "觀察、理解與整理能力是長處，適合透過閱讀、研究、分類與長期累積建立專長。" : "實作、表達與完成作品更能帶出能力；讓興趣產生具體成果，比安排過多課程更重要。" },
+    { heading: teen ? "家長與本人可以立刻做的事" : "家長可以立刻做的事", badge: "成長建議", body: "把命盤重點轉成目前看得見、做得到的成長安排。", bullets: ["選一項目前最需要穩定的事情：作息、課業、情緒或同儕，只先處理一項。", teen ? "讓本人參與選擇，家長提供資訊、界線與可承擔範圍。" : "每天保留一段沒有比較與責備的陪伴時間，觀察真實反應。", "連續記錄四週的具體變化，再決定是否增加課程、轉換方法或尋求專業協助。"] },
+  ];
+}
+
+function paidLifestyleSections(structure, useful, highlight, primaryLifestyle, secondaryLifestyle, avoidLifestyle, lifeStage) {
+  if (!lifeStage.isMinor) {
+    return [
+      { heading: "黃金人脈與五行互補", body: `最能補足你的人，是帶有${ELEMENT_LABEL[useful.primary]}特質的「${primaryLifestyle.people}」，其次是帶有${ELEMENT_LABEL[useful.secondary]}特質的「${secondaryLifestyle.people}」。`, bullets: [`合作時要避開的，不是某一種生肖，而是${avoidLifestyle.people}把${ELEMENT_LABEL[useful.avoid]}的壓力用到過量：只催促、只控制或讓你持續消耗的人。`, "判斷一段人脈是否適合：合作後方向是否更清楚、成果是否能留下、界線是否被尊重。"] },
+      { heading: "日常生活指南｜顏色與方位", body: `日常可優先使用${primaryLifestyle.colors}，再搭配${secondaryLifestyle.colors}；工作座位、發展市場或需要專注時，可多運用${primaryLifestyle.direction}與${secondaryLifestyle.direction}的意象。`, bullets: [`${ELEMENT_LABEL[useful.avoid]}色系（${avoidLifestyle.colors}）不必完全禁止，但不宜在壓力大、要做重大決策時過度堆疊。`, "顏色與方位是環境提醒，不取代專業、契約、醫療、法律或投資判斷。"] },
+      { heading: "你的三項落地行動", badge: "從今天開始", body: `把「${highlight.title}」真正變成生活成果。`, bullets: ["只選一個最重要的工作／收入目標，設定三十天可驗收成果。", "把一項容易反覆的金錢或關係問題改成書面規則，不再只靠臨場感覺。", `在${primaryLifestyle.direction}或${secondaryLifestyle.direction}相關的市場、人脈與移動中，多收集真實回饋，再決定是否放大。`] },
+    ];
+  }
+  return [
+    { heading: "適合的師長與同儕", body: `較適合由帶有${ELEMENT_LABEL[useful.primary]}特質的「${primaryLifestyle.people}」提供引導，其次是帶有${ELEMENT_LABEL[useful.secondary]}特質的「${secondaryLifestyle.people}」。`, bullets: [`需要避免的是${avoidLifestyle.people}把壓力用到過量：只比較、只催促或不允許孩子表達的人。`, "適合的環境會讓孩子更敢嘗試、能完成事情，也能在犯錯後重新調整。"] },
+    { heading: "日常環境指南｜顏色與方位", body: `讀書、遊戲或休息空間可適度使用${primaryLifestyle.colors}與${secondaryLifestyle.colors}；需要專注時，可多運用${primaryLifestyle.direction}與${secondaryLifestyle.direction}的採光或座位意象。`, bullets: [`${ELEMENT_LABEL[useful.avoid]}色系（${avoidLifestyle.colors}）不必完全禁止，環境清楚、舒適與作息穩定更重要。`, "顏色與方位只作為生活環境提醒，不取代教育、醫療或專業發展評估。"] },
+    { heading: "三項成長行動", badge: "從今天開始", body: `把「${highlight.title}」轉成可觀察的日常進步。`, bullets: ["先選一項最需要穩定的學習或生活目標，連續執行三十天。", "用具體行為記錄進步，例如完成時間、專注分鐘或主動表達次數，不用模糊評價。", "每週安排一次讓本人選擇內容的活動，練習自主、承擔與表達。"] },
+  ];
+}
+
+export const PAID_REPORT_FORMAT_VERSION = "399 高價值八字命書 V1.2";
 
 export function analyzePaidChart(chart, targetYear = new Date().getFullYear()) {
   validateChart(chart);
   const structure = calculateStructure(chart);
-  const features = buildFeatures(chart, structure);
+  const lifeStage = lifeStageForYear(chart, targetYear);
+  const features = buildFeaturesForYear(chart, structure, targetYear);
   const relationship = relationshipLanguage(chart, structure);
   const useful = usefulElementReading(structure);
   const workAndMoney = careerWealthReading(chart, structure);
@@ -873,12 +1168,18 @@ export function analyzePaidChart(chart, targetYear = new Date().getFullYear()) {
   const futureRangeLabel = window.nextLuck
     ? `${targetYear}—${window.endYear}（至${window.nextLuck.pillar}大運交接）`
     : `${targetYear}—${window.endYear}`;
+  const lifeSections = paidLifeSections(chart, structure, features, relationship, workAndMoney, shenSha, lifeStage);
+  const lifestyleSections = paidLifestyleSections(structure, useful, highlight, primaryLifestyle, secondaryLifestyle, avoidLifestyle, lifeStage);
+  const presentFocus = lifeStage.isMinor ? `${lifeStage.primaryLabel}、${lifeStage.secondaryLabel}與成長環境` : "工作、金錢與關係";
+  const chapterTwoLead = lifeStage.isMinor
+    ? `目前是${lifeStage.label}，命盤特質會放回學習、家庭、同儕與成長環境，讓內容符合這個年齡真正會經歷的事情。`
+    : `你的優勢不只是一種性格，而是如何把${ELEMENT_LABEL[useful.primary]}、${ELEMENT_LABEL[useful.secondary]}的力量用在事業、財富與關係中。方向選對，天賦才會變成真正的生活成果。`;
 
   const chapters = [
     paidChapter("卷首", "卷首語｜命不是答案，而是一張更懂自己的地圖",
       `這份命書寫給日主${chart.dayMaster}、此刻正走在${currentLuck.luck?.pillar || "起運前"}階段的你。它不替你宣判人生，而是幫你看清：什麼是天生優勢、什麼容易反覆消耗，以及什麼時候更值得主動出手。`,
       [
-        { heading: "給你的話", body: `你不需要把每一句都當成限制。先把「${highlight.title}」放回自己的工作、金錢與關係裡，再看哪些年份適合主動、哪些年份需要守住。能被理解的命理，才有機會真正成為選擇的工具。` },
+        { heading: "給你的話", body: `你不需要把每一句都當成限制。先把「${highlight.title}」放回${presentFocus}裡，再看哪些年份適合主動、哪些年份需要守住。能被理解的命理，才有機會真正成為選擇的工具。` },
         { heading: "這份命書的閱讀順序", body: "免費版已經完成過去事件驗證，這份解鎖命書不再重複舊年份。", bullets: [`先看 ${futureRangeLabel} 的逐年詳批，掌握眼前到交運前的時間順序。`, "再看全部大運總覽，理解每個十年能放大的優勢、帶來的好處與可能的壞處。", "最後把事業、財富、感情與生活建議轉成當下可執行的選擇。"] },
       ]),
     paidChapter("01", "🔐 第一部分｜核心命盤密碼解析",
@@ -897,21 +1198,15 @@ export function analyzePaidChart(chart, targetYear = new Date().getFullYear()) {
             `最需節制：${ELEMENT_LABEL[useful.avoid]}——過多時最容易放大壓力、拖延或失衡。`,
           ],
         },
-        { heading: "命局高光點", badge: "你的辨識度", body: `${highlight.title}。${highlight.body} ${dominantLanguage(structure)}` },
+        { heading: "命局高光點", badge: "你的辨識度", body: `${highlight.title}。${highlight.body} ${lifeStage.isMinor ? `全盤以${ELEMENT_LABEL[structure.dominantElement]}的力量最突出；目前先觀察它如何表現在學習反應、生活習慣、家庭互動與同儕相處。` : dominantLanguage(structure)}` },
       ]),
     paidChapter("02", "🧭 第二部分｜人生關鍵領域深度剖析",
-      `你的優勢不只是一種性格，而是如何把${ELEMENT_LABEL[useful.primary]}、${ELEMENT_LABEL[useful.secondary]}的力量用在事業、財富與關係中。方向選對，天賦才會變成真正的生活成果。`,
-      [
-        { heading: "事業定位｜上班、創業與發力方式", body: workAndMoney.work, bullets: [workAndMoney.business, workAndMoney.partnership] },
-        { heading: "財富密碼｜收入型態與守財關鍵", body: workAndMoney.money, bullets: ["正財重點：把穩定專業、固定客戶或可持續服務做深。", "偏財重點：專案、業務、跨域合作與額外收入要先驗證，再放大。", structure.strength === "strong" ? "收入增加後先分出留存，再談擴張；不要讓人情與重複投入吃掉成果。" : "先確認現金流與承接能力；機會放大時，成本與責任也會同步放大。"] },
-        { heading: "情感與婚姻｜你需要的伴侶", body: `${spouseStarReading(chart, structure)} ${relationship.style} ${relationship.interaction}` },
-        { heading: "關係改善方案", badge: "可立即實行", body: "重要關係不要只問『有沒有感情』，要同時確認決策權、金錢、時間與未來安排。", bullets: ["爭議出現時先說具體事件，不用人格評價代替溝通。", "共同支出、家庭責任與個人空間，最好在關係穩定前講清楚。", "若長期感到壓迫、害怕或失去安全感，優先尋求可信任親友或專業資源協助，不必獨自承受。"] },
-        ...shenSha,
-      ]),
+      chapterTwoLead,
+      lifeSections),
     paidChapter("03", "📅 第三部分｜歲運引動與流年導航",
       `大運決定十年環境，流年負責把具體事件帶到眼前。你目前處於「${currentLuck.label}」；本章從 ${targetYear} 年逐年寫到${window.nextLuck ? `${window.nextLuck.pillar}大運交接` : `${window.endYear} 年`}，再把每一步大運的優勢、好處與風險分開說明。`,
       [
-        { heading: `今年至下一步大運｜${futureRangeLabel}`, badge: "逐年詳批", layout: "wide", body: `${currentLuck.text} 好大運遇到壞流年只算短暫減分；壓力大運遇到好流年只算緩解。下面依年份把主要事件、事業財務、感情生活與行動重點逐項說清楚。` },
+        { heading: `今年至下一步大運｜${futureRangeLabel}`, badge: "逐年詳批", layout: "wide", body: `${currentLuck.text} 好大運遇到壞流年只算短暫減分；壓力大運遇到好流年只算緩解。下面依每一年實際年齡，把${lifeStage.isMinor ? "學習、家庭、同儕、成長環境" : "事業財務、感情生活"}與行動重點逐項說清楚。` },
         ...futureYears,
         { heading: "全部大運總覽", badge: "每一步分別判斷", layout: "wide", body: "以下不是重複同一段十年文案。每一步都結合原局喜忌、該運帶出的能力與對命盤宮位的影響，分別列出能凸顯的優勢、實際好處與可能的壞處。" },
         ...allLuckSections,
@@ -920,9 +1215,7 @@ export function analyzePaidChart(chart, targetYear = new Date().getFullYear()) {
       `真正有效的開運，不是買一件物品就改變命運，而是長期把${ELEMENT_LABEL[useful.primary]}與${ELEMENT_LABEL[useful.secondary]}的力量放進選擇、環境與行動。`,
       [
         { heading: "幸運數字密碼", badge: `${ELEMENT_LABEL[useful.primary]}＋${ELEMENT_LABEL[useful.secondary]}`, body: numbers.body, bullets: [numbers.caution] },
-        { heading: "黃金人脈與五行互補", body: `最能補足你的人，是帶有${ELEMENT_LABEL[useful.primary]}特質的「${primaryLifestyle.people}」，其次是帶有${ELEMENT_LABEL[useful.secondary]}特質的「${secondaryLifestyle.people}」。`, bullets: [`合作時要避開的，不是某一種生肖，而是${avoidLifestyle.people}把${ELEMENT_LABEL[useful.avoid]}的壓力用到過量：只催促、只控制或讓你持續消耗的人。`, "判斷一段人脈是否適合：合作後方向是否更清楚、成果是否能留下、界線是否被尊重。"] },
-        { heading: "日常生活指南｜顏色與方位", body: `日常可優先使用${primaryLifestyle.colors}，再搭配${secondaryLifestyle.colors}；工作座位、發展市場或需要專注時，可多運用${primaryLifestyle.direction}與${secondaryLifestyle.direction}的意象。`, bullets: [`${ELEMENT_LABEL[useful.avoid]}色系（${avoidLifestyle.colors}）不必完全禁止，但不宜在壓力大、要做重大決策時過度堆疊。`, "顏色與方位是環境提醒，不取代專業、契約、醫療、法律或投資判斷。"] },
-        { heading: "你的三項落地行動", badge: "從今天開始", body: `把「${highlight.title}」真正變成生活成果。`, bullets: ["只選一個最重要的工作／收入目標，設定三十天可驗收成果。", "把一項容易反覆的金錢或關係問題改成書面規則，不再只靠臨場感覺。", `在${primaryLifestyle.direction}或${secondaryLifestyle.direction}相關的市場、人脈與移動中，多收集真實回饋，再決定是否放大。`] },
+        ...lifestyleSections,
         { heading: "結語", body: `你的命盤不是要你變成別人，而是提醒你：當${ELEMENT_LABEL[useful.primary]}負責打開方向、${ELEMENT_LABEL[useful.secondary]}負責讓成果流動，再把${ELEMENT_LABEL[useful.avoid]}的過度壓力收住，你會更容易把天賦活成可持續的選擇。` },
       ]),
   ];
@@ -958,12 +1251,15 @@ export function validatePrivateChart(chart) {
 export function analyzePrivateChart(chart, targetYear = new Date().getFullYear()) {
   validateChart(chart);
   const structure = calculateStructure(chart);
+  const birthYear = Number(chart.input.birthDate.slice(0, 4));
+  const pastYears = Array.from({ length: 5 }, (_, index) => targetYear - 5 + index).filter((year) => year >= birthYear);
   return {
-    features: buildFeatures(chart, structure),
-    pastReviews: Array.from({ length: 5 }, (_, index) => targetYear - 5 + index).map((year) => publicYearReview(chart, structure, year)),
+    lifeStage: lifeStageForYear(chart, targetYear),
+    features: buildFeaturesForYear(chart, structure, targetYear),
+    pastReviews: pastYears.map((year) => publicYearReview(chart, structure, year)),
     currentYear: buildCurrentYear(chart, structure, targetYear),
     luckOutlooks: buildLuckOutlooks(chart, structure),
   };
 }
 
-export const __privateTestOnly = { calculateStructure, annualCandidates };
+export const __privateTestOnly = { calculateStructure, annualCandidates, ageInYear, lifeStageForYear, lifeStageForLuckCycle };

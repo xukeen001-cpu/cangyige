@@ -22,15 +22,27 @@ const consultationTopics = [
   "其他具體問題",
 ];
 
-const serviceButtons = ["預約真人完整解盤", "諮詢今年運勢", "諮詢未來三年", "諮詢事業財運", "諮詢婚姻感情"];
+const childConsultationTopics = ["今年學習與成長重點", "家庭應該如何陪伴", "同儕相處需要注意什麼", "適合培養哪些興趣與能力", "未來三年哪一年變化最大", "其他具體問題"];
+const teenConsultationTopics = ["今年課業與考試狀態", "升學或選科如何決定", "適合培養哪些專長", "家庭與同儕關係", "未來三年哪一年機會最好", "其他具體問題"];
 
-const serviceTopicMap: Record<string, string> = {
-  預約真人完整解盤: consultationTopics[0],
-  諮詢今年運勢: consultationTopics[0],
-  諮詢未來三年: consultationTopics[3],
-  諮詢事業財運: consultationTopics[1],
-  諮詢婚姻感情: consultationTopics[2],
-};
+function topicsForAge(age?: number) {
+  if (typeof age !== "number" || age >= 20) return consultationTopics;
+  return age < 15 ? childConsultationTopics : teenConsultationTopics;
+}
+
+function serviceOptionsForAge(age?: number) {
+  if (typeof age !== "number" || age >= 20) return [
+    { label: "預約真人完整解盤", topic: consultationTopics[0] },
+    { label: "諮詢今年運勢", topic: consultationTopics[0] },
+    { label: "諮詢未來三年", topic: consultationTopics[3] },
+    { label: "諮詢事業財運", topic: consultationTopics[1] },
+    { label: "諮詢婚姻感情", topic: consultationTopics[2] },
+  ];
+  const topics = topicsForAge(age);
+  return age < 15
+    ? [{ label: "預約真人親子解讀", topic: topics[0] }, { label: "諮詢今年成長", topic: topics[0] }, { label: "諮詢學習與興趣", topic: topics[3] }, { label: "諮詢家庭陪伴", topic: topics[1] }, { label: "諮詢同儕相處", topic: topics[2] }]
+    : [{ label: "預約真人成長解讀", topic: topics[0] }, { label: "諮詢今年課業", topic: topics[0] }, { label: "諮詢升學選擇", topic: topics[1] }, { label: "諮詢專長方向", topic: topics[2] }, { label: "諮詢家庭同儕", topic: topics[3] }];
+}
 
 function pad(value: string) {
   return value.padStart(2, "0");
@@ -158,22 +170,29 @@ function LuckTimeline({ chart, outlooks }: { chart: BaziResult; outlooks: LuckOu
 }
 
 function PastReviews({ reviews, feedback, onFeedback }: { reviews: YearReview[]; feedback: Record<number, FeedbackValue>; onFeedback: (year: number, value: FeedbackValue) => void }) {
+  if (!reviews.length) return (
+    <section className="report-section dark-section" id="past-review">
+      <div className="section-heading light"><span className="section-kicker">出生後事件驗證</span><h2>目前沒有出生後的完整年份可回看</h2><p>系統不會把出生前的年份拿來套用。等有完整成長年份後，再依當時實歲分析家庭、學習與適應狀態。</p></div>
+    </section>
+  );
   return (
     <section className="report-section dark-section" id="past-review">
-      <div className="section-heading light"><span className="section-kicker">過去事件驗證</span><h2>回看最近五年，逐年核對實際結果</h2></div>
-      <div className="year-review-list">{reviews.map((review) => <article className="year-card" key={review.year}><div className="year-card-heading"><span><strong>{review.year}</strong><small>{review.pillar}年</small></span><em>{review.headline}</em></div><p className="year-direct">{review.summary}</p>{review.details.length > 0 && <ul>{review.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}<div className="feedback-row"><small>你的實際感受</small>{(["很符合", "部分符合", "不太符合"] as FeedbackValue[]).map((value) => <button type="button" className={feedback[review.year] === value ? "active" : ""} key={value} onClick={() => onFeedback(review.year, value)}>{value}</button>)}</div></article>)}</div>
+      <div className="section-heading light"><span className="section-kicker">過去事件驗證</span><h2>回看出生後近年，依當年實歲核對</h2></div>
+      <div className="year-review-list">{reviews.map((review) => <article className="year-card" key={review.year}><div className="year-card-heading"><span><strong>{review.year}</strong><small>{review.pillar}年{typeof review.age === "number" ? ` · 滿 ${review.age} 歲` : ""}</small></span><em>{review.headline}</em></div>{review.lifeStage && <small className="year-life-stage">{review.lifeStage}</small>}<p className="year-direct">{review.summary}</p>{review.details.length > 0 && <ul>{review.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}<div className="feedback-row"><small>你的實際感受</small>{(["很符合", "部分符合", "不太符合"] as FeedbackValue[]).map((value) => <button type="button" className={feedback[review.year] === value ? "active" : ""} key={value} onClick={() => onFeedback(review.year, value)}>{value}</button>)}</div></article>)}</div>
     </section>
   );
 }
 
 function CurrentYear({ summary, onService }: { summary: CurrentYearSummary; onService: (topic: string) => void }) {
+  const minor = typeof summary.age === "number" && summary.age < 20;
+  const serviceOptions = serviceOptionsForAge(summary.age);
   return (
     <section className="report-section current-year-section" id="current-year">
-      <div className="section-heading centered"><span className="section-kicker">{CURRENT_YEAR} · {summary.pillar}流年</span><h2>今年最值得留意的方向</h2></div>
+      <div className="section-heading centered"><span className="section-kicker">{CURRENT_YEAR} · {summary.pillar}流年{typeof summary.age === "number" ? ` · 滿 ${summary.age} 歲` : ""}</span><h2>今年最值得留意的方向</h2>{summary.lifeStage && <p>{summary.lifeStage}，內容已按今年實際年齡調整。</p>}</div>
       <div className="year-summary-main"><div className="annual-orb"><small>{CURRENT_YEAR}</small><strong>{summary.pillar[0]}</strong><span>{summary.pillar[1]}</span></div><p>{summary.trend}</p></div>
       <div className="summary-cards"><article><small>今年會出現的機會</small><p>{summary.opportunity}</p></article><article><small>今年最容易出的問題</small><p>{summary.risk}</p></article><article><small>事情主要發生在</small><h3>{summary.attention}</h3></article></div>
-      <div className="free-boundary"><span>免費內容到這裡</span><p>免費命書提供整體趨勢。具體事情何時發生、會影響事業還是感情，以及應當如何選擇，需要結合你的實際情況進一步判斷。</p></div>
-      <div className="service-choices"><h3>你最想繼續了解什麼？</h3><div>{serviceButtons.map((label, index) => <button className={index === 0 ? "primary-button" : "outline-button"} type="button" key={label} onClick={() => onService(label)}>{label}{index === 0 && <span>→</span>}</button>)}</div></div>
+      <div className="free-boundary"><span>免費內容到這裡</span><p>{minor ? "免費命書提供今年的成長方向。具體如何調整學習、家庭陪伴、同儕相處與未來選擇，需要結合孩子的實際狀況進一步判斷。" : "免費命書提供整體趨勢。具體事情何時發生、會影響事業還是感情，以及應當如何選擇，需要結合你的實際情況進一步判斷。"}</p></div>
+      <div className="service-choices"><h3>你最想繼續了解什麼？</h3><div>{serviceOptions.map((option, index) => <button className={index === 0 ? "primary-button" : "outline-button"} type="button" key={option.label} onClick={() => onService(option.topic)}>{option.label}{index === 0 && <span>→</span>}</button>)}</div></div>
     </section>
   );
 }
@@ -197,12 +216,12 @@ async function copyText(text: string) {
   area.remove();
 }
 
-function BookUpgradeSection({ ready, error }: { ready: boolean; error: string }) {
+function BookUpgradeSection({ ready, error, minor }: { ready: boolean; error: string; minor: boolean }) {
   return (
     <section className="book-upgrade-card" aria-labelledby="book-upgrade-title">
       <div>
         <span className="section-kicker">完整八字命書</span>
-        <h2 id="book-upgrade-title">想把事業、財運、感情與未來年份完整看完？</h2>
+        <h2 id="book-upgrade-title">{minor ? "想把學習、家庭、同儕與未來成長年份完整看完？" : "想把事業、財運、感情與未來年份完整看完？"}</h2>
         <p>{ready
           ? "這份命盤已經準備完成。前往 NT$399 命書後會自動帶入，不需要再次填寫出生資料。"
           : "系統正在準備同一份命盤，完成後即可直接接續 NT$399 命書。"}</p>
@@ -216,12 +235,15 @@ function BookUpgradeSection({ ready, error }: { ready: boolean; error: string })
 }
 
 function ConsultationSection({ chart, feedback, initialTopic, code }: { chart: BaziResult; feedback: Record<number, FeedbackValue>; initialTopic: string; code: string }) {
-  const [topic, setTopic] = useState(initialTopic || consultationTopics[0]);
+  const currentAge = CURRENT_YEAR - Number(chart.input.birthDate.slice(0, 4));
+  const topicOptions = topicsForAge(currentAge);
+  const [topic, setTopic] = useState(initialTopic || topicOptions[0]);
   const [question, setQuestion] = useState("");
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (initialTopic) setTopic(initialTopic);
-  }, [initialTopic]);
+    else if (!topicOptions.includes(topic)) setTopic(topicOptions[0]);
+  }, [initialTopic, currentAge]);
   const summary = buildConsultationSummary({ customerCode: code, chart, feedback, topic, question });
   const contacts = [
     { label: "官方 LINE", action: "複製資料並加入官方 LINE", url: (import.meta.env.VITE_CONTACT_LINE_URL as string | undefined) || "https://line.me/R/ti/p/@445vswqi" },
@@ -245,8 +267,8 @@ function ConsultationSection({ chart, feedback, initialTopic, code }: { chart: B
     <section className="consultation-section" id="consultation">
       <div className="consultation-copy"><span className="section-kicker">真人完整解盤</span><h2>把免費命書變成與你有關的具體判斷</h2><p>老師會收到你的命盤、近年回饋和問題重點，不需要你重新說明一遍。送出前你可以先檢查並修改問題。</p><div className="teacher-note"><span>師</span><div><strong>{import.meta.env.VITE_TEACHER_NAME || "真人八字老師"}</strong><small>人工審核命盤 · 聚焦實際問題 · 不提供無限 AI 聊天</small></div></div></div>
       <div className="consultation-card">
-        <label>選擇諮詢主題<select value={topic} onChange={(event) => setTopic(event.target.value)}>{consultationTopics.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label>你的具體問題<textarea rows={4} placeholder="例如：我正在考慮換工作，想知道今年適合主動爭取，還是先穩定下來？" value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
+        <label>選擇諮詢主題<select value={topic} onChange={(event) => setTopic(event.target.value)}>{topicOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <label>你的具體問題<textarea rows={4} placeholder={currentAge < 20 ? "例如：孩子今年讀書比較吃力，想知道應該調整方法，還是先穩定情緒與作息？" : "例如：我正在考慮換工作，想知道今年適合主動爭取，還是先穩定下來？"} value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
         <details className="summary-preview"><summary>預覽將交給老師的資料</summary><pre>{summary}</pre></details>
         <button type="button" className="primary-button full-button" onClick={copy}>{copied ? "已複製諮詢資料 ✓" : "複製諮詢資料"}</button>
         {contacts.length > 0 && <div className="contact-buttons">{contacts.map((contact) => <a key={contact.label} href={contactTarget(contact.label, contact.url!)} target="_blank" rel="noopener noreferrer" onClick={() => void copy()}>{contact.action}</a>)}</div>}
@@ -314,7 +336,7 @@ function HomeApp() {
   };
 
   const handleService = (topic: string) => {
-    setServiceTopic(serviceTopicMap[topic] ?? consultationTopics[0]);
+    setServiceTopic(topic);
     setTimeout(() => scrollToId("consultation"), 60);
   };
 
@@ -334,7 +356,7 @@ function HomeApp() {
             <PastReviews reviews={report.pastReviews} feedback={feedback} onFeedback={handleFeedback} />
             <CurrentYear summary={report.currentYear} onService={handleService} />
           </>}
-          <BookUpgradeSection ready={chartSaved} error={chartSaveError} />
+          <BookUpgradeSection ready={chartSaved} error={chartSaveError} minor={Boolean(report?.lifeStage?.isMinor)} />
           {report && <ConsultationSection chart={chart} feedback={feedback} initialTopic={serviceTopic} code={codeRef.current} />}
         </div>}
         {!chart && <HowItWorks />}

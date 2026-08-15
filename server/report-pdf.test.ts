@@ -17,7 +17,7 @@ const sample: PdfReportSession = {
   },
   report: {
     generatedAt: "2026-08-14T00:00:00.000Z",
-    ruleVersion: "399 高價值八字命書 V1.1",
+    ruleVersion: "399 高價值八字命書 V1.2",
     chapters: [{
       number: "卷首",
       title: "卷首語",
