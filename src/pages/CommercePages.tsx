@@ -3,6 +3,7 @@ import { BirthChartForm } from "../components/BirthChartForm";
 import type { BaziResult } from "../lib/bazi/types";
 import {
   currentChartToken,
+  deleteSavedChart,
   loadChartLibrary,
   saveCurrentChart,
   selectChartToken,
@@ -99,6 +100,7 @@ function useChartLibrary() {
   const [adding, setAdding] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const refresh = async (preferredToken = "") => {
     const loaded = await loadChartLibrary();
@@ -119,6 +121,7 @@ function useChartLibrary() {
   const create = async (result: BaziResult) => {
     setLoading(true);
     setError("");
+    setNotice("");
     try {
       await saveCurrentChart(result);
       await refresh(currentChartToken());
@@ -136,19 +139,44 @@ function useChartLibrary() {
     setSelectedToken(token);
     setAdding(false);
     setError("");
+    setNotice("");
   };
 
   const add = () => {
     setAdding(true);
     setError("");
+    setNotice("");
     window.setTimeout(() => document.getElementById("book-birth-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
+  const remove = async (entry: SavedChartEntry) => {
+    const unlocked = entry.entitlement.status === "unlocked";
+    const confirmed = window.confirm(unlocked
+      ? "這份命盤已有已購命書。刪除後會從這台裝置的清單移除，兌換紀錄仍會安全保留；日後如需找回，請聯絡真人客服。確定要移除嗎？"
+      : `確定刪除 ${entry.chart.birthDate.replaceAll("-", "/")} 的命盤嗎？尚未兌換的命盤刪除後無法復原。`);
+    if (!confirmed) return;
+    setLoading(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await deleteSavedChart(entry.token);
+      clearReportToken(entry.chart.id);
+      await refresh();
+      setNotice(result.retainedPurchase
+        ? "已從這台裝置移除命盤；已購命書與兌換紀錄仍安全保留。"
+        : "命盤已刪除，不會再出現在清單中。");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "命盤刪除失敗，請稍後再試。");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const selected = entries.find((entry) => entry.token === selectedToken) || entries[0] || null;
-  return { entries, selected, adding, loading, error, create, select, add, cancelAdd: () => setAdding(false), refresh };
+  return { entries, selected, adding, loading, error, notice, create, select, add, remove, cancelAdd: () => setAdding(false), refresh };
 }
 
-function ChartLibrarySelector({ entries, selectedToken, onSelect, onAdd }: { entries: SavedChartEntry[]; selectedToken: string; onSelect: (token: string) => void; onAdd: () => void }) {
+function ChartLibrarySelector({ entries, selectedToken, onSelect, onAdd, onDelete }: { entries: SavedChartEntry[]; selectedToken: string; onSelect: (token: string) => void; onAdd: () => void; onDelete: (entry: SavedChartEntry) => void }) {
   const unlocked = entries.filter((entry) => entry.entitlement.status === "unlocked").length;
   return (
     <section className="chart-library-card" aria-label="我的命盤清單">
@@ -160,12 +188,15 @@ function ChartLibrarySelector({ entries, selectedToken, onSelect, onAdd }: { ent
         {entries.map((entry, index) => {
           const selected = entry.token === selectedToken;
           const unlockedEntry = entry.entitlement.status === "unlocked";
-          return <button key={entry.chart.id} type="button" role="tab" aria-selected={selected} className={`chart-library-item${selected ? " is-selected" : ""}`} onClick={() => onSelect(entry.token)}>
-            <span className={`chart-status ${unlockedEntry ? "is-unlocked" : "is-locked"}`}>{unlockedEntry ? "已解鎖命書" : "尚未解鎖"}</span>
-            <strong>命盤 {index + 1} · {entry.chart.birthDate.replaceAll("-", "/")}</strong>
-            <span>{entry.chart.gender === "male" ? "男" : "女"} · {entry.chart.birthLocation} · {entry.chart.birthTime}</span>
-            <small>{entry.chart.yearPillar}　{entry.chart.monthPillar}　{entry.chart.dayPillar}　{entry.chart.hourPillar}</small>
-          </button>;
+          return <div key={entry.chart.id} className={`chart-library-item${selected ? " is-selected" : ""}`}>
+            <button className="chart-library-select" type="button" role="tab" aria-selected={selected} onClick={() => onSelect(entry.token)}>
+              <span className={`chart-status ${unlockedEntry ? "is-unlocked" : "is-locked"}`}>{unlockedEntry ? "已解鎖命書" : "尚未解鎖"}</span>
+              <strong>命盤 {index + 1} · {entry.chart.birthDate.replaceAll("-", "/")}</strong>
+              <span>{entry.chart.gender === "male" ? "男" : "女"} · {entry.chart.birthLocation} · {entry.chart.birthTime}</span>
+              <small>{entry.chart.yearPillar}　{entry.chart.monthPillar}　{entry.chart.dayPillar}　{entry.chart.hourPillar}</small>
+            </button>
+            <button className="chart-library-delete" type="button" aria-label={`刪除 ${entry.chart.birthDate} 命盤`} onClick={() => onDelete(entry)}>刪除</button>
+          </div>;
         })}
         <button className="chart-library-add" type="button" onClick={onAdd}><span>＋</span><strong>新增另一份命盤</strong><small>家人、伴侶或朋友可分開建立與兌換</small></button>
       </div>
@@ -173,7 +204,7 @@ function ChartLibrarySelector({ entries, selectedToken, onSelect, onAdd }: { ent
   );
 }
 
-function ChartConfirmation({ chart, status, onAdd, children }: { chart: SavedChartSummary; status: "locked" | "unlocked"; onAdd: () => void; children?: React.ReactNode }) {
+function ChartConfirmation({ chart, status, onAdd, onDelete, children }: { chart: SavedChartSummary; status: "locked" | "unlocked"; onAdd: () => void; onDelete: () => void; children?: React.ReactNode }) {
   return (
     <div className="chart-confirmation-card">
       <div className="chart-ready-heading"><span>✓</span><div><strong>目前選擇的命盤</strong><small>{status === "unlocked" ? "這份命盤已完成兌換，可以隨時回來查看命書。" : "兌換碼只會綁定這一份命盤，送出前請再次確認。"}</small></div></div>
@@ -189,6 +220,7 @@ function ChartConfirmation({ chart, status, onAdd, children }: { chart: SavedCha
       <div className="chart-confirmation-actions">
         {children}
         <button className="outline-button" type="button" onClick={onAdd}>新增另一份命盤</button>
+        <button className="chart-delete-action" type="button" onClick={onDelete}>刪除此命盤</button>
       </div>
     </div>
   );
@@ -221,8 +253,8 @@ export function ProductPage() {
 
       <section className="commerce-section chart-gate-section" id="current-chart">
         {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取命盤清單…</strong></div>}
-        {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={saved.selected?.token || ""} onSelect={saved.select} onAdd={saved.add} />}
-        {!saved.loading && selectedChart && !saved.adding && <ChartConfirmation chart={selectedChart} status={saved.selected?.entitlement.status || "locked"} onAdd={saved.add}>
+        {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={saved.selected?.token || ""} onSelect={saved.select} onAdd={saved.add} onDelete={saved.remove} />}
+        {!saved.loading && selectedChart && saved.selected && !saved.adding && <ChartConfirmation chart={selectedChart} status={saved.selected.entitlement.status} onAdd={saved.add} onDelete={() => saved.remove(saved.selected!)}>
           <button className="primary-button" type="button" onClick={() => openLine(purchaseMessage)}>確認用這份命盤購買 <span>→</span></button>
         </ChartConfirmation>}
         {!saved.loading && saved.adding && <div className="chart-add-panel"><BirthChartForm
@@ -236,6 +268,7 @@ export function ProductPage() {
           onResult={saved.create}
         />{saved.entries.length > 0 && <button className="support-link" type="button" onClick={saved.cancelAdd}>取消新增，回到目前命盤</button>}</div>}
         {saved.error && <p className="form-error chart-gate-error" role="alert">{saved.error}</p>}
+        {saved.notice && <p className="chart-delete-notice" role="status">{saved.notice}</p>}
       </section>
 
       <section className="commerce-section">
@@ -410,7 +443,7 @@ export function RedeemPage() {
         <div className="redeem-copy"><span className="section-kicker">我的 399 命書</span><h1>多份命盤<br />分開管理</h1><p>你可以保存自己、家人或朋友的多份命盤。先選擇命盤，再決定要查看已解鎖命書，或使用新兌換碼解鎖。</p><ul><li>每份命盤各自顯示解鎖狀態</li><li>一個兌換碼只綁定選中的一份命盤</li><li>已解鎖命書可從清單再次開啟</li></ul></div>
         <div className="redeem-flow-column">
           {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取命盤與兌換狀態…</strong></div>}
-          {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={selected?.token || ""} onSelect={saved.select} onAdd={saved.add} />}
+          {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={selected?.token || ""} onSelect={saved.select} onAdd={saved.add} onDelete={saved.remove} />}
           {!saved.loading && saved.adding && <div className="chart-add-panel"><BirthChartForm
             compact
             sectionId="book-birth-form"
@@ -421,10 +454,11 @@ export function RedeemPage() {
             submitLabel="排盤並加入命盤清單"
             onResult={saved.create}
           />{saved.entries.length > 0 && <button className="support-link" type="button" onClick={saved.cancelAdd}>取消新增，回到命盤清單</button>}</div>}
-          {!saved.loading && selected && !saved.adding && <ChartConfirmation chart={selected.chart} status={selected.entitlement.status} onAdd={saved.add}>
+          {!saved.loading && selected && !saved.adding && <ChartConfirmation chart={selected.chart} status={selected.entitlement.status} onAdd={saved.add} onDelete={() => saved.remove(selected)}>
             {unlocked && <button className="primary-button" type="button" disabled={status === "loading"} onClick={() => openReport(selected)}>{status === "loading" ? "正在開啟命書…" : "查看這份已解鎖命書"} <span>→</span></button>}
           </ChartConfirmation>}
           {saved.error && <p className="form-error" role="alert">{saved.error}</p>}
+          {saved.notice && <p className="chart-delete-notice" role="status">{saved.notice}</p>}
           {selected && !saved.adding && !unlocked && <form className="redeem-card" onSubmit={redeem}>
             <div className="redeem-selected-note"><span>即將解鎖</span><strong>{selected.chart.birthDate.replaceAll("-", "/")} · {selected.chart.gender === "male" ? "男" : "女"} · {selected.chart.birthLocation}</strong><small>兌換後無法改綁其他命盤，請先確認選擇正確。</small></div>
             <label>兌換碼<input autoCapitalize="characters" autoComplete="off" placeholder="ZY-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} /></label>

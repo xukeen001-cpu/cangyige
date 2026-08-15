@@ -104,6 +104,17 @@ export function forgetChartToken(token: string) {
   else clearCurrentChart();
 }
 
+export async function deleteSavedChart(token: string): Promise<{ retainedPurchase: boolean }> {
+  const response = await fetch("/api/charts", {
+    method: "DELETE",
+    headers: { Accept: "application/json", "X-Chart-Token": token },
+  });
+  const payload = await response.json() as { retainedPurchase?: boolean; error?: string };
+  if (!response.ok) throw new Error(payload.error || "命盤刪除失敗，請稍後再試。");
+  forgetChartToken(token);
+  return { retainedPurchase: Boolean(payload.retainedPurchase) };
+}
+
 async function fetchChartEntry(token: string): Promise<SavedChartEntry | null> {
   const response = await fetch("/api/chart-session", {
     headers: { Accept: "application/json", "X-Chart-Token": token },

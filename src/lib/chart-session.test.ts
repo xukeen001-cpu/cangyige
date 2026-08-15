@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { calculateBazi } from "./bazi/engine";
-import { currentChartToken, loadChartLibrary, loadCurrentChart, saveCurrentChart, savedChartTokens, selectChartToken } from "./chart-session";
+import { currentChartToken, deleteSavedChart, loadChartLibrary, loadCurrentChart, saveCurrentChart, savedChartTokens, selectChartToken } from "./chart-session";
 
 const chart = calculateBazi({
   birthDate: "1994-05-24",
@@ -89,5 +89,18 @@ describe("免費排盤命盤工作階段", () => {
     selectChartToken("opaque-token-b-1234567890");
     expect(currentChartToken()).toBe("opaque-token-b-1234567890");
     expect(JSON.stringify(localStorage)).not.toContain("1990-01-01");
+  });
+
+  it("刪除命盤後會從裝置清單移除並自動選擇下一份", async () => {
+    localStorage.setItem("zangyige-chart-library-v2", JSON.stringify(["opaque-token-a-1234567890", "opaque-token-b-1234567890"]));
+    localStorage.setItem("zangyige-selected-chart-token-v2", "opaque-token-a-1234567890");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ removed: true, retainedPurchase: false }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    })));
+
+    expect(await deleteSavedChart("opaque-token-a-1234567890")).toEqual({ retainedPurchase: false });
+    expect(savedChartTokens()).toEqual(["opaque-token-b-1234567890"]);
+    expect(currentChartToken()).toBe("opaque-token-b-1234567890");
   });
 });

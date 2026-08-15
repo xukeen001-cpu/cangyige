@@ -296,6 +296,40 @@ async function findChartEntitlement(env, chartId, chartExpiresAt) {
     : { status: "locked", redeemedAt: null, reportExpiresAt: null };
 }
 
+async function deleteChart(env, token) {
+  await purgeExpiredCommerceData(env);
+  const chartRecord = await findChart(env, token);
+  if (!chartRecord) return null;
+  const entitlement = await findChartEntitlement(env, chartRecord.id, chartRecord.expiresAt);
+  if (entitlement.status === "unlocked") {
+    return { removed: true, retainedPurchase: true, chartId: chartRecord.id };
+  }
+
+  const tokenHash = await chartTokenHash(env, token);
+  if (!env.DB) {
+    memoryCharts.delete(tokenHash);
+    return { removed: true, retainedPurchase: false, chartId: chartRecord.id };
+  }
+
+  const result = await env.DB.prepare(
+    `DELETE FROM chart_records
+     WHERE access_token_hash = ?
+       AND NOT EXISTS (
+         SELECT 1 FROM redemption_codes rc
+         JOIN book_reports br ON br.redemption_id = rc.id AND br.chart_id = rc.chart_id
+         WHERE rc.chart_id = chart_records.id AND rc.status = 'redeemed'
+       )`,
+  ).bind(tokenHash).run();
+  if (Number(result.meta?.changes || 0) === 1) {
+    return { removed: true, retainedPurchase: false, chartId: chartRecord.id };
+  }
+  const latestEntitlement = await findChartEntitlement(env, chartRecord.id, chartRecord.expiresAt);
+  if (latestEntitlement.status === "unlocked") {
+    return { removed: true, retainedPurchase: true, chartId: chartRecord.id };
+  }
+  throw new Error("這份命盤目前無法刪除，請重新整理後再試。");
+}
+
 function chartTokenFromRequest(request, body = null) {
   return safeText(body?.chartToken || request.headers.get("x-chart-token"), 200);
 }
@@ -541,6 +575,11 @@ export async function handleCommerceApi(request, env) {
       if (!sameOrigin(request)) return json({ error: "請求來源不符。" }, 403);
       const body = await readJson(request);
       return json(await saveChart(env, body.chart), 201);
+    }
+    if (path === "/api/charts" && request.method === "DELETE") {
+      if (!sameOrigin(request)) return json({ error: "請求來源不符。" }, 403);
+      const result = await deleteChart(env, chartTokenFromRequest(request));
+      return result ? json(result) : json({ error: "找不到這份命盤，可能已經刪除或到期。" }, 404);
     }
     if (path === "/api/chart-session" && request.method === "GET") {
       const result = await findChart(env, chartTokenFromRequest(request));

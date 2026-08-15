@@ -171,6 +171,38 @@ describe("藏易閣兌換碼與預約服務", () => {
     expect(lockedRestore.status).toBe(404);
   });
 
+  it("未兌換命盤可以永久刪除，之後不能再讀取", async () => {
+    const saved = await saveChart(alternateChart);
+    const deleted = await handleCommerceApi(new Request("https://example.test/api/charts", {
+      method: "DELETE",
+      headers: { "X-Chart-Token": saved.token },
+    }), env);
+    expect(deleted.status).toBe(200);
+    expect(await deleted.json()).toMatchObject({ removed: true, retainedPurchase: false, chartId: saved.chart.id });
+
+    const after = await handleCommerceApi(new Request("https://example.test/api/chart-session", {
+      headers: { "X-Chart-Token": saved.token },
+    }), env);
+    expect(after.status).toBe(401);
+  });
+
+  it("已解鎖命盤移除時保留兌換與命書紀錄", async () => {
+    const saved = await saveChart();
+    const created = await handleCommerceApi(request("/api/admin/redemptions", "POST", {}, true), env);
+    const issued = await created.json();
+    expect((await handleCommerceApi(request("/api/redeem", "POST", { code: issued.code, chartToken: saved.token }), env)).status).toBe(200);
+
+    const removed = await handleCommerceApi(new Request("https://example.test/api/charts", {
+      method: "DELETE",
+      headers: { "X-Chart-Token": saved.token },
+    }), env);
+    expect(await removed.json()).toMatchObject({ removed: true, retainedPurchase: true, chartId: saved.chart.id });
+
+    const restored = await handleCommerceApi(request("/api/report-session/restore", "POST", { chartToken: saved.token }), env);
+    expect(restored.status).toBe(200);
+    expect((await restored.json()).chart.id).toBe(saved.chart.id);
+  });
+
   it("沒有命盤、無效兌換碼或已使用兌換碼都不能產生命書", async () => {
     const created = await handleCommerceApi(request("/api/admin/redemptions", "POST", {}, true), env);
     const issued = await created.json();
