@@ -9,12 +9,14 @@ describe("可安裝 PWA", () => {
   const html = readFileSync(resolve("index.html"), "utf8");
   const appSource = readFileSync(resolve("src/App.tsx"), "utf8");
   const commerceSource = readFileSync(resolve("src/pages/CommercePages.tsx"), "utf8");
+  const footerSource = readFileSync(resolve("src/components/SiteFooter.tsx"), "utf8");
   const pdfSource = readFileSync(resolve("src/lib/report-pdf.ts"), "utf8");
   const styles = readFileSync(resolve("src/styles.css"), "utf8");
   const customerCopy = [
     appSource,
     readFileSync(resolve("src/components/BirthChartForm.tsx"), "utf8"),
     commerceSource,
+    footerSource,
     readFileSync(resolve("src/lib/chart-session.ts"), "utf8"),
     readFileSync(resolve("src/pages/AdminRedemptionsPage.tsx"), "utf8"),
     readFileSync(resolve("src/components/InstallAppButton.tsx"), "utf8"),
@@ -73,5 +75,19 @@ describe("可安裝 PWA", () => {
     expect(pdfSource).toContain('type: "application/pdf"');
     expect(existsSync(resolve("public/fonts/NotoSansTC-VF.ttf"))).toBe(true);
     expect(existsSync(resolve("public/fonts/OFL.txt"))).toBe(true);
+  });
+
+  it("所有主要客戶頁面共用完整營運與客服 Footer", () => {
+    expect(appSource).toContain("<SiteFooter />");
+    expect(commerceSource).toContain("<SiteFooter />");
+    expect(footerSource).toContain("藏易閣｜個人八字命書");
+    expect(footerSource).toContain("個人八字命書 NT$399");
+    expect(footerSource).toContain("xukeen001@gmail.com");
+    expect(footerSource).toContain("0901-163-811");
+    expect(footerSource).toContain("每日 10:00–20:00");
+    expect(footerSource).toContain("隱私權政策");
+    expect(footerSource).toContain("服務條款");
+    expect(footerSource).toContain("退款／取消政策");
+    expect(footerSource).toContain("© 2026 藏易閣 All Rights Reserved.");
   });
 });

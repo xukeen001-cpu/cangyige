@@ -5,6 +5,7 @@ import { requestPrivateReport } from "./lib/report/api";
 import type { CurrentYearSummary, FeedbackValue, LuckOutlook, PrivateReport, PublicFeature, YearReview } from "./lib/report/types";
 import InstallAppButton from "./components/InstallAppButton";
 import { BirthChartForm } from "./components/BirthChartForm";
+import { SiteFooter } from "./components/SiteFooter";
 import { saveCurrentChart } from "./lib/chart-session";
 import { ConsultationLandingPage, ProductPage, RedeemPage } from "./pages/CommercePages";
 import { AdminRedemptionsPage } from "./pages/AdminRedemptionsPage";
@@ -290,10 +291,6 @@ function HowItWorks() {
   );
 }
 
-function Footer() {
-  return <footer><div className="brand footer-brand"><span className="brand-mark">藏</span><span><strong>藏易閣</strong><small>免費排盤與真人解盤</small></span></div><p>本服務提供傳統命理文化分析與娛樂參考，不應作為醫療、法律、投資或其他重大決定的唯一依據。</p><small>© {CURRENT_YEAR} 藏易閣 · 隱私優先的本地排盤</small></footer>;
-}
-
 function HomeApp() {
   const [chart, setChart] = useState<BaziResult | null>(null);
   const [chartSaved, setChartSaved] = useState(false);
@@ -361,7 +358,7 @@ function HomeApp() {
         </div>}
         {!chart && <HowItWorks />}
       </main>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

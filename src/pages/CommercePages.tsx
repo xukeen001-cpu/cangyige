@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { BirthChartForm } from "../components/BirthChartForm";
+import { SiteFooter } from "../components/SiteFooter";
 import type { BaziResult } from "../lib/bazi/types";
 import {
   currentChartToken,
@@ -61,18 +62,8 @@ function CommerceHeader() {
   );
 }
 
-function CommerceFooter() {
-  return (
-    <footer className="commerce-footer">
-      <div className="brand footer-brand"><span className="brand-mark">藏</span><span><strong>藏易閣</strong><small>傳統命理文化服務</small></span></div>
-      <p>本服務提供傳統命理文化分析與娛樂參考，不應作為醫療、法律、投資或其他重大決定的唯一依據。</p>
-      <small>© {new Date().getFullYear()} 藏易閣</small>
-    </footer>
-  );
-}
-
 export function PageShell({ children }: { children: React.ReactNode }) {
-  return <div className="app-shell commerce-shell"><CommerceHeader /><main>{children}</main><CommerceFooter /></div>;
+  return <div className="app-shell commerce-shell"><CommerceHeader /><main>{children}</main><SiteFooter /></div>;
 }
 
 function reportTokenLibrary() {
