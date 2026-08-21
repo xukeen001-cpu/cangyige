@@ -9,6 +9,7 @@ import { SiteFooter } from "./components/SiteFooter";
 import { saveCurrentChart } from "./lib/chart-session";
 import { ConsultationLandingPage, ProductPage, RedeemPage } from "./pages/CommercePages";
 import { AdminRedemptionsPage } from "./pages/AdminRedemptionsPage";
+import { PolicyPage } from "./pages/PolicyPages";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const PRODUCT_PATH = "/product?v=flow-20260811";
@@ -375,6 +376,9 @@ function App() {
   if (path === "/redeem") return <RedeemPage />;
   if (path === "/consultation") return <ConsultationLandingPage />;
   if (path === "/admin/redemptions") return <AdminRedemptionsPage />;
+  if (path === "/privacy") return <PolicyPage kind="privacy" />;
+  if (path === "/terms") return <PolicyPage kind="terms" />;
+  if (path === "/refund-policy") return <PolicyPage kind="refund" />;
   return <HomeApp />;
 }
 

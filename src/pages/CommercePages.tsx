@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BirthChartForm } from "../components/BirthChartForm";
 import { SiteFooter } from "../components/SiteFooter";
 import type { BaziResult } from "../lib/bazi/types";
@@ -30,20 +30,32 @@ const BOOK_CHAPTERS = [
 async function copyText(value: string) {
   try {
     await navigator.clipboard.writeText(value);
+    return true;
   } catch {
-    const area = document.createElement("textarea");
-    area.value = value;
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    document.execCommand("copy");
-    area.remove();
+    try {
+      const area = document.createElement("textarea");
+      area.value = value;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const copied = document.execCommand("copy");
+      area.remove();
+      return copied;
+    } catch {
+      return false;
+    }
   }
 }
 
+function lineMessageUrl(message: string) {
+  return `${LINE_CHAT_URL}${encodeURIComponent(message)}`;
+}
+
 function openLine(message: string) {
-  void copyText(message).finally(() => window.open(`${LINE_CHAT_URL}${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer"));
+  const lineWindow = window.open(lineMessageUrl(message), "_blank");
+  if (lineWindow) lineWindow.opener = null;
+  return { opened: Boolean(lineWindow), copyResult: copyText(message) };
 }
 
 function CommerceHeader() {
@@ -255,8 +267,19 @@ function ProductProof({ chart }: { chart: SavedChartSummary | null }) {
 
 export function ProductPage() {
   const saved = useChartLibrary();
+  const [linePurchaseStatus, setLinePurchaseStatus] = useState("");
   const selectedChart = saved.selected?.chart || null;
   const purchaseMessage = `我要購買《藏易閣 八字命書》NT$399，請提供人工匯款說明。${selectedChart ? `\n命盤資料代號：${selectedChart.reference}\n出生資料：${selectedChart.birthDate} ${selectedChart.birthTime}，${selectedChart.birthLocation}` : ""}`;
+  const purchaseLineUrl = lineMessageUrl(purchaseMessage);
+  const startLinePurchase = () => {
+    const { opened, copyResult } = openLine(purchaseMessage);
+    setLinePurchaseStatus(opened
+      ? "已嘗試開啟 LINE，購買資料會自動帶入。若沒有看到新視窗，請使用下方備援按鈕。"
+      : "瀏覽器沒有自動開啟 LINE，請使用下方備援按鈕。");
+    void copyResult.then((copied) => setLinePurchaseStatus(copied
+      ? `${opened ? "LINE 已開啟，" : "自動開啟被攔截，"}購買資料也已複製。若需要，可直接貼到 LINE。`
+      : `${opened ? "LINE 已開啟，購買資料會由連結帶入。" : "請點下方備援按鈕，購買資料會由 LINE 連結帶入。"}`));
+  };
   const reviewPurchase = () => {
     if (!selectedChart) saved.add();
     setTimeout(() => document.getElementById("current-chart")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
@@ -285,7 +308,11 @@ export function ProductPage() {
         {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取命盤清單…</strong></div>}
         {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={saved.selected?.token || ""} onSelect={saved.select} onAdd={saved.add} onDelete={saved.remove} />}
         {!saved.loading && selectedChart && saved.selected && !saved.adding && <ChartConfirmation chart={selectedChart} status={saved.selected.entitlement.status} onAdd={saved.add} onDelete={() => saved.remove(saved.selected!)}>
-          <button className="primary-button" type="button" onClick={() => openLine(purchaseMessage)}>確認用這份命盤購買 <span>→</span></button>
+          <div className="line-purchase-handoff">
+            <button className="primary-button" type="button" onClick={startLinePurchase}>複製購買資料並開啟 LINE <span>→</span></button>
+            <a className="line-fallback-link" href={purchaseLineUrl} target="_blank" rel="noopener noreferrer" onClick={() => void copyText(purchaseMessage)}>開啟 LINE 完成購買</a>
+            <small role="status" aria-live="polite">{linePurchaseStatus || "若自動開啟失敗，可隨時使用上方 LINE 備援按鈕。"}</small>
+          </div>
         </ChartConfirmation>}
         {!saved.loading && saved.adding && <div className="chart-add-panel"><BirthChartForm
           compact
@@ -393,6 +420,23 @@ export function RedeemPage() {
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [message, setMessage] = useState("");
   const [session, setSession] = useState<ReportSession | null>(null);
+  const [advanceToCode, setAdvanceToCode] = useState(false);
+  const [nextStepNotice, setNextStepNotice] = useState("");
+  const redeemPanelRef = useRef<HTMLFormElement>(null);
+  const redeemInputRef = useRef<HTMLInputElement>(null);
+  const selected = saved.selected;
+  const unlocked = selected?.entitlement.status === "unlocked";
+
+  useEffect(() => {
+    if (!advanceToCode || saved.loading || saved.adding || !selected || unlocked) return;
+    const scrollTimer = window.setTimeout(() => {
+      redeemPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(() => redeemInputRef.current?.focus({ preventScroll: true }), 260);
+      setNextStepNotice("步驟 1 已完成，請輸入兌換碼。");
+      setAdvanceToCode(false);
+    }, 100);
+    return () => window.clearTimeout(scrollTimer);
+  }, [advanceToCode, saved.loading, saved.adding, selected?.token, unlocked]);
 
   useEffect(() => {
     const legacyToken = localStorage.getItem(LEGACY_REPORT_TOKEN_KEY);
@@ -462,10 +506,21 @@ export function RedeemPage() {
     setStatus("idle");
   };
 
+  const selectForRedeem = (token: string) => {
+    const entry = saved.entries.find((item) => item.token === token);
+    saved.select(token);
+    setNextStepNotice("");
+    setAdvanceToCode(entry?.entitlement.status === "locked");
+  };
+
+  const createForRedeem = async (result: BaziResult) => {
+    setNextStepNotice("");
+    await saved.create(result);
+    setAdvanceToCode(true);
+  };
+
   if (session) return <PageShell><BookWorkspace session={session} onClose={() => { setSession(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} /></PageShell>;
 
-  const selected = saved.selected;
-  const unlocked = selected?.entitlement.status === "unlocked";
   const stepOneComplete = Boolean(selected && !saved.adding);
   const stepTwoComplete = Boolean(stepOneComplete && unlocked);
 
@@ -480,7 +535,7 @@ export function RedeemPage() {
             <li className={stepTwoComplete ? "is-complete" : stepOneComplete ? "is-active" : "is-locked"}><span>2</span><div><strong>輸入兌換碼</strong><small>{stepTwoComplete ? "這份命盤已完成解鎖" : stepOneComplete ? "兌換碼欄位已可使用" : "完成步驟 1 後即可輸入"}</small></div></li>
           </ol>
           {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取命盤與兌換狀態…</strong></div>}
-          {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={selected?.token || ""} onSelect={saved.select} onAdd={saved.add} onDelete={saved.remove} />}
+          {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={selected?.token || ""} onSelect={selectForRedeem} onAdd={saved.add} onDelete={saved.remove} />}
           {!saved.loading && saved.adding && <div className="chart-add-panel"><BirthChartForm
             compact
             sectionId="book-birth-form"
@@ -489,21 +544,22 @@ export function RedeemPage() {
             title={saved.entries.length ? "建立另一份命盤" : "請先輸入出生資料"}
             description="新命盤會加入清單，不會覆蓋原本已兌換或尚未兌換的命盤。"
             submitLabel="排盤並加入命盤清單"
-            onResult={saved.create}
+            onResult={createForRedeem}
           />{saved.entries.length > 0 && <button className="support-link" type="button" onClick={saved.cancelAdd}>取消新增，回到命盤清單</button>}</div>}
           {!saved.loading && selected && !saved.adding && <ChartConfirmation chart={selected.chart} status={selected.entitlement.status} onAdd={saved.add} onDelete={() => saved.remove(selected)}>
             {unlocked && <button className="primary-button" type="button" disabled={status === "loading"} onClick={() => openReport(selected)}>{status === "loading" ? "正在開啟命書…" : "查看這份已解鎖命書"} <span>→</span></button>}
           </ChartConfirmation>}
           {saved.error && <p className="form-error" role="alert">{saved.error}</p>}
           {saved.notice && <p className="chart-delete-notice" role="status">{saved.notice}</p>}
+          {nextStepNotice && <p className="redeem-next-notice" role="status" aria-live="polite">{nextStepNotice}</p>}
           {!saved.loading && (!selected || saved.adding) && <div className="redeem-card redeem-card-locked" aria-label="兌換碼輸入尚未開放">
             <label>兌換碼<input disabled placeholder="ZY-XXXX-XXXX-XXXX-XXXX" /></label>
             <button className="primary-button full-button" type="button" disabled>完成步驟 1 後即可輸入</button>
             <small>先完成上方出生資料或從命盤清單選擇一份命盤，兌換碼不會被提前使用。</small>
           </div>}
-          {selected && !saved.adding && !unlocked && <form className="redeem-card" onSubmit={redeem}>
+          {selected && !saved.adding && !unlocked && <form className="redeem-card" id="redeem-code-panel" ref={redeemPanelRef} onSubmit={redeem}>
             <div className="redeem-selected-note"><span>即將解鎖</span><strong>{selected.chart.birthDate.replaceAll("-", "/")} · {selected.chart.gender === "male" ? "男" : "女"} · {selected.chart.birthLocation}</strong><small>兌換後無法改綁其他命盤，請先確認選擇正確。</small></div>
-            <label>兌換碼<input autoCapitalize="characters" autoComplete="off" placeholder="ZY-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} /></label>
+            <label>兌換碼<input ref={redeemInputRef} autoCapitalize="characters" autoComplete="off" placeholder="ZY-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} /></label>
             {message && <p className="form-error" role="alert">{message}</p>}
             <button className="primary-button full-button" disabled={status === "loading" || !code.trim()}>{status === "loading" ? "正在驗證並產生命書…" : "兌換並產生完整命書"}</button>
             <button className="support-link" type="button" onClick={() => openLine("兌換碼／真人客服：我的《藏易閣 八字命書》兌換碼需要協助。")}>兌換碼有問題？開啟 LINE 真人客服</button>

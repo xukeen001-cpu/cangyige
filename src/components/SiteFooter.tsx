@@ -16,11 +16,11 @@ export function SiteFooter() {
         <address className="footer-contact">
           <span>客服 Email：<a href="mailto:xukeen001@gmail.com">xukeen001@gmail.com</a></span>
           <span>客服電話：<a href="tel:+886901163811">0901-163-811</a></span>
-          <span>客服時間：每日 10:00–20:00</span>
+          <span>客服時間：每日 10:00-20:00</span>
         </address>
 
         <p className="footer-policies" aria-label="網站政策">
-          <span>隱私權政策</span><i aria-hidden="true">｜</i><span>服務條款</span><i aria-hidden="true">｜</i><span>退款／取消政策</span>
+          <a href="/privacy">隱私權政策</a><i aria-hidden="true">｜</i><a href="/terms">服務條款</a><i aria-hidden="true">｜</i><a href="/refund-policy">退款政策</a>
         </p>
       </div>
 

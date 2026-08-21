@@ -9,6 +9,7 @@ describe("可安裝 PWA", () => {
   const html = readFileSync(resolve("index.html"), "utf8");
   const appSource = readFileSync(resolve("src/App.tsx"), "utf8");
   const commerceSource = readFileSync(resolve("src/pages/CommercePages.tsx"), "utf8");
+  const policySource = readFileSync(resolve("src/pages/PolicyPages.tsx"), "utf8");
   const footerSource = readFileSync(resolve("src/components/SiteFooter.tsx"), "utf8");
   const pdfSource = readFileSync(resolve("src/lib/report-pdf.ts"), "utf8");
   const styles = readFileSync(resolve("src/styles.css"), "utf8");
@@ -16,6 +17,7 @@ describe("可安裝 PWA", () => {
     appSource,
     readFileSync(resolve("src/components/BirthChartForm.tsx"), "utf8"),
     commerceSource,
+    policySource,
     footerSource,
     readFileSync(resolve("src/lib/chart-session.ts"), "utf8"),
     readFileSync(resolve("src/pages/AdminRedemptionsPage.tsx"), "utf8"),
@@ -84,10 +86,32 @@ describe("可安裝 PWA", () => {
     expect(footerSource).toContain("個人八字命書 NT$399");
     expect(footerSource).toContain("xukeen001@gmail.com");
     expect(footerSource).toContain("0901-163-811");
-    expect(footerSource).toContain("每日 10:00–20:00");
+    expect(footerSource).toContain("每日 10:00-20:00");
     expect(footerSource).toContain("隱私權政策");
     expect(footerSource).toContain("服務條款");
-    expect(footerSource).toContain("退款／取消政策");
+    expect(footerSource).toContain("退款政策");
+    expect(footerSource).toContain('href="/privacy"');
+    expect(footerSource).toContain('href="/terms"');
+    expect(footerSource).toContain('href="/refund-policy"');
     expect(footerSource).toContain("© 2026 藏易閣 All Rights Reserved.");
+  });
+
+  it("LINE 購買保留手動備援，完成命盤後會接到兌換碼欄位", () => {
+    expect(commerceSource).toContain("開啟 LINE 完成購買");
+    expect(commerceSource).toContain("lineMessageUrl(purchaseMessage)");
+    expect(commerceSource).toContain('id="redeem-code-panel"');
+    expect(commerceSource).toContain("redeemPanelRef.current?.scrollIntoView");
+    expect(commerceSource).toContain("redeemInputRef.current?.focus");
+  });
+
+  it("提供三個正式政策路由，退款條件清楚保留產品確認", () => {
+    expect(appSource).toContain('path === "/privacy"');
+    expect(appSource).toContain('path === "/terms"');
+    expect(appSource).toContain('path === "/refund-policy"');
+    expect(policySource).toContain('title="隱私權政策"');
+    expect(policySource).toContain('title="服務條款"');
+    expect(policySource).toContain('title="退款政策"');
+    expect(policySource).toContain("退款條件尚待產品方確認");
+    expect(policySource).toContain("不代表一定可以退款，也不代表一定不能退款");
   });
 });

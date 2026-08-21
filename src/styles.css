@@ -249,13 +249,15 @@ footer { padding: 65px 0 35px; border-top: 1px solid var(--line); }
 .footer-product { display: grid; gap: 7px; }
 .footer-product > strong { color: var(--ink); font-family: "Noto Serif TC", serif; font-size: 19px; }
 .footer-product > b { color: var(--clay-dark); font-size: 13px; }
-.footer-product > p, .footer-disclaimer { max-width: 740px; margin: 0; color: #69736e; font-size: 12px; line-height: 1.75; }
+.footer-product > p, .footer-disclaimer { max-width: 740px; margin: 0; color: #566761; font-size: 12px; line-height: 1.75; }
 .footer-contact { display: grid; gap: 7px; color: #536965; font-size: 12px; font-style: normal; }
 .footer-contact a { color: var(--ink); font-weight: 800; text-decoration: underline; text-decoration-color: rgba(18,63,70,.24); text-underline-offset: 3px; }
 .footer-policies { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; color: var(--ink); font-size: 12px; font-weight: 800; }
+.footer-policies a { min-height: 44px; display: inline-flex; align-items: center; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(18,63,70,.3); text-underline-offset: 4px; }
+.footer-policies a:hover { color: var(--clay-dark); text-decoration-color: currentColor; }
 .footer-policies i { color: #a2aaa5; font-style: normal; font-weight: 400; }
 .footer-disclaimer { margin-top: 28px; }
-.footer-copyright { display: block; margin-top: 15px; color: #939a96; font-size: 10px; }
+.footer-copyright { display: block; margin-top: 15px; color: #596a65; font-size: 11px; }
 
 /* 399 命書、兌換碼與真人預約 */
 .commerce-shell { min-height: 100vh; }
@@ -267,10 +269,10 @@ footer { padding: 65px 0 35px; border-top: 1px solid var(--line); }
 .commerce-hero p, .redeem-copy > p, .consultation-intro > p { max-width: 680px; color: #5e6f6b; }
 .product-price { display: flex; flex-direction: column; gap: 4px; margin: 28px 0; }
 .product-price strong { color: var(--ink); font-family: "Noto Serif TC", serif; font-size: 38px; }
-.product-price span { color: #73817d; font-size: 12px; }
+.product-price span { color: #52645f; font-size: 12px; }
 .commerce-actions { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
 .outline-link { display: grid; place-items: center; min-height: 50px; padding: 12px 18px; color: var(--ink); border: 1px solid rgba(18,63,70,.24); border-radius: 999px; font-size: 13px; font-weight: 800; }
-.commerce-note { display: block; max-width: 620px; margin-top: 16px; color: #7b8581; line-height: 1.7; }
+.commerce-note { display: block; max-width: 620px; margin-top: 16px; color: #52645f; line-height: 1.7; }
 .book-cover { position: relative; display: flex; flex-direction: column; justify-content: space-between; width: min(330px, 83vw); aspect-ratio: .72; margin-inline: auto; padding: 31px; overflow: hidden; color: #f7f3e8; background: linear-gradient(150deg, #0b4045, #123f46 62%, #1f7a68); border: 1px solid rgba(255,255,255,.16); border-radius: 5px 24px 24px 5px; box-shadow: 24px 28px 55px rgba(9,45,53,.22); }
 .book-cover::before { content: ""; position: absolute; inset: 16px; border: 1px solid rgba(247,243,232,.24); border-radius: 2px 15px 15px 2px; }
 .book-cover::after { content: "命"; position: absolute; right: -8px; bottom: -45px; color: rgba(255,255,255,.055); font-family: "Noto Serif TC", serif; font-size: 220px; line-height: 1; }
@@ -293,7 +295,7 @@ footer { padding: 65px 0 35px; border-top: 1px solid var(--line); }
 .product-trust-facts { display: grid; margin: 28px 0 0; border-block: 1px solid var(--line); }
 .product-trust-facts div { display: grid; gap: 4px; padding: 15px 0; border-bottom: 1px solid var(--line); }
 .product-trust-facts div:last-child { border-bottom: 0; }
-.product-trust-facts dt { color: #71817c; font-size: 10px; font-weight: 900; letter-spacing: .12em; }
+.product-trust-facts dt { color: #53655f; font-size: 11px; font-weight: 900; letter-spacing: .1em; }
 .product-trust-facts dd { margin: 0; color: var(--ink); font-size: 14px; font-weight: 800; }
 .report-preview { margin: 0; }
 .report-preview-spread { display: grid; gap: 10px; padding: 14px; background: #d8e6df; border-radius: 16px; box-shadow: 0 24px 50px rgba(9,45,53,.14); }
@@ -309,7 +311,7 @@ footer { padding: 65px 0 35px; border-top: 1px solid var(--line); }
 .report-preview-page.is-dark header span { color: #91cfbd; }
 .report-preview-page.is-dark header strong, .report-preview-page.is-dark h3 { color: #fffdf8; }
 .report-preview-index { display: grid; gap: 7px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); color: var(--clay-dark); font-size: 11px; font-weight: 800; }
-.report-preview figcaption { margin-top: 12px; color: #6d7d78; font-size: 11px; line-height: 1.65; }
+.report-preview figcaption { margin-top: 12px; color: #53655f; font-size: 11px; line-height: 1.65; }
 .chart-gate-section { padding-top: 52px; scroll-margin-top: 74px; }
 .chart-gate-intro { max-width: 720px; margin-bottom: 26px; }
 .chart-gate-intro h2 { margin: 0; color: var(--ink); font-size: clamp(28px, 7vw, 42px); }
@@ -322,16 +324,16 @@ footer { padding: 65px 0 35px; border-top: 1px solid var(--line); }
 .chart-library-count { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 6px; color: #536965; }
 .chart-library-count strong { color: var(--clay); font-family: "Noto Serif TC", serif; font-size: 28px; }
 .chart-library-count span { font-size: 12px; font-weight: 800; }
-.chart-library-count small { grid-column: 1 / -1; color: #7c8985; font-size: 10px; }
+.chart-library-count small { grid-column: 1 / -1; color: #53665f; font-size: 11px; }
 .chart-library-list { display: grid; gap: 10px; }
 .chart-library-item, .chart-library-add { display: grid; gap: 6px; min-width: 0; color: #38544f; background: #f6f4ec; border: 1px solid transparent; border-radius: 15px; text-align: left; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
 .chart-library-item:hover, .chart-library-add:hover { transform: translateY(-1px); border-color: rgba(18,63,70,.22); }
 .chart-library-item { position: relative; overflow: hidden; }
 .chart-library-item.is-selected { background: #e6f0eb; border-color: #6f9e8f; box-shadow: inset 0 0 0 1px rgba(111,158,143,.18); }
-.chart-library-select { display: grid; gap: 6px; width: 100%; min-width: 0; padding: 16px 62px 16px 16px; color: #38544f; background: transparent; border: 0; text-align: left; }
+.chart-library-select { display: grid; gap: 6px; width: 100%; min-width: 0; padding: 16px 76px 16px 16px; color: #38544f; background: transparent; border: 0; text-align: left; }
 .chart-library-select strong, .chart-library-add strong { color: var(--ink); font-size: 14px; }
-.chart-library-select > span:not(.chart-status), .chart-library-select small, .chart-library-add small { overflow-wrap: anywhere; color: #6b7b76; font-size: 11px; line-height: 1.55; }
-.chart-library-delete { position: absolute; top: 12px; right: 10px; min-height: 34px; padding: 6px 9px; color: #9a4d42; background: #fffaf5; border: 1px solid rgba(154,77,66,.24); border-radius: 9px; font-size: 10px; font-weight: 900; }
+.chart-library-select > span:not(.chart-status), .chart-library-select small, .chart-library-add small { overflow-wrap: anywhere; color: #50655f; font-size: 12px; line-height: 1.55; }
+.chart-library-delete { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; padding: 8px 10px; color: #8b443a; background: #fffaf5; border: 1px solid rgba(139,68,58,.3); border-radius: 10px; font-size: 11px; font-weight: 900; }
 .chart-library-delete:hover { color: white; background: #9a4d42; }
 .chart-status { justify-self: start; padding: 4px 8px; border-radius: 999px; font-size: 9px; font-weight: 900; }
 .chart-status.is-unlocked { color: #245c4e; background: #cee5da; }
@@ -344,14 +346,19 @@ footer { padding: 65px 0 35px; border-top: 1px solid var(--line); }
 .chart-ready-heading > span { display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; color: white; background: var(--clay); border-radius: 50%; font-weight: 900; }
 .chart-ready-heading strong, .chart-ready-heading small { display: block; }
 .chart-ready-heading strong { color: var(--ink); font-size: 17px; }
-.chart-ready-heading small { margin-top: 4px; color: #71807b; line-height: 1.55; }
+.chart-ready-heading small { margin-top: 4px; color: #52655f; line-height: 1.55; }
 .chart-confirmation-card dl { display: grid; gap: 1px; margin: 18px 0; overflow: hidden; background: var(--line); border: 1px solid var(--line); border-radius: 12px; }
 .chart-confirmation-card dl > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 11px 13px; background: #fffdf8; }
 .chart-confirmation-card dt { color: #7d8984; font-size: 11px; font-weight: 800; }
 .chart-confirmation-card dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: #294843; font-size: 13px; font-weight: 700; }
-.chart-reference { display: block; color: #8a928e; overflow-wrap: anywhere; }
+.chart-reference { display: block; color: #596a65; overflow-wrap: anywhere; }
 .chart-confirmation-actions { display: grid; gap: 9px; margin-top: 18px; }
 .chart-confirmation-actions button { min-height: 48px; }
+.line-purchase-handoff { display: grid; gap: 9px; min-width: 0; }
+.line-purchase-handoff .primary-button { width: 100%; }
+.line-fallback-link { display: grid; place-items: center; min-height: 50px; padding: 12px 18px; color: var(--ink); background: #e6f0eb; border: 1px solid rgba(18,63,70,.24); border-radius: 14px; font-size: 13px; font-weight: 900; text-align: center; text-decoration: none; }
+.line-fallback-link:hover { color: white; background: var(--ink); }
+.line-purchase-handoff small { color: #52655f; font-size: 11px; line-height: 1.6; }
 .chart-delete-action { min-height: 48px; padding: 0 16px; color: #934b40; background: transparent; border: 1px solid rgba(147,75,64,.35); border-radius: 999px; font-weight: 900; }
 .chart-delete-action:hover { color: white; background: #934b40; }
 .chart-delete-notice { margin: 0; padding: 13px 15px; color: #245c4e; background: #dcece4; border: 1px solid rgba(36,92,78,.18); border-radius: 12px; font-size: 12px; font-weight: 800; line-height: 1.55; }
@@ -388,7 +395,7 @@ footer { padding: 65px 0 35px; border-top: 1px solid var(--line); }
 .redeem-steps li > span { display: grid; place-items: center; width: 34px; height: 34px; color: #637771; border: 1px solid #93aaa3; border-radius: 50%; font-weight: 900; }
 .redeem-steps strong, .redeem-steps small { display: block; }
 .redeem-steps strong { color: var(--ink); font-size: 13px; }
-.redeem-steps small { margin-top: 4px; color: #667a74; font-size: 10px; line-height: 1.5; }
+.redeem-steps small { margin-top: 4px; color: #50655f; font-size: 11px; line-height: 1.5; }
 .redeem-steps .is-active > span { color: white; background: var(--clay); border-color: var(--clay); }
 .redeem-steps .is-complete > span { color: white; background: var(--ink); border-color: var(--ink); }
 .redeem-steps .is-locked { opacity: .66; }
@@ -402,6 +409,7 @@ footer { padding: 65px 0 35px; border-top: 1px solid var(--line); }
 .redeem-selected-note span { color: var(--clay-dark); font-size: 9px; font-weight: 900; letter-spacing: .08em; }
 .redeem-selected-note strong { color: var(--ink); font-size: 13px; }
 .redeem-selected-note small { line-height: 1.55; }
+.redeem-next-notice { margin: 0; padding: 13px 15px; color: #245c4e; background: #dcece4; border: 1px solid rgba(36,92,78,.18); border-radius: 12px; font-size: 12px; font-weight: 800; line-height: 1.55; }
 .unlocked-summary { display: flex; gap: 12px; align-items: flex-start; padding: 18px; color: #315b54; background: #dfede6; border: 1px solid #c8ddd4; border-radius: 15px; }
 .unlocked-summary > span { display: grid; flex: 0 0 32px; place-items: center; width: 32px; height: 32px; color: white; background: #477c6e; border-radius: 50%; font-weight: 900; }
 .unlocked-summary strong { color: var(--ink); }
@@ -445,10 +453,28 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .appointment-card h2 { margin: 0 0 5px; color: var(--ink); }
 .consent-row { display: flex !important; grid-template-columns: auto 1fr; align-items: start; gap: 10px !important; font-weight: 500 !important; line-height: 1.55; }
 .consent-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--clay); }
-.appointment-card > small { color: #7c8783; line-height: 1.6; text-align: center; }
+.appointment-card > small { color: #52655f; line-height: 1.6; text-align: center; }
 .appointment-success { padding: 17px; color: #2c5750; background: #e0eee8; border-radius: 13px; }
 .appointment-success p { font-size: 12px; }
 .commerce-footer { width: min(1180px, calc(100% - 32px)); }
+
+/* 正式政策頁 */
+.policy-page { width: min(820px, 100%); margin-inline: auto; padding: 70px 0 100px; }
+.policy-heading { padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+.policy-heading > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--clay-dark); font-size: 12px; font-weight: 900; text-underline-offset: 4px; }
+.policy-heading h1 { margin: 18px 0 14px; color: var(--ink); font-size: clamp(38px, 10vw, 60px); line-height: 1.15; letter-spacing: -.025em; }
+.policy-heading p { max-width: 720px; margin: 0; color: #4f625d; font-size: 15px; line-height: 1.8; }
+.policy-heading small { display: block; margin-top: 16px; color: #596b65; }
+.policy-page section { padding: 30px 0; border-bottom: 1px solid var(--line); }
+.policy-page h2 { margin: 0 0 13px; color: var(--ink); font-size: clamp(21px, 6vw, 28px); }
+.policy-page p, .policy-page li { color: #465d58; font-size: 14px; line-height: 1.9; }
+.policy-page p { margin: 0 0 12px; }
+.policy-page ul { display: grid; gap: 8px; margin: 0; padding-left: 22px; }
+.policy-page a { color: var(--clay-dark); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.policy-pending { margin: 30px 0 4px; padding: 22px; color: #5f493e; background: #f0e8d9; border: 1px solid #d8c7ae; border-radius: 14px; }
+.policy-pending strong { display: block; margin-bottom: 8px; color: #754b3d; }
+.policy-pending p { color: #5f493e; }
+.policy-reference > a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* 藏易閣兌換碼管理後台 */
 .admin-page { min-height: 720px; padding: 44px 0 90px; }
