@@ -31,20 +31,6 @@ function topicsForAge(age?: number) {
   return age < 15 ? childConsultationTopics : teenConsultationTopics;
 }
 
-function serviceOptionsForAge(age?: number) {
-  if (typeof age !== "number" || age >= 20) return [
-    { label: "預約真人完整解盤", topic: consultationTopics[0] },
-    { label: "諮詢今年運勢", topic: consultationTopics[0] },
-    { label: "諮詢未來三年", topic: consultationTopics[3] },
-    { label: "諮詢事業財運", topic: consultationTopics[1] },
-    { label: "諮詢婚姻感情", topic: consultationTopics[2] },
-  ];
-  const topics = topicsForAge(age);
-  return age < 15
-    ? [{ label: "預約真人親子解讀", topic: topics[0] }, { label: "諮詢今年成長", topic: topics[0] }, { label: "諮詢學習與興趣", topic: topics[3] }, { label: "諮詢家庭陪伴", topic: topics[1] }, { label: "諮詢同儕相處", topic: topics[2] }]
-    : [{ label: "預約真人成長解讀", topic: topics[0] }, { label: "諮詢今年課業", topic: topics[0] }, { label: "諮詢升學選擇", topic: topics[1] }, { label: "諮詢專長方向", topic: topics[2] }, { label: "諮詢家庭同儕", topic: topics[3] }];
-}
-
 function pad(value: string) {
   return value.padStart(2, "0");
 }
@@ -184,16 +170,14 @@ function PastReviews({ reviews, feedback, onFeedback }: { reviews: YearReview[];
   );
 }
 
-function CurrentYear({ summary, onService }: { summary: CurrentYearSummary; onService: (topic: string) => void }) {
+function CurrentYear({ summary }: { summary: CurrentYearSummary }) {
   const minor = typeof summary.age === "number" && summary.age < 20;
-  const serviceOptions = serviceOptionsForAge(summary.age);
   return (
     <section className="report-section current-year-section" id="current-year">
       <div className="section-heading centered"><span className="section-kicker">{CURRENT_YEAR} · {summary.pillar}流年{typeof summary.age === "number" ? ` · 滿 ${summary.age} 歲` : ""}</span><h2>今年最值得留意的方向</h2>{summary.lifeStage && <p>{summary.lifeStage}，內容已按今年實際年齡調整。</p>}</div>
       <div className="year-summary-main"><div className="annual-orb"><small>{CURRENT_YEAR}</small><strong>{summary.pillar[0]}</strong><span>{summary.pillar[1]}</span></div><p>{summary.trend}</p></div>
       <div className="summary-cards"><article><small>今年會出現的機會</small><p>{summary.opportunity}</p></article><article><small>今年最容易出的問題</small><p>{summary.risk}</p></article><article><small>事情主要發生在</small><h3>{summary.attention}</h3></article></div>
       <div className="free-boundary"><span>免費內容到這裡</span><p>{minor ? "免費命書提供今年的成長方向。具體如何調整學習、家庭陪伴、同儕相處與未來選擇，需要結合孩子的實際狀況進一步判斷。" : "免費命書提供整體趨勢。具體事情何時發生、會影響事業還是感情，以及應當如何選擇，需要結合你的實際情況進一步判斷。"}</p></div>
-      <div className="service-choices"><h3>你最想繼續了解什麼？</h3><div>{serviceOptions.map((option, index) => <button className={index === 0 ? "primary-button" : "outline-button"} type="button" key={option.label} onClick={() => onService(option.topic)}>{option.label}{index === 0 && <span>→</span>}</button>)}</div></div>
     </section>
   );
 }
@@ -226,11 +210,28 @@ function BookUpgradeSection({ ready, error, minor }: { ready: boolean; error: st
         <p>{ready
           ? "這份命盤已經準備完成。前往 NT$399 命書後會自動帶入，不需要再次填寫出生資料。"
           : "系統正在準備同一份命盤，完成後即可直接接續 NT$399 命書。"}</p>
+        <ul className="book-upgrade-points">
+          <li>{minor ? "按實際年齡分析學習、家庭、同儕與成長年份" : "完整分析事業、財運、感情與人生時間軸"}</li>
+          <li>今年起逐年詳批至下一步大運</li>
+          <li>網頁閱讀，也可保存 PDF</li>
+        </ul>
         {error && <small className="book-upgrade-error">{error}</small>}
       </div>
       {ready
         ? <a className="primary-button" href={PRODUCT_PATH}>解鎖 NT$399 完整八字命書 <span>→</span></a>
         : <button className="primary-button" type="button" disabled>正在準備命盤…</button>}
+    </section>
+  );
+}
+
+function ConsultationBridge({ minor, onOpen }: { minor: boolean; onOpen: () => void }) {
+  return (
+    <section className="consultation-bridge" aria-labelledby="consultation-bridge-title">
+      <div>
+        <h2 id="consultation-bridge-title">{minor ? "需要老師結合孩子的現況判斷？" : "需要老師結合你的現況判斷？"}</h2>
+        <p>{minor ? "真人解讀適合討論學習安排、家庭陪伴與具體選擇。" : "真人解盤適合處理工作、感情或兩個選擇之間的具體問題。"}</p>
+      </div>
+      <button className="outline-button" type="button" onClick={onOpen}>查看真人解盤</button>
     </section>
   );
 }
@@ -300,10 +301,13 @@ function HomeApp() {
   const [analysisError, setAnalysisError] = useState("");
   const [feedback, setFeedback] = useState<Record<number, FeedbackValue>>({});
   const [serviceTopic, setServiceTopic] = useState("");
+  const [consultationOpen, setConsultationOpen] = useState(false);
   const codeRef = useRef(customerCode());
 
   const handleResult = async (result: BaziResult) => {
     setChart(result);
+    setConsultationOpen(false);
+    setServiceTopic("");
     setChartSaved(false);
     setChartSaveError("");
     setReport(null);
@@ -334,6 +338,7 @@ function HomeApp() {
 
   const handleService = (topic: string) => {
     setServiceTopic(topic);
+    setConsultationOpen(true);
     setTimeout(() => scrollToId("consultation"), 60);
   };
 
@@ -351,10 +356,11 @@ function HomeApp() {
             <FeatureSection features={report.features} />
             <LuckTimeline chart={chart} outlooks={report.luckOutlooks} />
             <PastReviews reviews={report.pastReviews} feedback={feedback} onFeedback={handleFeedback} />
-            <CurrentYear summary={report.currentYear} onService={handleService} />
+            <CurrentYear summary={report.currentYear} />
           </>}
           <BookUpgradeSection ready={chartSaved} error={chartSaveError} minor={Boolean(report?.lifeStage?.isMinor)} />
-          {report && <ConsultationSection chart={chart} feedback={feedback} initialTopic={serviceTopic} code={codeRef.current} />}
+          {report && !consultationOpen && <ConsultationBridge minor={Boolean(report.lifeStage?.isMinor)} onOpen={() => handleService(topicsForAge(report.currentYear.age)[0])} />}
+          {report && consultationOpen && <ConsultationSection chart={chart} feedback={feedback} initialTopic={serviceTopic} code={codeRef.current} />}
         </div>}
         {!chart && <HowItWorks />}
       </main>

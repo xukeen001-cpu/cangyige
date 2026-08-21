@@ -217,13 +217,49 @@ function ChartConfirmation({ chart, status, onAdd, onDelete, children }: { chart
   );
 }
 
+function ProductProof({ chart }: { chart: SavedChartSummary | null }) {
+  const pillars = chart
+    ? `${chart.yearPillar}　${chart.monthPillar}　${chart.dayPillar}　${chart.hourPillar}`
+    : "完成排盤後帶入你的四柱";
+  return (
+    <section className="product-proof commerce-section" aria-labelledby="product-proof-title">
+      <div className="product-proof-copy">
+        <h2 id="product-proof-title">先看清楚會拿到什麼，再決定是否購買</h2>
+        <p>完整命書會使用你選中的命盤，整理成可閱讀、可再次開啟的專屬內容。免費版已說過的近年回看不會重複灌水。</p>
+        <dl className="product-trust-facts">
+          <div><dt>價格</dt><dd>NT$399 一次購買</dd></div>
+          <div><dt>對帳</dt><dd>每日 12:00、20:00</dd></div>
+          <div><dt>交付</dt><dd>一次性兌換碼解鎖</dd></div>
+          <div><dt>保存</dt><dd>網頁閱讀與 PDF</dd></div>
+        </dl>
+      </div>
+      <figure className="report-preview">
+        <div className="report-preview-spread">
+          <article className="report-preview-page">
+            <header><span>你的專屬命盤</span><strong>{pillars}</strong></header>
+            <h3>核心命盤密碼</h3>
+            <p>從日元、月令、格局與喜忌，說清楚你做事的底層方式，以及命盤真正有優勢的位置。</p>
+            <div className="report-preview-index"><span>事業與財富</span><span>感情與婚姻</span></div>
+          </article>
+          <article className="report-preview-page is-dark">
+            <header><span>歲運導航</span><strong>今年至下一步大運</strong></header>
+            <h3>未來年份逐年詳批</h3>
+            <ul><li>每一年最重要的機會與風險</li><li>全部大運的優點、好處與限制</li><li>依實際年齡調整人生主題</li></ul>
+          </article>
+        </div>
+        <figcaption>命書版式預覽。實際文字依選中的命盤與專案既有規則庫生成。</figcaption>
+      </figure>
+    </section>
+  );
+}
+
 export function ProductPage() {
   const saved = useChartLibrary();
   const selectedChart = saved.selected?.chart || null;
   const purchaseMessage = `我要購買《藏易閣 八字命書》NT$399，請提供人工匯款說明。${selectedChart ? `\n命盤資料代號：${selectedChart.reference}\n出生資料：${selectedChart.birthDate} ${selectedChart.birthTime}，${selectedChart.birthLocation}` : ""}`;
-  const beginPurchase = () => {
-    if (selectedChart) openLine(purchaseMessage);
-    else saved.add();
+  const reviewPurchase = () => {
+    if (!selectedChart) saved.add();
+    setTimeout(() => document.getElementById("current-chart")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
   return (
     <PageShell>
@@ -234,15 +270,18 @@ export function ProductPage() {
           <p>不是把免費內容拉長，而是把命盤、大運、流年與人生時間軸整理成可閱讀、可保存的完整命書。</p>
           <div className="product-price"><strong>NT$399</strong><span>一次購買 · 網頁命書 · PDF 版型</span></div>
           <div className="commerce-actions">
-            <button className="primary-button" type="button" onClick={beginPurchase}>{selectedChart ? "用目前命盤購買" : "先準備我的命盤"} <span>→</span></button>
+            <button className="primary-button" type="button" onClick={reviewPurchase}>{selectedChart ? "查看內容並確認命盤" : "查看內容並準備命盤"} <span>→</span></button>
             <a className="outline-link" href={REDEEM_PATH}>我已有兌換碼</a>
           </div>
-          <small className="commerce-note">付款採人工銀行匯款。銀行帳號只由 LINE 官方帳號提供，不寫在公開網站中。</small>
+          <small className="commerce-note">付款採人工銀行匯款，每日 12:00 與 20:00 統一對帳發碼。銀行帳號只由 LINE 官方帳號提供。</small>
         </div>
         <div className="book-cover" aria-label="藏易閣八字命書封面示意"><span>藏易閣</span><strong>八字<br />命書</strong><small>命盤 · 大運 · 流年 · 人生時間軸</small></div>
       </section>
 
+      <ProductProof chart={selectedChart} />
+
       <section className="commerce-section chart-gate-section" id="current-chart">
+        <div className="chart-gate-intro"><h2>確認這次要解鎖的命盤</h2><p>從免費排盤前來會自動帶入同一份資料。若要替家人或朋友購買，也可以新增另一份命盤。</p></div>
         {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取命盤清單…</strong></div>}
         {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={saved.selected?.token || ""} onSelect={saved.select} onAdd={saved.add} onDelete={saved.remove} />}
         {!saved.loading && selectedChart && saved.selected && !saved.adding && <ChartConfirmation chart={selectedChart} status={saved.selected.entitlement.status} onAdd={saved.add} onDelete={() => saved.remove(saved.selected!)}>
@@ -275,7 +314,7 @@ export function ProductPage() {
           <li><strong>03</strong><span>確認後取得一筆訂單專用、一次性兌換碼。</span></li>
           <li><strong>04</strong><span>回網站輸入兌換碼，進入網頁命書與 PDF 版型。</span></li>
         </ol>
-        <button className="primary-button" type="button" onClick={beginPurchase}>{selectedChart ? "複製目前命盤的購買訊息" : "先完成出生資料"} <span>→</span></button>
+        <button className="primary-button" type="button" onClick={reviewPurchase}>{selectedChart ? "回到上方確認命盤" : "先完成出生資料"} <span>→</span></button>
       </section>
     </PageShell>
   );
@@ -427,12 +466,19 @@ export function RedeemPage() {
 
   const selected = saved.selected;
   const unlocked = selected?.entitlement.status === "unlocked";
+  const stepOneComplete = Boolean(selected && !saved.adding);
+  const stepTwoComplete = Boolean(stepOneComplete && unlocked);
 
   return (
     <PageShell>
       <section className="redeem-layout">
-        <div className="redeem-copy"><span className="section-kicker">我的 399 命書</span><h1>多份命盤<br />分開管理</h1><p>你可以保存自己、家人或朋友的多份命盤。先選擇命盤，再決定要查看已解鎖命書，或使用新兌換碼解鎖。</p><ul><li>每份命盤各自顯示解鎖狀態</li><li>一個兌換碼只綁定選中的一份命盤</li><li>已解鎖命書可從清單再次開啟</li></ul></div>
+        <aside className="redeem-copy"><h2>多份命盤，分開管理</h2><p>你可以保存自己、家人或朋友的多份命盤。每一份都會各自顯示是否已解鎖。</p><ul><li>一個兌換碼只綁定選中的一份命盤</li><li>尚未解鎖的命盤可繼續兌換</li><li>已解鎖命書可從清單再次開啟</li></ul></aside>
         <div className="redeem-flow-column">
+          <header className="redeem-flow-heading"><span>我的 NT$399 八字命書</span><h1>選擇命盤，輸入兌換碼</h1><p>手上已有兌換碼時，照下方兩步即可完成。沒有命盤時，先輸入一次出生資料。</p></header>
+          <ol className="redeem-steps" aria-label="兌換流程">
+            <li className={stepOneComplete ? "is-complete" : "is-active"}><span>1</span><div><strong>選擇或建立命盤</strong><small>{stepOneComplete ? "已選好這次要解鎖的命盤" : "先從清單選擇，或新增一份命盤"}</small></div></li>
+            <li className={stepTwoComplete ? "is-complete" : stepOneComplete ? "is-active" : "is-locked"}><span>2</span><div><strong>輸入兌換碼</strong><small>{stepTwoComplete ? "這份命盤已完成解鎖" : stepOneComplete ? "兌換碼欄位已可使用" : "完成步驟 1 後即可輸入"}</small></div></li>
+          </ol>
           {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取命盤與兌換狀態…</strong></div>}
           {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={selected?.token || ""} onSelect={saved.select} onAdd={saved.add} onDelete={saved.remove} />}
           {!saved.loading && saved.adding && <div className="chart-add-panel"><BirthChartForm
@@ -450,6 +496,11 @@ export function RedeemPage() {
           </ChartConfirmation>}
           {saved.error && <p className="form-error" role="alert">{saved.error}</p>}
           {saved.notice && <p className="chart-delete-notice" role="status">{saved.notice}</p>}
+          {!saved.loading && (!selected || saved.adding) && <div className="redeem-card redeem-card-locked" aria-label="兌換碼輸入尚未開放">
+            <label>兌換碼<input disabled placeholder="ZY-XXXX-XXXX-XXXX-XXXX" /></label>
+            <button className="primary-button full-button" type="button" disabled>完成步驟 1 後即可輸入</button>
+            <small>先完成上方出生資料或從命盤清單選擇一份命盤，兌換碼不會被提前使用。</small>
+          </div>}
           {selected && !saved.adding && !unlocked && <form className="redeem-card" onSubmit={redeem}>
             <div className="redeem-selected-note"><span>即將解鎖</span><strong>{selected.chart.birthDate.replaceAll("-", "/")} · {selected.chart.gender === "male" ? "男" : "女"} · {selected.chart.birthLocation}</strong><small>兌換後無法改綁其他命盤，請先確認選擇正確。</small></div>
             <label>兌換碼<input autoCapitalize="characters" autoComplete="off" placeholder="ZY-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} /></label>
