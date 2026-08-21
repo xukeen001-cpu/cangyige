@@ -48,7 +48,7 @@ function scrollToId(id: string) {
 
 function Header() {
   return (
-    <header className="site-header">
+    <header className="site-header home-header">
       <a className="brand" href="#top" aria-label="回到首頁">
         <span className="brand-mark">命</span>
         <span><strong>藏易閣</strong><small>免費排盤 · 真人解盤</small></span>
@@ -58,17 +58,41 @@ function Header() {
         <a href={PRODUCT_PATH}>399 命書</a>
         <a className="nav-cta" href="/consultation">真人解盤</a>
       </nav>
+      <a className="home-mobile-product-link" href={PRODUCT_PATH}><span>NT$399</span><strong>八字命書</strong></a>
       <InstallAppButton />
     </header>
   );
 }
 
+function HomeBookSpotlight() {
+  return (
+    <section className="home-book-spotlight" id="top" aria-labelledby="home-book-title">
+      <div className="home-book-copy">
+        <h1 id="home-book-title">《藏易閣<br />八字命書》</h1>
+        <p>不是把免費內容拉長，而是把命盤、大運、流年與人生時間軸整理成可閱讀、可保存的完整命書。</p>
+        <div className="product-price home-book-price"><strong>NT$399</strong><span>一次購買 · 網頁命書 · PDF 版型</span></div>
+        <div className="home-book-actions">
+          <a className="primary-button" href={PRODUCT_PATH}>解鎖 NT$399 完整八字命書 <span>→</span></a>
+          <a className="home-free-link" href="#birth-form">開始免費排盤</a>
+        </div>
+      </div>
+      <div className="home-book-object" aria-label="藏易閣八字命書封面示意">
+        <div className="book-cover home-book-cover">
+          <span>藏易閣</span>
+          <strong>八字<br />命書</strong>
+          <small>命盤 · 大運 · 流年 · 人生時間軸</small>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Hero() {
   return (
-    <section className="hero" id="top">
+    <section className="hero" aria-labelledby="free-chart-title">
       <div className="hero-copy">
         <span className="eyebrow"><i />準確排盤 · 近年回看 · 真人審核</span>
-        <h1>免費查看你的八字、<br />大運與近年趨勢</h1>
+        <h2 id="free-chart-title">免費查看你的八字、<br />大運與近年趨勢</h2>
         <p>結合出生地點與真太陽時準確排盤。深度事業、財運、婚姻與未來年份分析，由真人老師親自審核。</p>
         <div className="hero-actions">
           <button className="primary-button" onClick={() => scrollToId("birth-form")}>開始免費排盤 <span>→</span></button>
@@ -76,8 +100,6 @@ function Hero() {
         </div>
       </div>
       <div className="hero-visual" aria-label="四柱命盤示意">
-        <div className="orbit orbit-one" />
-        <div className="orbit orbit-two" />
         <div className="hero-seal">命書</div>
         <div className="pillar-demo pillar-demo-one"><small>年柱</small><strong>甲</strong><strong>戌</strong></div>
         <div className="pillar-demo pillar-demo-two"><small>月柱</small><strong>己</strong><strong>巳</strong></div>
@@ -105,7 +127,7 @@ function ChartOverview({ chart }: { chart: BaziResult }) {
           <PillarCard label="時柱" pillar={chart.hourPillar} />
         </div>
         <div className="current-strip">
-          <div><small>當前大運</small><strong>{chart.currentMajorLuck?.pillar ?? "尚未起運"}</strong><span>{chart.currentMajorLuck ? `${chart.currentMajorLuck.startDate.slice(0, 4)}—${chart.currentMajorLuck.endDate.slice(0, 4)}` : ""}</span></div>
+          <div><small>當前大運</small><strong>{chart.currentMajorLuck?.pillar ?? "尚未起運"}</strong><span>{chart.currentMajorLuck ? `${chart.currentMajorLuck.startDate.slice(0, 4)}-${chart.currentMajorLuck.endDate.slice(0, 4)}` : ""}</span></div>
           <div><small>{chart.currentAnnualCycle.year} 流年</small><strong>{chart.currentAnnualCycle.pillar}</strong><span>立春後進入</span></div>
           <div><small>起運</small><strong>{chart.luckStartAge.display.replace("約", "")}</strong><span>{chart.luckDirection === "forward" ? "順排" : "逆排"} · {chart.luckStartDate} 交運</span></div>
         </div>
@@ -151,7 +173,7 @@ function LuckTimeline({ chart, outlooks }: { chart: BaziResult; outlooks: LuckOu
   return (
     <section className="report-section" id="luck-timeline">
       <div className="section-heading split-heading"><div><span className="section-kicker">十年大運</span><h2>你的人生大環境時間軸</h2></div><div className="next-luck"><small>下一步變化</small><strong>{distanceToNextLuck(chart)}</strong></div></div>
-      <div className="luck-scroll" role="list" aria-label="全部大運">{chart.majorLuckCycles.map((cycle) => <button type="button" key={cycle.index} className={`luck-node ${cycle.isCurrent ? "current" : ""} ${selected === cycle.index ? "selected" : ""}`} onClick={() => setSelected(cycle.index)}><small>{cycle.startDate.slice(0, 4)}—{cycle.endDate.slice(0, 4)}</small><strong>{cycle.pillar}</strong><span>{cycle.isCurrent ? "當前大運" : `${Math.floor(cycle.startAge)}歲起`}</span></button>)}</div>
+      <div className="luck-scroll" role="list" aria-label="全部大運">{chart.majorLuckCycles.map((cycle) => <button type="button" key={cycle.index} className={`luck-node ${cycle.isCurrent ? "current" : ""} ${selected === cycle.index ? "selected" : ""}`} onClick={() => setSelected(cycle.index)}><small>{cycle.startDate.slice(0, 4)}-${cycle.endDate.slice(0, 4)}</small><strong>{cycle.pillar}</strong><span>{cycle.isCurrent ? "當前大運" : `${Math.floor(cycle.startAge)}歲起`}</span></button>)}</div>
       <div className="luck-brief"><span>{selectedCycle.pillar}</span><div><strong>{selectedCycle.startDate} 至 {selectedCycle.endDate}</strong><p>{selectedOutlook?.summary} 免費命書只顯示十年主軸，具體年份由真人老師繼續細看。</p></div></div>
     </section>
   );
@@ -288,7 +310,7 @@ function HowItWorks() {
   return (
     <section className="how-section" id="how-it-works">
       <div className="section-heading centered"><span className="section-kicker">服務邊界</span><h2>免費排盤建立基礎，真人判斷解決具體問題</h2></div>
-      <div className="how-grid"><article><span>01</span><h3>確定性排盤</h3><p>歷史時區、經度修正、均時差、節氣與大運都由程式計算，不靠模型猜測。</p></article><article><span>02</span><h3>免費驗證</h3><p>先看命盤明顯特點、全部大運和過去五年，判斷內容是否與你的經歷相符。</p></article><article><span>03</span><h3>真人深度判斷</h3><p>具體月份、關鍵選擇、事業財運與婚姻問題，由真人老師結合實際情況審核。</p></article></div>
+      <ol className="how-grid"><li><span>01</span><div><h3>確定性排盤</h3><p>歷史時區、經度修正、均時差、節氣與大運都由程式計算，不靠模型猜測。</p></div></li><li><span>02</span><div><h3>免費驗證</h3><p>先看命盤明顯特點、全部大運和過去五年，判斷內容是否與你的經歷相符。</p></div></li><li><span>03</span><div><h3>真人深度判斷</h3><p>具體月份、關鍵選擇、事業財運與婚姻問題，由真人老師結合實際情況審核。</p></div></li></ol>
     </section>
   );
 }
@@ -344,9 +366,10 @@ function HomeApp() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell home-shell">
       <Header />
       <main>
+        <HomeBookSpotlight />
         <Hero />
         <BirthChartForm onResult={handleResult} />
         {chart && <div className="report-wrap" id="free-report">
