@@ -8,6 +8,8 @@ const HUMAN_KEYWORDS = [
 const BOT_KEYWORDS = ["恢復自動服務", "恢復機器人"];
 const PRODUCT_PATH = "/product?v=flow-20260811";
 const REDEEM_PATH = "/redeem?v=flow-20260811";
+const PAYMENT_BANK = "中國信託（822）";
+const PAYMENT_ACCOUNT = "772540186945";
 
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -74,6 +76,51 @@ function textMessage(text) {
   return { type: "text", text };
 }
 
+function isBookPurchaseRequest(text) {
+  return /我要購買[\s\S]*(?:NT\$?\s*399|399)[\s\S]*(?:匯款|付款)|(?:NT\$?\s*399|399)[\s\S]*人工匯款說明/i.test(text);
+}
+
+function isConsultationPurchaseRequest(text) {
+  return /真人完整解盤|45\s*分鐘[\s\S]*(?:NT\$?\s*3[,]?600|3600)|(?:NT\$?\s*3[,]?600|3600)[\s\S]*(?:預約|真人|解盤)/i.test(text);
+}
+
+function bookPaymentMessage() {
+  return textMessage([
+    "《藏易閣 八字命書》NT$399 付款資訊",
+    "",
+    `銀行：${PAYMENT_BANK}`,
+    `帳號：${PAYMENT_ACCOUNT}`,
+    "金額：NT$399",
+    "",
+    "完成匯款後，請直接回傳：",
+    "🔹 匯款帳號末五碼：",
+    "🔹 匯款時間（例如 8/24 14:00）：",
+    "🔹 匯款金額：399",
+    "",
+    "每日統一對帳與發送兌換碼的時間為中午 12:00 與晚上 20:00。非處理時段傳送資料也沒關係，我們會在下一個時段處理。",
+    "",
+    "提醒您：轉帳前請再次確認帳號與金額正確。",
+  ].join("\n"));
+}
+
+function consultationPaymentMessage() {
+  return textMessage([
+    "《藏易閣 真人完整解盤》付款與預約資訊",
+    "",
+    "服務：45 分鐘真人解盤",
+    "費用：NT$3,600",
+    `銀行：${PAYMENT_BANK}`,
+    `帳號：${PAYMENT_ACCOUNT}`,
+    "",
+    "完成匯款後，請直接回傳：",
+    "🔹 匯款帳號末五碼：",
+    "🔹 匯款時間（例如 8/24 14:00）：",
+    "🔹 匯款金額：3600",
+    "",
+    "客服核對後會與您確認可預約時段。提醒您：轉帳前請再次確認帳號與金額正確。",
+  ].join("\n"));
+}
+
 function keywordMessages(text, request, env) {
   const normalized = text.trim().toLowerCase();
   if (/399|命書|完整報告/.test(normalized)) {
@@ -122,6 +169,18 @@ async function handleEvent(event, request, env) {
   const incomingText = event.type === "message" && event.message?.type === "text" ? event.message.text.trim() : "";
   const wantsHuman = ["human", "support"].includes(postbackAction) || HUMAN_KEYWORDS.some((keyword) => incomingText.includes(keyword));
   const wantsBot = postbackAction === "bot" || BOT_KEYWORDS.some((keyword) => incomingText.includes(keyword));
+
+  // Website purchase handoffs must receive payment instructions immediately.
+  // This runs before the persisted human-mode guard so returning customers are
+  // not left without a reply after sending the pre-filled website message.
+  if (event.type === "message" && event.message?.type === "text" && isBookPurchaseRequest(incomingText)) {
+    if (userId) await setLineConversationMode(env, userId, "human", "book_payment_requested");
+    return replyLine(env, event.replyToken, [bookPaymentMessage()]);
+  }
+  if (event.type === "message" && event.message?.type === "text" && isConsultationPurchaseRequest(incomingText)) {
+    if (userId) await setLineConversationMode(env, userId, "human", "consultation_payment_requested");
+    return replyLine(env, event.replyToken, [consultationPaymentMessage()]);
+  }
 
   if (wantsHuman && userId) {
     await setLineConversationMode(env, userId, "human", "user_requested");

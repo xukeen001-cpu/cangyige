@@ -95,6 +95,7 @@ describe("LINE Messaging API Webhook", () => {
 
   it("兌換碼／客服按鈕只切換真人，不再重複發送 Webhook 等待訊息", async () => {
     for (const event of [
+      { type: "message", replyToken: "reply-auto-payment", source: { type: "user", userId: "U-auto-payment" }, message: { type: "text", text: "兌換碼客服" } },
       { type: "message", replyToken: "reply-code", source: { type: "user", userId: "U-code" }, message: { type: "text", text: "兌換碼／真人客服" } },
       { type: "postback", replyToken: "reply-support", source: { type: "user", userId: "U-support" }, postback: { data: "action=support" } },
     ]) {
@@ -103,19 +104,64 @@ describe("LINE Messaging API Webhook", () => {
     }
   });
 
-  it("網站送出的購買與兌換求助訊息不會再回傳商品或兌換頁", async () => {
-    for (const text of [
-      "我要購買《藏易閣 八字命書》NT$399，請提供人工匯款說明。",
-      "我的《藏易閣 八字命書》兌換碼需要客服協助。",
-    ]) {
-      await handleLineWebhook(await webhookRequest([{
-        type: "message",
-        replyToken: `reply-${text}`,
-        source: { type: "user", userId: `U-${text}` },
-        message: { type: "text", text },
-      }]), env);
-      expect(fetch).not.toHaveBeenCalled();
-    }
+  it("網站送出的 399 購買訊息立即回覆正確匯款資料", async () => {
+    const userId = "U-book-payment";
+    await handleLineWebhook(await webhookRequest([{
+      type: "message",
+      replyToken: "reply-human-first",
+      source: { type: "user", userId },
+      message: { type: "text", text: "真人客服" },
+    }]), env);
+    expect(fetch).not.toHaveBeenCalled();
+
+    await handleLineWebhook(await webhookRequest([{
+      type: "message",
+      replyToken: "reply-book-payment",
+      source: { type: "user", userId },
+      message: {
+        type: "text",
+        text: "我要購買《藏易閣 八字命書》NT$399，請提供人工匯款說明。\n命盤資料代號：ZY-TEST",
+      },
+    }]), env);
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
+    const payload = JSON.parse(String(init.body));
+    expect(payload.messages[0].text).toContain("中國信託（822）");
+    expect(payload.messages[0].text).toContain("772540186945");
+    expect(payload.messages[0].text).toContain("金額：NT$399");
+    expect(payload.messages[0].text).toContain("中午 12:00");
+    expect(payload.messages[0].text).not.toContain("/product");
+  });
+
+  it("網站送出的真人解盤預約訊息立即回覆 3,600 元匯款資料", async () => {
+    await handleLineWebhook(await webhookRequest([{
+      type: "message",
+      replyToken: "reply-consultation-payment",
+      source: { type: "user", userId: "U-consultation-payment" },
+      message: {
+        type: "text",
+        text: "【藏易閣真人完整解盤】\n服務：45 分鐘／NT$3,600\n請客服協助確認付款與可預約時間。",
+      },
+    }]), env);
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
+    const payload = JSON.parse(String(init.body));
+    expect(payload.messages[0].text).toContain("中國信託（822）");
+    expect(payload.messages[0].text).toContain("772540186945");
+    expect(payload.messages[0].text).toContain("費用：NT$3,600");
+    expect(payload.messages[0].text).toContain("確認可預約時段");
+  });
+
+  it("兌換碼求助仍只轉真人，不重複發送 Webhook 等待訊息", async () => {
+    await handleLineWebhook(await webhookRequest([{
+      type: "message",
+      replyToken: "reply-code-help",
+      source: { type: "user", userId: "U-code-help" },
+      message: { type: "text", text: "我的《藏易閣 八字命書》兌換碼需要客服協助。" },
+    }]), env);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("影音入口保留，蝦皮入口使用後台既有正式賣場網址", async () => {

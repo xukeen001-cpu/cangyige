@@ -14,6 +14,7 @@ import {
 import { createReportPdfDownload } from "../lib/report-pdf";
 
 const LINE_CHAT_URL = "https://line.me/R/oaMessage/%40445vswqi/?";
+const BOOK_PAYMENT_KEYWORD = "兌換碼客服";
 const LEGACY_REPORT_TOKEN_KEY = "zangyige-book-session";
 const REPORT_TOKEN_LIBRARY_KEY = "zangyige-book-session-library-v2";
 const PRODUCT_PATH = "/product?v=flow-20260811";
@@ -269,16 +270,15 @@ export function ProductPage() {
   const saved = useChartLibrary();
   const [linePurchaseStatus, setLinePurchaseStatus] = useState("");
   const selectedChart = saved.selected?.chart || null;
-  const purchaseMessage = `我要購買《藏易閣 八字命書》NT$399，請提供人工匯款說明。${selectedChart ? `\n命盤資料代號：${selectedChart.reference}\n出生資料：${selectedChart.birthDate} ${selectedChart.birthTime}，${selectedChart.birthLocation}` : ""}`;
-  const purchaseLineUrl = lineMessageUrl(purchaseMessage);
+  const purchaseLineUrl = lineMessageUrl(BOOK_PAYMENT_KEYWORD);
   const startLinePurchase = () => {
-    const { opened, copyResult } = openLine(purchaseMessage);
+    const { opened, copyResult } = openLine(BOOK_PAYMENT_KEYWORD);
     setLinePurchaseStatus(opened
-      ? "已嘗試開啟 LINE，購買資料會自動帶入。若沒有看到新視窗，請使用下方備援按鈕。"
-      : "瀏覽器沒有自動開啟 LINE，請使用下方備援按鈕。");
+      ? `LINE 已開啟。請送出「${BOOK_PAYMENT_KEYWORD}」，官方帳號就會回覆 QR Code、銀行帳號與匯款說明。`
+      : `瀏覽器沒有自動開啟 LINE。請使用下方按鈕，並送出「${BOOK_PAYMENT_KEYWORD}」。`);
     void copyResult.then((copied) => setLinePurchaseStatus(copied
-      ? `${opened ? "LINE 已開啟，" : "自動開啟被攔截，"}購買資料也已複製。若需要，可直接貼到 LINE。`
-      : `${opened ? "LINE 已開啟，購買資料會由連結帶入。" : "請點下方備援按鈕，購買資料會由 LINE 連結帶入。"}`));
+      ? `${opened ? "LINE 已開啟，" : "自動開啟被攔截，"}關鍵字「${BOOK_PAYMENT_KEYWORD}」也已複製；若訊息沒有自動帶入，直接貼上並送出即可。`
+      : `${opened ? `LINE 已開啟，請送出「${BOOK_PAYMENT_KEYWORD}」。` : "請點下方備援按鈕，關鍵字會由 LINE 連結帶入。"}`));
   };
   const reviewPurchase = () => {
     if (!selectedChart) saved.add();
@@ -309,9 +309,9 @@ export function ProductPage() {
         {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={saved.selected?.token || ""} onSelect={saved.select} onAdd={saved.add} onDelete={saved.remove} />}
         {!saved.loading && selectedChart && saved.selected && !saved.adding && <ChartConfirmation chart={selectedChart} status={saved.selected.entitlement.status} onAdd={saved.add} onDelete={() => saved.remove(saved.selected!)}>
           <div className="line-purchase-handoff">
-            <button className="primary-button" type="button" onClick={startLinePurchase}>複製購買資料並開啟 LINE <span>→</span></button>
-            <a className="line-fallback-link" href={purchaseLineUrl} target="_blank" rel="noopener noreferrer" onClick={() => void copyText(purchaseMessage)}>開啟 LINE 完成購買</a>
-            <small role="status" aria-live="polite">{linePurchaseStatus || "若自動開啟失敗，可隨時使用上方 LINE 備援按鈕。"}</small>
+            <button className="primary-button" type="button" onClick={startLinePurchase}>開啟 LINE 取得匯款資料 <span>→</span></button>
+            <a className="line-fallback-link" href={purchaseLineUrl} target="_blank" rel="noopener noreferrer" onClick={() => void copyText(BOOK_PAYMENT_KEYWORD)}>手動開啟 LINE</a>
+            <small role="status" aria-live="polite">{linePurchaseStatus || `進入 LINE 後送出「${BOOK_PAYMENT_KEYWORD}」，即可收到 QR Code、銀行帳號與匯款說明。`}</small>
           </div>
         </ChartConfirmation>}
         {!saved.loading && saved.adding && <div className="chart-add-panel"><BirthChartForm

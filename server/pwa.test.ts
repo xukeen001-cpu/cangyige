@@ -97,8 +97,9 @@ describe("可安裝 PWA", () => {
   });
 
   it("LINE 購買保留手動備援，完成命盤後會接到兌換碼欄位", () => {
-    expect(commerceSource).toContain("開啟 LINE 完成購買");
-    expect(commerceSource).toContain("lineMessageUrl(purchaseMessage)");
+    expect(commerceSource).toContain("開啟 LINE 取得匯款資料");
+    expect(commerceSource).toContain('BOOK_PAYMENT_KEYWORD = "兌換碼客服"');
+    expect(commerceSource).toContain("lineMessageUrl(BOOK_PAYMENT_KEYWORD)");
     expect(commerceSource).toContain('id="redeem-code-panel"');
     expect(commerceSource).toContain("redeemPanelRef.current?.scrollIntoView");
     expect(commerceSource).toContain("redeemInputRef.current?.focus");
