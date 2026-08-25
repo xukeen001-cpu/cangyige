@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-24T14:25:00.000Z",
+  "title": "Design System: 藏易閣｜水墨古卷",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "neutral", "displayName": "研墨黑", "canonical": "#2b342f", "tonalRamp": ["#121714", "#1d241f", "#2b342f", "#465249", "#68766c", "#96a096", "#cbd0ca", "#f0f2ef"] },
+      "paper": { "role": "neutral", "displayName": "陳年宣紙", "canonical": "#f3ead6", "tonalRamp": ["#322e26", "#514a3b", "#746b57", "#998f78", "#bcb29b", "#d9cfba", "#eee5d2", "#fbf7ed"] },
+      "scholar-green": { "role": "primary", "displayName": "書齋墨綠", "canonical": "#304a3e", "tonalRamp": ["#13231d", "#1d3028", "#304a3e", "#4d695c", "#708a7c", "#9aac9f", "#c8d2cb", "#edf1ee"] },
+      "cinnabar": { "role": "secondary", "displayName": "朱砂印泥", "canonical": "#9b5144", "tonalRamp": ["#341714", "#55231e", "#79372f", "#9b5144", "#b97467", "#d39d93", "#e9cac5", "#faefed"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "命書標題", "purpose": "首屏名稱與主要段落標題。" },
+      "body": { "displayName": "繁中正文", "purpose": "表單、說明、政策與長文閱讀。" }
+    },
+    "shadows": [
+      { "name": "paper-lift", "value": "0 20px 42px rgba(71, 57, 43, .12)", "purpose": "命籍表單與紙張的結構性抬升。" },
+      { "name": "cta-rest", "value": "0 10px 24px rgba(64, 52, 42, .13)", "purpose": "主要行動在宣紙上的低調深度。" }
+    ],
+    "motion": [
+      { "name": "tactile", "value": "180ms ease", "purpose": "按鈕 hover 上移與 active 下沉的即時回饋。" }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "899px" },
+      { "name": "mobile", "value": "679px" },
+      { "name": "compact", "value": "390px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "NT$399 與免費命書提交的主要行動。",
+      "html": "<button class=\"ds-btn-primary\">解鎖 NT$399 完整八字命書</button>",
+      "css": ".ds-btn-primary{min-height:52px;padding:13px 24px;color:#f8f1df;background:#304a3e;border:3px double rgba(241,229,202,.7);border-radius:2px;box-shadow:0 10px 24px rgba(64,52,42,.13);font-weight:700;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}.ds-btn-primary:hover{background:#22372f;transform:translateY(-2px)}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:3px solid rgba(155,81,68,.45);outline-offset:4px}"
+    },
+    {
+      "name": "Manuscript Input",
+      "kind": "input",
+      "refersTo": "input-manuscript",
+      "description": "出生資料的紙本下底線欄位。",
+      "html": "<label class=\"ds-field\">出生年份<input value=\"1994\" aria-label=\"出生年份\"></label>",
+      "css": ".ds-field{display:grid;gap:8px;color:#5e5b50;font:700 13px Noto Sans TC,sans-serif}.ds-field input{min-height:49px;padding:0 13px;color:#2b342f;background:rgba(255,252,242,.64);border:0;border-bottom:1px solid rgba(91,73,57,.32);border-radius:0;outline:none}.ds-field input:focus{border-color:#304a3e;box-shadow:0 2px 0 rgba(48,74,62,.35)}"
+    },
+    {
+      "name": "Seal",
+      "kind": "custom",
+      "description": "價格與章節節點使用的朱砂印記。",
+      "html": "<span class=\"ds-seal\">命</span>",
+      "css": ".ds-seal{display:grid;place-items:center;width:35px;height:35px;color:#f8ead7;background:#9b5144;border:1px solid rgba(85,46,38,.24);border-radius:2px;font:700 17px Noto Serif TC,serif;box-shadow:0 5px 14px rgba(91,54,42,.13)}"
+    },
+    {
+      "name": "Scroll Chapter",
+      "kind": "custom",
+      "description": "同一幅長卷中的服務章節。",
+      "html": "<section class=\"ds-chapter\"><b>壹</b><div><h3>確定性排盤</h3><p>歷史時區、經度修正、均時差、節氣與大運都由程式計算。</p></div></section>",
+      "css": ".ds-chapter{display:grid;grid-template-columns:60px 1fr;gap:12px;padding:40px 34px;color:#555248;background:#fbf5e7;border-right:1px solid rgba(91,73,57,.2)}.ds-chapter b{color:#9b5144;font:500 39px Noto Serif TC,serif}.ds-chapter h3{margin:2px 0 14px;font:500 24px Noto Serif TC,serif}.ds-chapter p{margin:0;color:#716d61;font:400 13px/1.85 Noto Sans TC,sans-serif}"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "description": "單行品牌與三個既有服務入口。",
+      "html": "<nav class=\"ds-nav\"><strong>藏易閣</strong><a href=\"#\">免費排盤</a><a href=\"#\">399 命書</a><a class=\"ds-nav-cta\" href=\"#\">真人解盤</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:30px;color:#554f45;font:600 12px Noto Sans TC,sans-serif}.ds-nav strong{margin-right:auto;color:#2b342f;font-family:Noto Serif TC,serif;letter-spacing:.24em}.ds-nav a{color:inherit;text-decoration:none}.ds-nav a:hover{color:#9b5144}.ds-nav-cta{min-height:44px;display:inline-flex;align-items:center;padding:10px 17px!important;color:#f8f1df!important;background:#304a3e;border-radius:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "文人案上的一冊命書",
+    "overview": "藏易閣首頁把網頁視為一冊在舊木案上展開的命書。使用者看見的不是科技儀表板，而是明亮、可閱讀、可保存的文化出版物；立體線裝書建立記憶，宣紙留白建立信任，朱砂只標出價格與關鍵節點。",
+    "keyCharacteristics": ["明亮宣紙與淡墨山水", "線裝書與舊木卷軸", "NT$399 為商業主焦點", "方正克制的操作元件"],
+    "rules": [
+      { "name": "The Cinnabar Seal Rule", "body": "朱砂只標記價格、印章與少數章節節點。", "section": "colors" },
+      { "name": "The Two-Voice Rule", "body": "宋體負責出版感，操作與長文維持黑體。", "section": "typography" },
+      { "name": "The Physical Depth Rule", "body": "只有紙張、書本、卷軸或操作狀態可以產生陰影。", "section": "elevation" }
+    ],
+    "dos": ["Do 讓真實線裝命書圖像承擔首屏主要重量。", "Do 使用宣紙留白與一個明確 CTA。", "Do 保持手機零橫向溢出與 44px 觸控目標。"],
+    "donts": ["Don't 使用黑色全屏、霓虹、外發光或玻璃擬態。", "Don't 使用神像、龍紋、法陣或廉價古風花邊。", "Don't 把每一段內容都包成圓角卡片。"]
+  }
+}

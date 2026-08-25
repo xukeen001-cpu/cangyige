@@ -1,6 +1,6 @@
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" id="site-footer">
       <div className="brand footer-brand">
         <span className="brand-mark">藏</span>
         <span><strong>藏易閣</strong><small>個人八字命書</small></span>

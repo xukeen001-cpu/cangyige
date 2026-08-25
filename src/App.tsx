@@ -68,21 +68,18 @@ function HomeBookSpotlight() {
   return (
     <section className="home-book-spotlight" id="top" aria-labelledby="home-book-title">
       <div className="home-book-copy">
-        <h1 id="home-book-title">《藏易閣<br />八字命書》</h1>
-        <p>不是把免費內容拉長，而是把命盤、大運、流年與人生時間軸整理成可閱讀、可保存的完整命書。</p>
-        <div className="product-price home-book-price"><strong>NT$399</strong><span>一次購買 · 網頁命書 · PDF 版型</span></div>
+        <h1 id="home-book-title">八字命書</h1>
+        <p className="home-book-value"><span>把你的命盤，</span><span>整理成一條真正看得懂的人生時間軸。</span></p>
+        <p className="home-book-detail">從命局核心、事業財運、感情關係，到大運與流年，整理成一份專屬於你的書面八字分析。</p>
+        <p className="home-book-scope">命局核心｜事業財運｜感情關係｜大運流年</p>
+        <div className="product-price home-book-price"><span>完整命書</span><strong>NT$399</strong></div>
         <div className="home-book-actions">
-          <a className="primary-button" href={PRODUCT_PATH}>解鎖 NT$399 完整八字命書 <span>→</span></a>
-          <a className="home-free-link" href="#birth-form">開始免費排盤</a>
+          <a className="primary-button" href={PRODUCT_PATH}>解鎖我的八字命書 <span>→</span></a>
         </div>
       </div>
-      <div className="home-book-object" aria-label="藏易閣八字命書封面示意">
-        <div className="book-cover home-book-cover">
-          <span>藏易閣</span>
-          <strong>八字<br />命書</strong>
-          <small>命盤 · 大運 · 流年 · 人生時間軸</small>
-        </div>
-      </div>
+      <figure className="home-book-object">
+        <img src="/visuals/zangyige-book-inkwash-v3.webp?v=inkwash-v3" width="1536" height="1024" alt="水墨山景前的藏易閣線裝八字命書" fetchPriority="high" />
+      </figure>
     </section>
   );
 }
@@ -91,20 +88,12 @@ function Hero() {
   return (
     <section className="hero" aria-labelledby="free-chart-title">
       <div className="hero-copy">
-        <span className="eyebrow"><i />準確排盤 · 近年回看 · 真人審核</span>
-        <h2 id="free-chart-title">免費查看你的八字、<br />大運與近年趨勢</h2>
-        <p>結合出生地點與真太陽時準確排盤。深度事業、財運、婚姻與未來年份分析，由真人老師親自審核。</p>
-        <div className="hero-actions">
-          <button className="primary-button" onClick={() => scrollToId("birth-form")}>開始免費排盤 <span>→</span></button>
-          <span className="privacy-inline">無需註冊 · 即時計算 · 不長期保存</span>
+        <h2 id="free-chart-title">先免費看懂你的<br />命盤重點</h2>
+        <p className="free-chart-intro"><span>輸入出生資料，先看看你的八字命盤、目前大運與近期流年趨勢。</span><span>先了解自己，再決定是否進一步解鎖完整命書。</span></p>
+        <div className="free-chart-bridge">
+          <h3>先識命盤，再讀命書</h3>
+          <p>免費看四柱、日主、目前大運與近期流年趨勢；完整命書再把命局、大運與生活選擇整理成有次序的篇章。</p>
         </div>
-      </div>
-      <div className="hero-visual" aria-label="四柱命盤示意">
-        <div className="hero-seal">命書</div>
-        <div className="pillar-demo pillar-demo-one"><small>年柱</small><strong>甲</strong><strong>戌</strong></div>
-        <div className="pillar-demo pillar-demo-two"><small>月柱</small><strong>己</strong><strong>巳</strong></div>
-        <div className="pillar-demo pillar-demo-three"><small>日柱</small><strong>庚</strong><strong>戌</strong></div>
-        <div className="pillar-demo pillar-demo-four"><small>時柱</small><strong>庚</strong><strong>辰</strong></div>
       </div>
     </section>
   );
@@ -241,7 +230,7 @@ function BookUpgradeSection({ ready, error, minor }: { ready: boolean; error: st
         {error && <small className="book-upgrade-error">{error}</small>}
       </div>
       {ready
-        ? <a className="primary-button" href={PRODUCT_PATH}>解鎖 NT$399 完整八字命書 <span>→</span></a>
+        ? <a className="primary-button" href={PRODUCT_PATH}>解鎖我的八字命書 <span>→</span></a>
         : <button className="primary-button" type="button" disabled>正在準備命盤…</button>}
     </section>
   );
@@ -307,10 +296,26 @@ function ConsultationSection({ chart, feedback, initialTopic, code }: { chart: B
 }
 
 function HowItWorks() {
+  const chapters = ["壹", "貳", "參"];
   return (
     <section className="how-section" id="how-it-works">
-      <div className="section-heading centered"><span className="section-kicker">服務邊界</span><h2>免費排盤建立基礎，真人判斷解決具體問題</h2></div>
-      <ol className="how-grid"><li><span>01</span><div><h3>確定性排盤</h3><p>歷史時區、經度修正、均時差、節氣與大運都由程式計算，不靠模型猜測。</p></div></li><li><span>02</span><div><h3>免費驗證</h3><p>先看命盤明顯特點、全部大運和過去五年，判斷內容是否與你的經歷相符。</p></div></li><li><span>03</span><div><h3>真人深度判斷</h3><p>具體月份、關鍵選擇、事業財運與婚姻問題，由真人老師結合實際情況審核。</p></div></li></ol>
+      <div className="section-heading centered"><span className="section-kicker">命書三章</span><h2>一份命書，把複雜命盤整理成可以慢慢讀懂的章節。</h2><p>依照你的命盤與人生階段，整理成真正有閱讀順序的書面分析。</p></div>
+      <div className="home-scroll-frame">
+        <ol className="how-grid"><li><span>{chapters[0]}</span><div><h3>看懂你的命局核心</h3><p>不是只看到一排八字，而是整理出這張命盤真正值得先注意的重點。</p></div></li><li><span>{chapters[1]}</span><div><h3>看懂接下來的人生節奏</h3><p>把大運與流年放進時間軸裡，理解不同階段的機會、壓力與轉折。</p></div></li><li><span>{chapters[2]}</span><div><h3>把分析帶回現實生活</h3><p>從事業、財富、感情與生活選擇，整理成更容易閱讀與實際參考的建議。</p></div></li></ol>
+      </div>
+    </section>
+  );
+}
+
+function HomeClosingCta() {
+  return (
+    <section className="home-closing-cta" id="home-closing" aria-labelledby="home-closing-title">
+      <div>
+        <span className="section-kicker">卷末 · 閱卷有時</span>
+        <h2 id="home-closing-title">把你的命盤，整理成一份可以保存的命書。</h2>
+        <strong>完整命書 NT$399</strong>
+        <a className="primary-button" href={PRODUCT_PATH}>解鎖我的八字命書 <span>→</span></a>
+      </div>
     </section>
   );
 }
@@ -370,8 +375,10 @@ function HomeApp() {
       <Header />
       <main>
         <HomeBookSpotlight />
-        <Hero />
-        <BirthChartForm onResult={handleResult} />
+        <div className="home-free-stage">
+          <Hero />
+          <BirthChartForm onResult={handleResult} submitLabel="免費排盤" />
+        </div>
         {chart && <div className="report-wrap" id="free-report">
           <ChartOverview chart={chart} />
           {analysisLoading && <div className="analysis-state"><span className="analysis-spinner" /><div><strong>正在按老師規則逐層判斷</strong><small>先定原局強弱與喜忌，再核對大運和每一年，不使用通用文案套結果。</small></div></div>}
@@ -386,7 +393,7 @@ function HomeApp() {
           {report && !consultationOpen && <ConsultationBridge minor={Boolean(report.lifeStage?.isMinor)} onOpen={() => handleService(topicsForAge(report.currentYear.age)[0])} />}
           {report && consultationOpen && <ConsultationSection chart={chart} feedback={feedback} initialTopic={serviceTopic} code={codeRef.current} />}
         </div>}
-        {!chart && <HowItWorks />}
+        {!chart && <><HowItWorks /><HomeClosingCta /></>}
       </main>
       <SiteFooter />
     </div>
