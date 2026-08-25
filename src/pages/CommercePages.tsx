@@ -238,7 +238,7 @@ function ProductProof({ chart }: { chart: SavedChartSummary | null }) {
     <section className="product-proof commerce-section" aria-labelledby="product-proof-title">
       <div className="product-proof-copy">
         <h2 id="product-proof-title">先看清楚會拿到什麼，再決定是否購買</h2>
-        <p>完整命書會使用你選中的命盤，整理成可閱讀、可再次開啟的專屬內容。免費版已說過的近年回看不會重複灌水。</p>
+        <p>完整命書會使用你選中的命盤，從命局核心、事業財運、感情關係到未來年份，整理成可閱讀、可再次開啟的專屬內容。</p>
         <dl className="product-trust-facts">
           <div><dt>價格</dt><dd>NT$399 一次購買</dd></div>
           <div><dt>對帳</dt><dd>每日 12:00、20:00</dd></div>
@@ -287,18 +287,21 @@ export function ProductPage() {
   return (
     <PageShell>
       <section className="commerce-hero product-hero">
-        <div>
-          <span className="eyebrow"><i />專屬命盤 · 四大深度部分 · 逐年詳批至下一步大運</span>
-          <h1>《藏易閣<br />八字命書》</h1>
-          <p>不是把免費內容拉長，而是把命盤、大運、流年與人生時間軸整理成可閱讀、可保存的完整命書。</p>
-          <div className="product-price"><strong>NT$399</strong><span>一次購買 · 網頁命書 · PDF 版型</span></div>
+        <div className="commerce-hero-copy">
+          <span className="commerce-seal-label">藏易閣 · 個人命書</span>
+          <h1>八字命書</h1>
+          <p className="product-hero-value">把你的命盤，整理成一條真正看得懂的人生時間軸。</p>
+          <p className="product-hero-detail">從命局核心、事業財運、感情關係，到大運與流年，整理成一份專屬於你的書面八字分析。</p>
+          <div className="product-price"><span>完整命書</span><strong>NT$399</strong></div>
           <div className="commerce-actions">
             <button className="primary-button" type="button" onClick={reviewPurchase}>{selectedChart ? "查看內容並確認命盤" : "查看內容並準備命盤"} <span>→</span></button>
             <a className="outline-link" href={REDEEM_PATH}>我已有兌換碼</a>
           </div>
           <small className="commerce-note">付款採人工銀行匯款，每日 12:00 與 20:00 統一對帳發碼。銀行帳號只由 LINE 官方帳號提供。</small>
         </div>
-        <div className="book-cover" aria-label="藏易閣八字命書封面示意"><span>藏易閣</span><strong>八字<br />命書</strong><small>命盤 · 大運 · 流年 · 人生時間軸</small></div>
+        <figure className="commerce-book-object">
+          <img src="/visuals/zangyige-book-inkwash-v3.webp?v=inkwash-v3" width="1536" height="1024" alt="水墨山景前的藏易閣線裝八字命書" fetchPriority="high" />
+        </figure>
       </section>
 
       <ProductProof chart={selectedChart} />
@@ -602,7 +605,7 @@ export function ConsultationLandingPage() {
   return (
     <PageShell>
       <section className="consultation-landing">
-        <div className="consultation-intro"><span className="eyebrow"><i />真人老師親自處理</span><h1>真人完整解盤</h1><div className="service-metric"><strong>45 分鐘</strong><strong>NT$3,600</strong></div><p>聚焦你的實際問題，不是再生成一份更長的 AI 報告。可處理事業、財運、感情、婚姻、特定年份、大運與重要選擇。</p><a href="/#birth-form">還沒有命盤？先免費排盤 →</a></div>
+        <div className="consultation-intro"><span className="commerce-seal-label">藏易閣 · 真人服務</span><h1>真人完整解盤</h1><div className="service-metric"><strong>45 分鐘</strong><strong>NT$3,600</strong></div><p>真人老師結合你的命盤與實際問題，聚焦事業、財運、感情、婚姻、特定年份、大運與重要選擇，陪你把真正需要決定的事情說清楚。</p><a href="/#birth-form">還沒有命盤？先免費排盤 →</a></div>
         <form className="appointment-card" onSubmit={submit}>
           <h2>先整理你最想問的事</h2>
           <label>諮詢主題<select value={topic} onChange={(event) => setTopic(event.target.value)}><option>事業與財運</option><option>感情與婚姻</option><option>流年與重要年份</option><option>大運與人生方向</option><option>其他具體問題</option></select></label>
