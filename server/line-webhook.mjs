@@ -80,8 +80,8 @@ function isBookPurchaseRequest(text) {
   return /我要購買[\s\S]*(?:NT\$?\s*399|399)[\s\S]*(?:匯款|付款)|(?:NT\$?\s*399|399)[\s\S]*人工匯款說明/i.test(text);
 }
 
-function isConsultationPurchaseRequest(text) {
-  return /真人完整解盤|45\s*分鐘[\s\S]*(?:NT\$?\s*3[,]?600|3600)|(?:NT\$?\s*3[,]?600|3600)[\s\S]*(?:預約|真人|解盤)/i.test(text);
+function isConsultationSupportRequest(text) {
+  return /藏易閣真人解盤／真人客服|請真人客服接續確認服務內容|真人完整解盤|45\s*分鐘[\s\S]*(?:NT\$?\s*3[,]?600|3600)/i.test(text);
 }
 
 function bookPaymentMessage() {
@@ -103,21 +103,12 @@ function bookPaymentMessage() {
   ].join("\n"));
 }
 
-function consultationPaymentMessage() {
+function consultationWaitMessage() {
   return textMessage([
-    "《藏易閣 真人完整解盤》付款與預約資訊",
+    "已收到您的真人解盤需求。",
     "",
-    "服務：45 分鐘真人解盤",
-    "費用：NT$3,600",
-    `銀行：${PAYMENT_BANK}`,
-    `帳號：${PAYMENT_ACCOUNT}`,
-    "",
-    "完成匯款後，請直接回傳：",
-    "🔹 匯款帳號末五碼：",
-    "🔹 匯款時間（例如 8/24 14:00）：",
-    "🔹 匯款金額：3600",
-    "",
-    "客服核對後會與您確認可預約時段。提醒您：轉帳前請再次確認帳號與金額正確。",
+    "真人客服會接續確認您的問題、服務內容、費用與可預約時段，請稍候。",
+    "確認完成後，客服會再提供應匯金額與付款方式。",
   ].join("\n"));
 }
 
@@ -177,9 +168,9 @@ async function handleEvent(event, request, env) {
     if (userId) await setLineConversationMode(env, userId, "human", "book_payment_requested");
     return replyLine(env, event.replyToken, [bookPaymentMessage()]);
   }
-  if (event.type === "message" && event.message?.type === "text" && isConsultationPurchaseRequest(incomingText)) {
-    if (userId) await setLineConversationMode(env, userId, "human", "consultation_payment_requested");
-    return replyLine(env, event.replyToken, [consultationPaymentMessage()]);
+  if (event.type === "message" && event.message?.type === "text" && isConsultationSupportRequest(incomingText)) {
+    if (userId) await setLineConversationMode(env, userId, "human", "consultation_support_requested");
+    return replyLine(env, event.replyToken, [consultationWaitMessage()]);
   }
 
   if (wantsHuman && userId) {

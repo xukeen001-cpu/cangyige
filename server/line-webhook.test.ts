@@ -133,24 +133,25 @@ describe("LINE Messaging API Webhook", () => {
     expect(payload.messages[0].text).not.toContain("/product");
   });
 
-  it("網站送出的真人解盤預約訊息立即回覆 3,600 元匯款資料", async () => {
+  it("網站送出的真人解盤預約訊息先由系統確認收到，再交真人客服報價", async () => {
     await handleLineWebhook(await webhookRequest([{
       type: "message",
       replyToken: "reply-consultation-payment",
       source: { type: "user", userId: "U-consultation-payment" },
       message: {
         type: "text",
-        text: "【藏易閣真人完整解盤】\n服務：45 分鐘／NT$3,600\n請客服協助確認付款與可預約時間。",
+        text: "【藏易閣真人解盤／真人客服】\n預約代號：ZY-BOOKING\n諮詢主題：事業與財運\n請真人客服接續確認服務內容、費用與可預約時段。",
       },
     }]), env);
 
     expect(fetch).toHaveBeenCalledTimes(1);
     const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
     const payload = JSON.parse(String(init.body));
-    expect(payload.messages[0].text).toContain("中國信託（822）");
-    expect(payload.messages[0].text).toContain("772540186945");
-    expect(payload.messages[0].text).toContain("費用：NT$3,600");
-    expect(payload.messages[0].text).toContain("確認可預約時段");
+    expect(payload.messages[0].text).toContain("已收到您的真人解盤需求");
+    expect(payload.messages[0].text).toContain("真人客服會接續確認");
+    expect(payload.messages[0].text).toContain("應匯金額與付款方式");
+    expect(payload.messages[0].text).not.toContain("772540186945");
+    expect(payload.messages[0].text).not.toContain("NT$3,600");
   });
 
   it("兌換碼求助仍只轉真人，不重複發送 Webhook 等待訊息", async () => {

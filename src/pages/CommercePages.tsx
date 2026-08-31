@@ -614,7 +614,7 @@ export function ConsultationLandingPage() {
       const response = await fetch("/api/appointments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic, questions, preferredSlots }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "預約資料建立失敗。");
-      const summary = `【藏易閣真人完整解盤】\n預約代號：${payload.id}\n服務：45 分鐘／NT$3,600\n主題：${topic}\n問題：${questions}\n希望時段：${preferredSlots}\n\n請客服協助確認付款與可預約時間。`;
+      const summary = `【藏易閣真人解盤／真人客服】\n預約代號：${payload.id}\n諮詢主題：${topic}\n問題：${questions}\n希望時段：${preferredSlots}\n\n請真人客服接續確認服務內容、費用與可預約時段。`;
       setResult({ id: payload.id, summary });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "預約資料建立失敗。");
@@ -635,7 +635,7 @@ export function ConsultationLandingPage() {
           <label className="consent-row"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>我同意送出上述最少必要資料，供藏易閣確認付款與預約。</span></label>
           {error && <p className="form-error" role="alert">{error}</p>}
           {!result && <button className="primary-button full-button" disabled={submitting || !questions.trim() || !preferredSlots.trim()}>{submitting ? "正在建立預約資料…" : "整理預約資料"}</button>}
-          {result && <div className="appointment-success"><strong>預約資料已建立：{result.id}</strong><p>下一步請把整理好的內容傳給藏易閣 LINE，由客服確認付款與時段。</p><button type="button" className="primary-button full-button" onClick={() => openLine(result.summary)}>複製資料並前往 LINE <span>→</span></button></div>}
+          {result && <div className="appointment-success"><strong>預約資料已建立：{result.id}</strong><p>下一步請把整理好的預約內容傳給藏易閣 LINE。系統確認收到後，真人客服會接續說明費用、付款方式與可預約時段。</p><button type="button" className="primary-button full-button" onClick={() => openLine(result.summary)}>傳送預約資料並等待真人客服 <span>→</span></button></div>}
           <small>不會保存完整命盤或聊天內容；只有你主動送出後才保存本次主題、問題與希望時段。</small>
         </form>
       </section>
