@@ -107,13 +107,17 @@ describe("可安裝 PWA", () => {
     expect(footerSource).toContain("© 2026 藏易閣 All Rights Reserved.");
   });
 
-  it("LINE 購買保留手動備援，完成命盤後會接到兌換碼欄位", () => {
+  it("LINE 購買使用圖文選單相同關鍵字，完成命盤後會接到兌換碼欄位", () => {
     expect(commerceSource).toContain("開啟 LINE 取得匯款資料");
-    expect(commerceSource).toContain('BOOK_PAYMENT_KEYWORD = "兌換碼客服"');
+    expect(commerceSource).toContain('BOOK_PAYMENT_KEYWORD = "兌換碼／真人客服"');
+    expect(commerceSource).not.toContain('BOOK_PAYMENT_KEYWORD = "兌換真人客服"');
+    expect(commerceSource).not.toContain('BOOK_PAYMENT_KEYWORD = "兌換碼客服"');
     expect(commerceSource).toContain("lineMessageUrl(BOOK_PAYMENT_KEYWORD)");
     expect(commerceSource).toContain('id="redeem-code-panel"');
     expect(commerceSource).toContain("redeemPanelRef.current?.scrollIntoView");
     expect(commerceSource).toContain("redeemInputRef.current?.focus");
+    expect(commerceSource).toContain("RedeemChartPicker");
+    expect(commerceSource).not.toContain("多份命盤，分開管理");
   });
 
   it("提供三個正式政策路由，退款條件清楚保留產品確認", () => {

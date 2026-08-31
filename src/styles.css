@@ -1806,10 +1806,16 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 
 .commerce-shell .commerce-section,
 .commerce-shell .redeem-layout,
+.commerce-shell .redeem-simple-layout,
 .commerce-shell .consultation-landing,
 .commerce-shell .book-workspace {
   width: min(1180px, calc(100% - 40px));
   margin-inline: auto;
+}
+.commerce-shell .redeem-simple-layout {
+  width: min(760px, calc(100% - 40px));
+  min-height: 720px;
+  padding: clamp(72px, 8vw, 112px) 0 120px;
 }
 .commerce-shell .commerce-section { padding: clamp(76px, 8vw, 112px) 0; }
 .commerce-shell .product-proof { padding-top: clamp(90px, 9vw, 124px); }
@@ -1966,6 +1972,69 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   font-weight: 500;
   letter-spacing: -.035em;
 }
+.commerce-shell .redeem-simple-layout .redeem-flow-column { gap: 20px; }
+.commerce-shell .redeem-chart-picker {
+  display: grid;
+  gap: 18px;
+  padding: clamp(22px, 4vw, 32px);
+  color: var(--inkwash-ink);
+  background: rgba(251, 245, 231, .94);
+  border: 1px solid var(--inkwash-line);
+  box-shadow: 0 20px 42px rgba(71, 57, 43, .12);
+}
+.commerce-shell .redeem-block-heading { display: flex; gap: 14px; align-items: flex-start; }
+.commerce-shell .redeem-block-heading > span {
+  display: grid;
+  flex: 0 0 42px;
+  place-items: center;
+  min-height: 28px;
+  padding: 4px 7px;
+  color: #f8ead7;
+  background: var(--inkwash-cinnabar);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .06em;
+}
+.commerce-shell .redeem-block-heading h2 { margin: 0; color: var(--inkwash-ink); font-size: clamp(20px, 4vw, 26px); font-weight: 500; }
+.commerce-shell .redeem-block-heading p { margin: 4px 0 0; color: var(--inkwash-muted); font-size: 12px; }
+.commerce-shell .redeem-chart-select { display: grid; gap: 8px; color: #5a5e55; font-size: 12px; font-weight: 800; }
+.commerce-shell .redeem-chart-select select {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 42px 0 14px;
+  color: var(--inkwash-ink);
+  background: rgba(255, 252, 242, .82);
+  border: 1px solid rgba(91, 73, 57, .28);
+  border-radius: 0;
+  font-size: 14px;
+}
+.commerce-shell .redeem-chart-summary {
+  display: grid;
+  gap: 7px;
+  padding: 16px;
+  background: rgba(91, 111, 92, .1);
+  border-left: 3px solid var(--inkwash-green);
+}
+.commerce-shell .redeem-chart-summary .chart-status { justify-self: start; }
+.commerce-shell .redeem-chart-summary strong { color: var(--inkwash-ink); font-size: 14px; }
+.commerce-shell .redeem-chart-summary small { overflow-wrap: anywhere; color: var(--inkwash-muted); line-height: 1.65; }
+.commerce-shell .redeem-chart-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.commerce-shell .redeem-chart-actions button { min-height: 44px; }
+.commerce-shell .redeem-card .redeem-block-heading { margin-bottom: 2px; }
+.commerce-shell .unlocked-summary > div { flex: 1; }
+.commerce-shell .unlocked-summary .primary-button { margin-top: 14px; }
+.commerce-shell .redeem-line-help {
+  display: grid;
+  gap: 18px;
+  align-items: center;
+  padding: 22px 0;
+  border-block: 1px solid var(--inkwash-line);
+}
+.commerce-shell .redeem-line-help div { display: grid; gap: 4px; }
+.commerce-shell .redeem-line-help div > span { color: var(--inkwash-cinnabar); font-size: 11px; font-weight: 900; letter-spacing: .06em; }
+.commerce-shell .redeem-line-help strong { color: var(--inkwash-ink); font: 500 21px/1.45 "Noto Serif TC", serif; }
+.commerce-shell .redeem-line-help p { margin: 0; color: var(--inkwash-muted); font-size: 12px; line-height: 1.7; }
+.commerce-shell .redeem-line-help .primary-button { justify-content: center; text-align: center; }
 .commerce-shell .redeem-steps {
   background: var(--inkwash-line);
   border-color: var(--inkwash-line);
@@ -2171,6 +2240,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .commerce-book-object img { object-position: 52% center; }
   .commerce-shell .commerce-section,
   .commerce-shell .redeem-layout,
+  .commerce-shell .redeem-simple-layout,
   .commerce-shell .consultation-landing,
   .commerce-shell .book-workspace { width: calc(100% - 32px); }
   .commerce-shell .product-proof { padding-top: 76px; }
@@ -2185,6 +2255,10 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .commerce-shell .chart-confirmation-actions { grid-template-columns: 1fr; }
   .commerce-shell .redeem-steps { grid-template-columns: 1fr; }
   .commerce-shell .redeem-steps li { min-height: 76px; padding: 14px 8px; }
+  .commerce-shell .redeem-chart-picker { padding: 22px 16px; }
+  .commerce-shell .redeem-chart-actions { display: grid; grid-template-columns: 1fr; }
+  .commerce-shell .redeem-chart-actions button,
+  .commerce-shell .redeem-line-help .primary-button { width: 100%; }
   .commerce-shell .service-metric { align-items: flex-start; flex-direction: column; gap: 8px; }
   .commerce-shell .workspace-actions { grid-template-columns: 1fr; }
   .commerce-shell .workspace-actions button { width: 100%; min-height: 48px; }

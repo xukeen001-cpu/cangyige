@@ -15,7 +15,7 @@
 3. 真人解盤：`https://bazi-mingshu-app.xukeen001.chatgpt.site/consultation`
 4. 影音頻道：送出文字 `影音頻道`，由 Webhook 回覆預留說明
 5. 蝦皮商城：`https://shopee.tw/shop/955564906`
-6. 兌換碼／客服：送出文字 `兌換碼客服`。此文字必須與 LINE Official Account Manager 的關鍵字完全一致，由後台自動回覆 QR Code、銀行帳號與匯款說明；Webhook 只切換為真人處理，不重複發送第二份訊息。
+6. 兌換碼／客服：送出文字 `兌換碼／真人客服`。此文字必須與 LINE Official Account Manager 的關鍵字完全一致，由後台自動回覆 QR Code、銀行帳號與匯款說明；Webhook 只切換為真人處理，不重複發送第二份訊息。
 
 圖片：`public/line-rich-menu.png`（2500 × 1686 PNG）
 

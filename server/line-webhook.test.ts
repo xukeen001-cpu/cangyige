@@ -93,9 +93,8 @@ describe("LINE Messaging API Webhook", () => {
     }
   });
 
-  it("兌換碼／客服按鈕只切換真人，不再重複發送 Webhook 等待訊息", async () => {
+  it("兌換碼／真人客服按鈕只切換真人，不再重複發送 Webhook 等待訊息", async () => {
     for (const event of [
-      { type: "message", replyToken: "reply-auto-payment", source: { type: "user", userId: "U-auto-payment" }, message: { type: "text", text: "兌換碼客服" } },
       { type: "message", replyToken: "reply-code", source: { type: "user", userId: "U-code" }, message: { type: "text", text: "兌換碼／真人客服" } },
       { type: "postback", replyToken: "reply-support", source: { type: "user", userId: "U-support" }, postback: { data: "action=support" } },
     ]) {

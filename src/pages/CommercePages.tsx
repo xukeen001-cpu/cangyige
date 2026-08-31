@@ -14,7 +14,7 @@ import {
 import { createReportPdfDownload } from "../lib/report-pdf";
 
 const LINE_CHAT_URL = "https://line.me/R/oaMessage/%40445vswqi/?";
-const BOOK_PAYMENT_KEYWORD = "兌換碼客服";
+const BOOK_PAYMENT_KEYWORD = "兌換碼／真人客服";
 const LEGACY_REPORT_TOKEN_KEY = "zangyige-book-session";
 const REPORT_TOKEN_LIBRARY_KEY = "zangyige-book-session-library-v2";
 const PRODUCT_PATH = "/product?v=flow-20260811";
@@ -228,6 +228,36 @@ function ChartConfirmation({ chart, status, onAdd, onDelete, children }: { chart
         <button className="chart-delete-action" type="button" onClick={onDelete}>刪除此命盤</button>
       </div>
     </div>
+  );
+}
+
+function RedeemChartPicker({ entries, selectedToken, onSelect, onAdd, onDelete }: { entries: SavedChartEntry[]; selectedToken: string; onSelect: (token: string) => void; onAdd: () => void; onDelete: (entry: SavedChartEntry) => void }) {
+  const selected = entries.find((entry) => entry.token === selectedToken) || entries[0];
+  if (!selected) return null;
+  const unlockedCount = entries.filter((entry) => entry.entitlement.status === "unlocked").length;
+  return (
+    <section className="redeem-chart-picker" aria-labelledby="redeem-chart-picker-title">
+      <div className="redeem-block-heading">
+        <span>步驟 1</span>
+        <div><h2 id="redeem-chart-picker-title">選擇這次要使用的命盤</h2><p>{entries.length} 份命盤 · {unlockedCount} 份已解鎖</p></div>
+      </div>
+      <label className="redeem-chart-select">目前命盤
+        <select value={selected.token} onChange={(event) => onSelect(event.target.value)}>
+          {entries.map((entry, index) => <option key={entry.chart.id} value={entry.token}>
+            {entry.chart.displayName || `命盤 ${index + 1}`} · {entry.chart.birthDate.replaceAll("-", "/")} · {entry.entitlement.status === "unlocked" ? "已解鎖" : "待兌換"}
+          </option>)}
+        </select>
+      </label>
+      <div className="redeem-chart-summary">
+        <span className={`chart-status ${selected.entitlement.status === "unlocked" ? "is-unlocked" : "is-locked"}`}>{selected.entitlement.status === "unlocked" ? "已解鎖命書" : "尚未解鎖"}</span>
+        <strong>{selected.chart.birthDate.replaceAll("-", "/")} · {selected.chart.birthTime} · {selected.chart.gender === "male" ? "男" : "女"}</strong>
+        <small>{selected.chart.birthLocation} · {selected.chart.yearPillar}　{selected.chart.monthPillar}　{selected.chart.dayPillar}　{selected.chart.hourPillar}</small>
+      </div>
+      <div className="redeem-chart-actions">
+        <button className="outline-button" type="button" onClick={onAdd}>新增另一份命盤</button>
+        <button className="chart-delete-action" type="button" onClick={() => onDelete(selected)}>刪除此命盤</button>
+      </div>
+    </section>
   );
 }
 
@@ -513,11 +543,14 @@ export function RedeemPage() {
   const selectForRedeem = (token: string) => {
     const entry = saved.entries.find((item) => item.token === token);
     saved.select(token);
+    setCode("");
+    setMessage("");
     setNextStepNotice("");
     setAdvanceToCode(entry?.entitlement.status === "locked");
   };
 
   const createForRedeem = async (result: BaziResult, metadata?: { chartName: string }) => {
+    setMessage("");
     setNextStepNotice("");
     await saved.create(result, metadata);
     setAdvanceToCode(true);
@@ -525,51 +558,38 @@ export function RedeemPage() {
 
   if (session) return <PageShell><BookWorkspace session={session} onClose={() => { setSession(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} /></PageShell>;
 
-  const stepOneComplete = Boolean(selected && !saved.adding);
-  const stepTwoComplete = Boolean(stepOneComplete && unlocked);
-
   return (
     <PageShell>
-      <section className="redeem-layout">
-        <aside className="redeem-copy"><h2>多份命盤，分開管理</h2><p>你可以保存自己、家人或朋友的多份命盤。每一份都會各自顯示是否已解鎖。</p><ul><li>一個兌換碼只綁定選中的一份命盤</li><li>尚未解鎖的命盤可繼續兌換</li><li>已解鎖命書可從清單再次開啟</li></ul></aside>
+      <section className="redeem-simple-layout">
         <div className="redeem-flow-column">
-          <header className="redeem-flow-heading"><span>我的 NT$399 八字命書</span><h1>選擇命盤，輸入兌換碼</h1><p>手上已有兌換碼時，照下方兩步即可完成。沒有命盤時，先輸入一次出生資料。</p></header>
-          <ol className="redeem-steps" aria-label="兌換流程">
-            <li className={stepOneComplete ? "is-complete" : "is-active"}><span>1</span><div><strong>選擇或建立命盤</strong><small>{stepOneComplete ? "已選好這次要解鎖的命盤" : "先從清單選擇，或新增一份命盤"}</small></div></li>
-            <li className={stepTwoComplete ? "is-complete" : stepOneComplete ? "is-active" : "is-locked"}><span>2</span><div><strong>輸入兌換碼</strong><small>{stepTwoComplete ? "這份命盤已完成解鎖" : stepOneComplete ? "兌換碼欄位已可使用" : "完成步驟 1 後即可輸入"}</small></div></li>
-          </ol>
+          <header className="redeem-flow-heading"><span>我的 NT$399 八字命書</span><h1>選好命盤，輸入兌換碼</h1><p>已有命盤時，不必重填出生資料。選一份命盤並輸入兌換碼，就能直接解鎖。</p></header>
           {saved.loading && <div className="chart-gate-loading"><span className="analysis-spinner" /><strong>正在讀取命盤與兌換狀態…</strong></div>}
-          {!saved.loading && saved.entries.length > 0 && <ChartLibrarySelector entries={saved.entries} selectedToken={selected?.token || ""} onSelect={selectForRedeem} onAdd={saved.add} onDelete={saved.remove} />}
+          {!saved.loading && saved.entries.length > 0 && !saved.adding && <RedeemChartPicker entries={saved.entries} selectedToken={selected?.token || ""} onSelect={selectForRedeem} onAdd={saved.add} onDelete={saved.remove} />}
           {!saved.loading && saved.adding && <div className="chart-add-panel"><BirthChartForm
             compact
             sectionId="book-birth-form"
             resultScrollId=""
             kicker={saved.entries.length ? "新增命盤" : "尚未找到命盤"}
             title={saved.entries.length ? "建立另一份命盤" : "請先輸入出生資料"}
-            description="新命盤會加入清單，不會覆蓋原本已兌換或尚未兌換的命盤。"
-            submitLabel="排盤並加入命盤清單"
+            description="輸入一次出生資料，完成後會自動進入兌換碼欄位。"
+            submitLabel="建立命盤並繼續兌換"
             onResult={createForRedeem}
           />{saved.entries.length > 0 && <button className="support-link" type="button" onClick={saved.cancelAdd}>取消新增，回到命盤清單</button>}</div>}
-          {!saved.loading && selected && !saved.adding && <ChartConfirmation chart={selected.chart} status={selected.entitlement.status} onAdd={saved.add} onDelete={() => saved.remove(selected)}>
-            {unlocked && <button className="primary-button" type="button" disabled={status === "loading"} onClick={() => openReport(selected)}>{status === "loading" ? "正在開啟命書…" : "查看這份已解鎖命書"} <span>→</span></button>}
-          </ChartConfirmation>}
           {saved.error && <p className="form-error" role="alert">{saved.error}</p>}
           {saved.notice && <p className="chart-delete-notice" role="status">{saved.notice}</p>}
           {nextStepNotice && <p className="redeem-next-notice" role="status" aria-live="polite">{nextStepNotice}</p>}
-          {!saved.loading && (!selected || saved.adding) && <div className="redeem-card redeem-card-locked" aria-label="兌換碼輸入尚未開放">
-            <label>兌換碼<input disabled placeholder="ZY-XXXX-XXXX-XXXX-XXXX" /></label>
-            <button className="primary-button full-button" type="button" disabled>完成步驟 1 後即可輸入</button>
-            <small>先完成上方出生資料或從命盤清單選擇一份命盤，兌換碼不會被提前使用。</small>
-          </div>}
           {selected && !saved.adding && !unlocked && <form className="redeem-card" id="redeem-code-panel" ref={redeemPanelRef} onSubmit={redeem}>
-            <div className="redeem-selected-note"><span>即將解鎖</span><strong>{selected.chart.birthDate.replaceAll("-", "/")} · {selected.chart.gender === "male" ? "男" : "女"} · {selected.chart.birthLocation}</strong><small>兌換後無法改綁其他命盤，請先確認選擇正確。</small></div>
-            <label>兌換碼<input ref={redeemInputRef} autoCapitalize="characters" autoComplete="off" placeholder="ZY-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} /></label>
+            <div className="redeem-block-heading"><span>步驟 2</span><div><h2>輸入兌換碼</h2><p>兌換後會綁定上方選中的命盤。</p></div></div>
+            <label>兌換碼<input ref={redeemInputRef} autoCapitalize="characters" autoComplete="off" enterKeyHint="done" placeholder="ZY-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} /></label>
             {message && <p className="form-error" role="alert">{message}</p>}
-            <button className="primary-button full-button" disabled={status === "loading" || !code.trim()}>{status === "loading" ? "正在驗證並產生命書…" : "兌換並產生完整命書"}</button>
-            <button className="support-link" type="button" onClick={() => openLine("兌換碼／真人客服：我的《藏易閣 八字命書》兌換碼需要協助。")}>兌換碼有問題？開啟 LINE 真人客服</button>
+            <button className="primary-button full-button" disabled={status === "loading" || !code.trim()}>{status === "loading" ? "正在驗證並產生命書…" : "立即兌換並開啟命書"}</button>
           </form>}
-          {selected && !saved.adding && unlocked && <div className="unlocked-summary"><span>✓</span><div><strong>這份命盤已完成兌換</strong><p>兌換時間：{selected.entitlement.redeemedAt?.slice(0, 10) || "已記錄"}。不需要再次輸入兌換碼。</p></div></div>}
+          {selected && !saved.adding && unlocked && <div className="unlocked-summary"><span>✓</span><div><strong>這份命盤已完成兌換</strong><p>兌換時間：{selected.entitlement.redeemedAt?.slice(0, 10) || "已記錄"}。可以直接開啟，不需要再次輸入兌換碼。</p><button className="primary-button" type="button" disabled={status === "loading"} onClick={() => openReport(selected)}>{status === "loading" ? "正在開啟命書…" : "開啟完整命書"} <span>→</span></button></div></div>}
           {message && unlocked && <p className="form-error" role="alert">{message}</p>}
+          <section className="redeem-line-help" aria-label="取得兌換碼或真人協助">
+            <div><span>還沒有兌換碼或需要協助？</span><strong>直接聯絡 LINE 真人客服</strong><p>按下按鈕後，LINE 會帶入圖文選單使用的相同關鍵字；進入 LINE 後請按送出。</p></div>
+            <a className="primary-button" href={lineMessageUrl(BOOK_PAYMENT_KEYWORD)} target="_blank" rel="noopener noreferrer" onClick={() => void copyText(BOOK_PAYMENT_KEYWORD)}>開啟 LINE「{BOOK_PAYMENT_KEYWORD}」 <span>→</span></a>
+          </section>
         </div>
       </section>
     </PageShell>

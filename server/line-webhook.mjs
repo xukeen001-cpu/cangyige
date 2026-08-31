@@ -2,7 +2,7 @@ import { getLineConversationMode, setLineConversationMode } from "./stage-one-da
 
 const MAX_BODY_BYTES = 512_000;
 const HUMAN_KEYWORDS = [
-  "真人客服", "人工客服", "聯絡真人", "真人老師", "客服協助", "客服",
+  "兌換碼／真人客服", "真人客服", "人工客服", "聯絡真人", "真人老師", "客服協助", "客服",
   "兌換碼", "兌換問題", "付款確認", "我要購買", "購買命書", "人工匯款", "我已匯款", "末五碼",
 ];
 const BOT_KEYWORDS = ["恢復自動服務", "恢復機器人"];
