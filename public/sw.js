@@ -1,4 +1,4 @@
-const CACHE_NAME = "bazi-mingshu-shell-v2";
+const CACHE_NAME = "bazi-mingshu-shell-v3";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/app-icon.svg", "/app-icon-maskable.svg"];
 
 self.addEventListener("install", (event) => {
@@ -19,6 +19,11 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(

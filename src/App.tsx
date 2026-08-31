@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import type { BaziResult } from "./lib/bazi/types";
 import { buildConsultationSummary } from "./lib/report/consultation";
 import { requestPrivateReport } from "./lib/report/api";
-import type { CurrentYearSummary, FeedbackValue, LuckOutlook, PrivateReport, PublicFeature, YearReview } from "./lib/report/types";
+import type { FeedbackValue, PrivateReport, ReportPoint, StandardizedFeature, YearReview } from "./lib/report/types";
 import InstallAppButton from "./components/InstallAppButton";
 import { BirthChartForm } from "./components/BirthChartForm";
 import { SiteFooter } from "./components/SiteFooter";
-import { saveCurrentChart } from "./lib/chart-session";
+import { saveCurrentChart, setSavedChartDisplayName } from "./lib/chart-session";
 import { ConsultationLandingPage, ProductPage, RedeemPage } from "./pages/CommercePages";
 import { AdminRedemptionsPage } from "./pages/AdminRedemptionsPage";
 import { PolicyPage } from "./pages/PolicyPages";
@@ -78,7 +78,7 @@ function HomeBookSpotlight() {
         </div>
       </div>
       <figure className="home-book-object">
-        <img src="/visuals/zangyige-book-inkwash-v3.webp?v=inkwash-v3" width="1536" height="1024" alt="水墨山景前的藏易閣線裝八字命書" fetchPriority="high" />
+        <img src="/visuals/zangyige-book-inkwash-v3.webp?v=inkwash-v3" width="1536" height="1024" alt="水墨山景前的藏易閣線裝八字命書" />
       </figure>
     </section>
   );
@@ -103,12 +103,24 @@ function PillarCard({ label, pillar, emphasis }: { label: string; pillar: string
   return <div className={`pillar-card ${emphasis ? "emphasis" : ""}`}><small>{label}</small><strong>{pillar[0]}</strong><span /> <strong>{pillar[1]}</strong>{emphasis && <em>日主</em>}</div>;
 }
 
-function ChartOverview({ chart }: { chart: BaziResult }) {
+function ChartOverview({ chart, chartName, onChartNameChange }: { chart: BaziResult; chartName: string; onChartNameChange: (value: string) => void }) {
   return (
     <>
-      <div className="report-status"><span>✓</span><div><strong>排盤計算已通過驗收標準</strong><small>1994 臺南固定命例與本次歷史時區、節氣時刻、真太陽時計算均已通過</small></div></div>
+      <div className="report-status"><span>✓</span><div><strong>命盤已完成校正與驗收</strong><small>出生地、歷史時區、節氣與真太陽時已納入排盤</small></div></div>
       <div className="chart-panel">
-        <div className="chart-header"><div><span className="section-kicker">你的命盤</span><h2>{chart.yearPillar} · {chart.monthPillar} · {chart.dayPillar} · {chart.hourPillar}</h2></div><span className="day-master-badge">日主 <strong>{chart.dayMaster}</strong></span></div>
+        <div className="chart-header"><div><span className="section-kicker">01</span><h2>命盤確認</h2></div><span className="day-master-badge">日元 <strong>{chart.dayMaster}</strong></span></div>
+        <label className="chart-name-editor">命盤名稱
+          <input maxLength={24} value={chartName} onChange={(event) => onChartNameChange(event.target.value)} onBlur={() => !chartName.trim() && onChartNameChange("命盤 1")} />
+          <small>僅供辨識命盤，不參與八字排盤與分析。</small>
+        </label>
+        <dl className="chart-confirmation-meta">
+          <div><dt>出生日期</dt><dd>{chart.input.birthDate}</dd></div>
+          <div><dt>出生時間</dt><dd>{chart.input.birthTime}</dd></div>
+          <div><dt>出生地</dt><dd>{chart.input.birthLocation}</dd></div>
+          <div><dt>時區</dt><dd>{chart.input.timezone}</dd></div>
+          <div><dt>校正後時間</dt><dd>{chart.trueSolarTime?.slice(0, 16).replace("T", " ") ?? "未採用真太陽時"}</dd></div>
+          <div><dt>目前大運</dt><dd>{chart.currentMajorLuck?.pillar ?? "尚未起運"}</dd></div>
+        </dl>
         <div className="pillars-grid">
           <PillarCard label="年柱" pillar={chart.yearPillar} />
           <PillarCard label="月柱" pillar={chart.monthPillar} />
@@ -137,61 +149,60 @@ function ChartOverview({ chart }: { chart: BaziResult }) {
   );
 }
 
-function FeatureSection({ features }: { features: PublicFeature[] }) {
+function CoreSection({ report }: { report: PrivateReport }) {
   return (
-    <section className="report-section">
-      <div className="section-heading feature-heading"><h2>命盤特點</h2></div>
-      <div className="feature-grid">{features.map((feature) => <article className="feature-card" key={`${feature.category}-${feature.title}`}><h3>{feature.title}</h3><p>{feature.body}</p></article>)}</div>
+    <section className="report-section free-core-section">
+      <div className="section-heading"><span className="section-kicker">02</span><h2>你的命局核心</h2><p>從日元、月令與整體結構，先看懂這張命盤的核心狀態。</p></div>
+      <article className="core-reading-card"><span>{report.core.structure_name}</span><h3>{report.core.title}</h3><p>{report.core.summary}</p><ul>{report.core.basis.map((item) => <li key={item}>{item}</li>)}</ul></article>
     </section>
   );
 }
 
-function distanceToNextLuck(chart: BaziResult) {
-  const current = chart.currentMajorLuck;
-  if (!current) return "尚未進入第一步大運";
-  const next = chart.majorLuckCycles[current.index];
-  if (!next) return "已進入命書所列最後一步大運";
-  const months = Math.max(0, Math.round((new Date(`${next.startDate}T00:00:00`).getTime() - Date.now()) / 2_629_746_000));
-  return `距離下一步 ${next.pillar} 大運約 ${Math.floor(months / 12)} 年 ${months % 12} 個月`;
-}
-
-function LuckTimeline({ chart, outlooks }: { chart: BaziResult; outlooks: LuckOutlook[] }) {
-  const [selected, setSelected] = useState(chart.currentMajorLuck?.index ?? 1);
-  const selectedCycle = chart.majorLuckCycles.find((cycle) => cycle.index === selected)!;
-  const selectedOutlook = outlooks.find((outlook) => outlook.index === selected);
+function FeatureSection({ features }: { features: StandardizedFeature[] }) {
   return (
-    <section className="report-section" id="luck-timeline">
-      <div className="section-heading split-heading"><div><span className="section-kicker">十年大運</span><h2>你的人生大環境時間軸</h2></div><div className="next-luck"><small>下一步變化</small><strong>{distanceToNextLuck(chart)}</strong></div></div>
-      <div className="luck-scroll" role="list" aria-label="全部大運">{chart.majorLuckCycles.map((cycle) => <button type="button" key={cycle.index} className={`luck-node ${cycle.isCurrent ? "current" : ""} ${selected === cycle.index ? "selected" : ""}`} onClick={() => setSelected(cycle.index)}><small>{cycle.startDate.slice(0, 4)}-${cycle.endDate.slice(0, 4)}</small><strong>{cycle.pillar}</strong><span>{cycle.isCurrent ? "當前大運" : `${Math.floor(cycle.startAge)}歲起`}</span></button>)}</div>
-      <div className="luck-brief"><span>{selectedCycle.pillar}</span><div><strong>{selectedCycle.startDate} 至 {selectedCycle.endDate}</strong><p>{selectedOutlook?.summary} 免費命書只顯示十年主軸，具體年份由真人老師繼續細看。</p></div></div>
+    <section className="report-section free-feature-section">
+      <div className="section-heading"><span className="section-kicker">03</span><h2>你的命局特色</h2></div>
+      <div className="feature-grid">{features.map((feature) => <article className="feature-card" key={feature.feature_id}><span>{feature.feature_type}</span><h3>{feature.display_name}</h3><p>{feature.free_summary}</p></article>)}</div>
     </section>
   );
+}
+
+function PointSection({ index, title, points, tone }: { index: string; title: string; points: ReportPoint[]; tone: "strength" | "risk" }) {
+  if (!points.length) return null;
+  return <section className={`report-section free-point-section ${tone}`}><div className="section-heading"><span className="section-kicker">{index}</span><h2>{title}</h2></div><div className="free-point-list">{points.map((point) => <article key={point.feature_id}><h3>{point.title}</h3><p>{point.summary}</p></article>)}</div></section>;
 }
 
 function PastReviews({ reviews, feedback, onFeedback }: { reviews: YearReview[]; feedback: Record<number, FeedbackValue>; onFeedback: (year: number, value: FeedbackValue) => void }) {
   if (!reviews.length) return (
-    <section className="report-section dark-section" id="past-review">
-      <div className="section-heading light"><span className="section-kicker">出生後事件驗證</span><h2>目前沒有出生後的完整年份可回看</h2><p>系統不會把出生前的年份拿來套用。等有完整成長年份後，再依當時實歲分析家庭、學習與適應狀態。</p></div>
+    <section className="report-section past-verification-section" id="past-review">
+      <div className="section-heading"><span className="section-kicker">07</span><h2>過往年份驗證</h2><p>目前沒有出生後的完整年份可回看；系統不會把出生前的年份拿來套用。</p></div>
     </section>
   );
   return (
-    <section className="report-section dark-section" id="past-review">
-      <div className="section-heading light"><span className="section-kicker">過去事件驗證</span><h2>回看出生後近年，依當年實歲核對</h2></div>
-      <div className="year-review-list">{reviews.map((review) => <article className="year-card" key={review.year}><div className="year-card-heading"><span><strong>{review.year}</strong><small>{review.pillar}年{typeof review.age === "number" ? ` · 滿 ${review.age} 歲` : ""}</small></span><em>{review.headline}</em></div>{review.lifeStage && <small className="year-life-stage">{review.lifeStage}</small>}<p className="year-direct">{review.summary}</p>{review.details.length > 0 && <ul>{review.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}<div className="feedback-row"><small>你的實際感受</small>{(["很符合", "部分符合", "不太符合"] as FeedbackValue[]).map((value) => <button type="button" className={feedback[review.year] === value ? "active" : ""} key={value} onClick={() => onFeedback(review.year, value)}>{value}</button>)}</div></article>)}</div>
+    <details className="report-section past-verification-section" id="past-review">
+      <summary><span className="section-kicker">07</span><span><strong>過往年份驗證</strong><small>用已經發生的事情，看看命盤判斷是否有對應。</small></span><em>展開查看</em></summary>
+      <div className="year-review-list">{reviews.map((review) => <article className="year-card" key={review.year}><div className="year-card-heading"><span><strong>{review.year}</strong><small>{review.pillar}年{typeof review.age === "number" ? ` · 滿 ${review.age} 歲` : ""}</small></span><em>{review.headline}</em></div>{review.lifeStage && <small className="year-life-stage">{review.lifeStage}</small>}<p className="year-direct">{review.summary}</p>{review.details.length > 0 && <ul>{review.details.slice(0, 1).map((detail) => <li key={detail}>{detail}</li>)}</ul>}<div className="feedback-row"><small>你的實際感受</small>{(["很符合", "部分符合", "不太符合"] as FeedbackValue[]).map((value) => <button type="button" className={feedback[review.year] === value ? "active" : ""} key={value} onClick={() => onFeedback(review.year, value)}>{value}</button>)}</div></article>)}</div>
+    </details>
+  );
+}
+
+function CurrentStage({ report }: { report: PrivateReport }) {
+  const { currentStage, currentYear } = report;
+  return (
+    <section className="report-section current-stage-section" id="current-year">
+      <div className="section-heading"><span className="section-kicker">06</span><h2>你目前的運勢階段</h2>{currentYear.lifeStage && <p>{currentYear.lifeStage}，內容已依今年實際年齡調整。</p>}</div>
+      <div className="stage-pair">
+        <article><small>目前大運</small><strong>{currentStage.major_luck?.pillar || "尚未起運"}</strong><span>{currentStage.major_luck ? `${currentStage.major_luck.start_date} 至 ${currentStage.major_luck.end_date}` : "先以原局與今年流年為主"}</span><p>{currentStage.major_luck?.summary}</p></article>
+        <article><small>{currentStage.annual_cycle.year} 流年</small><strong>{currentStage.annual_cycle.pillar}</strong><p>{currentStage.overall}</p></article>
+      </div>
+      <div className="current-themes"><h3>今年最值得注意</h3>{currentStage.themes.map((theme) => <article key={theme.id}><span>{theme.label}</span><h4>{theme.title}</h4><p>{theme.summary}</p></article>)}</div>
     </section>
   );
 }
 
-function CurrentYear({ summary }: { summary: CurrentYearSummary }) {
-  const minor = typeof summary.age === "number" && summary.age < 20;
-  return (
-    <section className="report-section current-year-section" id="current-year">
-      <div className="section-heading centered"><span className="section-kicker">{CURRENT_YEAR} · {summary.pillar}流年{typeof summary.age === "number" ? ` · 滿 ${summary.age} 歲` : ""}</span><h2>今年最值得留意的方向</h2>{summary.lifeStage && <p>{summary.lifeStage}，內容已按今年實際年齡調整。</p>}</div>
-      <div className="year-summary-main"><div className="annual-orb"><small>{CURRENT_YEAR}</small><strong>{summary.pillar[0]}</strong><span>{summary.pillar[1]}</span></div><p>{summary.trend}</p></div>
-      <div className="summary-cards"><article><small>今年會出現的機會</small><p>{summary.opportunity}</p></article><article><small>今年最容易出的問題</small><p>{summary.risk}</p></article><article><small>事情主要發生在</small><h3>{summary.attention}</h3></article></div>
-      <div className="free-boundary"><span>免費內容到這裡</span><p>{minor ? "免費命書提供今年的成長方向。具體如何調整學習、家庭陪伴、同儕相處與未來選擇，需要結合孩子的實際狀況進一步判斷。" : "免費命書提供整體趨勢。具體事情何時發生、會影響事業還是感情，以及應當如何選擇，需要結合你的實際情況進一步判斷。"}</p></div>
-    </section>
-  );
+function FollowUpSection({ report }: { report: PrivateReport }) {
+  if (!report.followUp.paid_available) return null;
+  return <section className="report-section follow-up-section"><div className="section-heading"><span className="section-kicker">08</span><h2>進一步看懂你的命盤</h2></div><blockquote>{report.followUp.question}</blockquote><p>{report.followUp.answer_promise}</p></section>;
 }
 
 async function copyText(text: string) {
@@ -217,14 +228,15 @@ function BookUpgradeSection({ ready, error, minor }: { ready: boolean; error: st
   return (
     <section className="book-upgrade-card" aria-labelledby="book-upgrade-title">
       <div>
-        <span className="section-kicker">完整八字命書</span>
-        <h2 id="book-upgrade-title">{minor ? "想把學習、家庭、同儕與未來成長年份完整看完？" : "想把事業、財運、感情與未來年份完整看完？"}</h2>
+        <span className="section-kicker">09</span>
+        <h2 id="book-upgrade-title">基礎命書 <em>NT$399</em></h2>
+        <h3>{minor ? "把命局、成長階段與目前大運整理成可保存的個人說明書" : "把命局、全部大運與目前人生階段整理成可保存的個人說明書"}</h3>
         <p>{ready
           ? "這份命盤已經準備完成。前往 NT$399 命書後會自動帶入，不需要再次填寫出生資料。"
           : "系統正在準備同一份命盤，完成後即可直接接續 NT$399 命書。"}</p>
         <ul className="book-upgrade-points">
-          <li>{minor ? "按實際年齡分析學習、家庭、同儕與成長年份" : "完整分析事業、財運、感情與人生時間軸"}</li>
-          <li>今年起逐年詳批至下一步大運</li>
+          <li>{minor ? "按實際年齡分析學習、家庭與同儕" : "分析事業、財務與感情等成人生活領域"}</li>
+          <li>全部大運總覽與目前大運逐年分析</li>
           <li>網頁閱讀，也可保存 PDF</li>
         </ul>
         {error && <small className="book-upgrade-error">{error}</small>}
@@ -240,7 +252,8 @@ function ConsultationBridge({ minor, onOpen }: { minor: boolean; onOpen: () => v
   return (
     <section className="consultation-bridge" aria-labelledby="consultation-bridge-title">
       <div>
-        <h2 id="consultation-bridge-title">{minor ? "需要老師結合孩子的現況判斷？" : "需要老師結合你的現況判斷？"}</h2>
+        <span className="section-kicker">10</span>
+        <h2 id="consultation-bridge-title">真人完整解盤</h2>
         <p>{minor ? "真人解讀適合討論學習安排、家庭陪伴與具體選擇。" : "真人解盤適合處理工作、感情或兩個選擇之間的具體問題。"}</p>
       </div>
       <button className="outline-button" type="button" onClick={onOpen}>查看真人解盤</button>
@@ -322,6 +335,8 @@ function HomeClosingCta() {
 
 function HomeApp() {
   const [chart, setChart] = useState<BaziResult | null>(null);
+  const [chartName, setChartName] = useState("命盤 1");
+  const [savedChartId, setSavedChartId] = useState("");
   const [chartSaved, setChartSaved] = useState(false);
   const [chartSaveError, setChartSaveError] = useState("");
   const [report, setReport] = useState<PrivateReport | null>(null);
@@ -332,8 +347,11 @@ function HomeApp() {
   const [consultationOpen, setConsultationOpen] = useState(false);
   const codeRef = useRef(customerCode());
 
-  const handleResult = async (result: BaziResult) => {
+  const handleResult = async (result: BaziResult, metadata?: { chartName: string }) => {
+    const nextChartName = metadata?.chartName.trim() || "命盤 1";
     setChart(result);
+    setChartName(nextChartName);
+    setSavedChartId("");
     setConsultationOpen(false);
     setServiceTopic("");
     setChartSaved(false);
@@ -346,14 +364,22 @@ function HomeApp() {
     codeRef.current = customerCode();
     sessionStorage.removeItem("bazi-mingshu-feedback");
     const [saved, analyzed] = await Promise.allSettled([
-      saveCurrentChart(result),
+      saveCurrentChart(result, nextChartName),
       requestPrivateReport(result),
     ]);
-    if (saved.status === "fulfilled") setChartSaved(true);
+    if (saved.status === "fulfilled") {
+      setChartSaved(true);
+      setSavedChartId(saved.value.id);
+    }
     else setChartSaveError(saved.reason instanceof Error ? saved.reason.message : "命盤暫時無法保存，請稍後重新排盤。");
     if (analyzed.status === "fulfilled") setReport(analyzed.value);
     else setAnalysisError(analyzed.reason instanceof Error ? analyzed.reason.message : "私人規則分析服務暫時不可用。");
     setAnalysisLoading(false);
+  };
+
+  const updateChartName = (value: string) => {
+    setChartName(value);
+    if (savedChartId) setSavedChartDisplayName(savedChartId, value);
   };
 
   const handleFeedback = (year: number, value: FeedbackValue) => {
@@ -380,14 +406,17 @@ function HomeApp() {
           <BirthChartForm onResult={handleResult} submitLabel="免費排盤" />
         </div>
         {chart && <div className="report-wrap" id="free-report">
-          <ChartOverview chart={chart} />
+          <ChartOverview chart={chart} chartName={chartName} onChartNameChange={updateChartName} />
           {analysisLoading && <div className="analysis-state"><span className="analysis-spinner" /><div><strong>正在按老師規則逐層判斷</strong><small>先定原局強弱與喜忌，再核對大運和每一年，不使用通用文案套結果。</small></div></div>}
           {analysisError && <div className="analysis-state error"><span>!</span><div><strong>後續命書已停止</strong><small>{analysisError} 排盤結果仍可查看，但不會用簡化模板代替老師規則。</small></div></div>}
           {report && <>
-            <FeatureSection features={report.features} />
-            <LuckTimeline chart={chart} outlooks={report.luckOutlooks} />
+            <CoreSection report={report} />
+            <FeatureSection features={report.selectedFeatures} />
+            <PointSection index="04" title="你的發展優勢" points={report.advantages} tone="strength" />
+            <PointSection index="05" title="你需要留意的地方" points={report.risks} tone="risk" />
+            <CurrentStage report={report} />
             <PastReviews reviews={report.pastReviews} feedback={feedback} onFeedback={handleFeedback} />
-            <CurrentYear summary={report.currentYear} />
+            <FollowUpSection report={report} />
           </>}
           <BookUpgradeSection ready={chartSaved} error={chartSaveError} minor={Boolean(report?.lifeStage?.isMinor)} />
           {report && !consultationOpen && <ConsultationBridge minor={Boolean(report.lifeStage?.isMinor)} onOpen={() => handleService(topicsForAge(report.currentYear.age)[0])} />}

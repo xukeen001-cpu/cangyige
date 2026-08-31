@@ -122,12 +122,12 @@ function useChartLibrary() {
       .finally(() => setLoading(false));
   }, []);
 
-  const create = async (result: BaziResult) => {
+  const create = async (result: BaziResult, metadata?: { chartName: string }) => {
     setLoading(true);
     setError("");
     setNotice("");
     try {
-      await saveCurrentChart(result);
+      await saveCurrentChart(result, metadata?.chartName);
       await refresh(currentChartToken());
       setAdding(false);
     } catch (cause) {
@@ -195,7 +195,7 @@ function ChartLibrarySelector({ entries, selectedToken, onSelect, onAdd, onDelet
           return <div key={entry.chart.id} className={`chart-library-item${selected ? " is-selected" : ""}`}>
             <button className="chart-library-select" type="button" role="tab" aria-selected={selected} onClick={() => onSelect(entry.token)}>
               <span className={`chart-status ${unlockedEntry ? "is-unlocked" : "is-locked"}`}>{unlockedEntry ? "已解鎖命書" : "尚未解鎖"}</span>
-              <strong>命盤 {index + 1} · {entry.chart.birthDate.replaceAll("-", "/")}</strong>
+              <strong>{entry.chart.displayName || `命盤 ${index + 1}`} · {entry.chart.birthDate.replaceAll("-", "/")}</strong>
               <span>{entry.chart.gender === "male" ? "男" : "女"} · {entry.chart.birthLocation} · {entry.chart.birthTime}</span>
               <small>{entry.chart.yearPillar}　{entry.chart.monthPillar}　{entry.chart.dayPillar}　{entry.chart.hourPillar}</small>
             </button>
@@ -212,6 +212,7 @@ function ChartConfirmation({ chart, status, onAdd, onDelete, children }: { chart
   return (
     <div className="chart-confirmation-card">
       <div className="chart-ready-heading"><span>✓</span><div><strong>目前選擇的命盤</strong><small>{status === "unlocked" ? "這份命盤已完成兌換，可以隨時回來查看命書。" : "兌換碼只會綁定這一份命盤，送出前請再次確認。"}</small></div></div>
+      {chart.displayName && <h3 className="chart-confirmation-name">{chart.displayName}</h3>}
       <dl>
         <div><dt>出生日期</dt><dd>{chart.birthDate}</dd></div>
         <div><dt>出生時間</dt><dd>{chart.birthTime}</dd></div>
@@ -300,7 +301,7 @@ export function ProductPage() {
           <small className="commerce-note">付款採人工銀行匯款，每日 12:00 與 20:00 統一對帳發碼。銀行帳號只由 LINE 官方帳號提供。</small>
         </div>
         <figure className="commerce-book-object">
-          <img src="/visuals/zangyige-book-inkwash-v3.webp?v=inkwash-v3" width="1536" height="1024" alt="水墨山景前的藏易閣線裝八字命書" fetchPriority="high" />
+          <img src="/visuals/zangyige-book-inkwash-v3.webp?v=inkwash-v3" width="1536" height="1024" alt="水墨山景前的藏易閣線裝八字命書" />
         </figure>
       </section>
 
@@ -516,9 +517,9 @@ export function RedeemPage() {
     setAdvanceToCode(entry?.entitlement.status === "locked");
   };
 
-  const createForRedeem = async (result: BaziResult) => {
+  const createForRedeem = async (result: BaziResult, metadata?: { chartName: string }) => {
     setNextStepNotice("");
-    await saved.create(result);
+    await saved.create(result, metadata);
     setAdvanceToCode(true);
   };
 

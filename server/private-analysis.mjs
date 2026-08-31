@@ -1,3 +1,5 @@
+import { FREE_PAID_CAPABILITY_MAP, isPaidCapabilityAvailable, paidCapability } from "../src/lib/report-capabilities.js";
+
 /*
  * Private deterministic interpretation engine.
  *
@@ -416,6 +418,25 @@ function annualCandidates(chart, structure, year) {
   return { pillar, annualGod, branchGod, annualEffect, luckEffect, combinedEffect, luck, reinforcesLuck, disrupted, tone, age: lifeStage.age, lifeStage, candidates: unique };
 }
 
+function identitySafeText(text, domain, lifeStage) {
+  if (lifeStage.isMinor) return text;
+  if (/主管要求/.test(text)) {
+    return "工作上的要求會比平常明顯。如果目前是上班族，可能表現在工作量、主管要求、流程或責任增加；如果自己接案或經營事業，則較可能表現在客戶、人員、成本或時程壓力增加。";
+  }
+  let safe = text
+    .replace(/伴侶也能帶來實際幫助/g, "若已有固定對象，關係也較容易得到實際支持")
+    .replace(/家人、伴侶與生活圈/g, "家人、固定關係與生活圈")
+    .replace(/家庭照顧、伴侶需求/g, "家庭照顧、固定關係中的需求")
+    .replace(/投資或擴張/g, "若有投資或擴張")
+    .replace(/投資失誤/g, "若有投資，較容易出現判斷失誤")
+    .replace(/關係界線/g, "合作與感情中的責任範圍");
+  if (["work", "career"].includes(domain)) {
+    safe = `如果目前是上班族，${safe.replace(/[。；;\s]+$/g, "")}；如果自己接案或經營事業，同樣的影響較可能出現在客戶、人員、成本或交付期限。`;
+  }
+  if (domain === "relationship") safe = safe.replace(/^(感情|關係)/, "若目前有感情對象，關係");
+  return safe;
+}
+
 function publicYearReview(chart, structure, year) {
   const analysis = annualCandidates(chart, structure, year);
   const primary = analysis.candidates[0];
@@ -448,12 +469,12 @@ function publicYearReview(chart, structure, year) {
     slowing: "這一年進度較慢，先把基礎、作息與未完成的學習問題補好。",
     transition: "這一年重點是適應新階段，家庭、學校與孩子之間需要重新找到合適節奏。",
   };
-  const cleanDetail = (text) => text.replace(/^這一年[，會]?/, "").replace(/^這是/, "這是");
+  const cleanDetail = (text, domain) => identitySafeText(text, domain, analysis.lifeStage).replace(/^這一年[，會]?/, "").replace(/^這是/, "這是");
   const domainOrder = ["money", "relationship", "work", "career", "family", "mobility", "plans", "support", "stagnation", "steady"];
   const contextOptions = analysis.lifeStage.isMinor ? [minorContextByTone[analysis.tone]] : contextByTone[analysis.tone];
   const context = contextOptions[(year + Math.max(0, domainOrder.indexOf(primary.domain)) * 2) % contextOptions.length];
-  const details = secondary ? [`另外，${cleanDetail(secondary.detail)}`] : [];
-  const summary = `${cleanDetail(primary.detail)} ${context}`;
+  const details = secondary ? [`另外，${cleanDetail(secondary.detail, secondary.domain)}`] : [];
+  const summary = `${cleanDetail(primary.detail, primary.domain)} ${context}`;
   return { year, pillar: analysis.pillar, age: analysis.age, lifeStage: analysis.lifeStage.label, headline: primary.headline, summary, details };
 }
 
@@ -594,7 +615,7 @@ function youngerLuckSummary(cycle, stemGod, effect, stage, flags) {
   };
   const theme = effect >= 0 ? positiveThemes[stemGod] : pressureThemes[stemGod];
   if (stage.kind === "coming-of-age") {
-    return `${theme} 這一步大運橫跨未成年與成年：前半先看升學、能力、家庭與同儕；滿二十歲後，才逐步轉入工作、收入與成人關係，不把整個十年都用婚姻或財運概括。`;
+    return `${theme} 這一步大運橫跨未成年與成年：前半先看升學、能力、家庭與同儕；滿二十歲後，才逐步轉入工作、收入與成人關係，不把整個十年都用成人主題概括。`;
   }
   let summary = `${stage.label}以學習、家庭、同儕與成長環境為主。${theme}`;
   if (flags.clashesRelationship) summary += " 情緒安全感、同儕互動或與家人的相處方式會有一次較明顯調整。";
@@ -672,69 +693,72 @@ function buildLuckOutlooks(chart, structure) {
   });
 }
 
-function buildCurrentYear(chart, structure, year) {
-  const analysis = annualCandidates(chart, structure, year);
-  const positive = analysis.candidates.find((item) => item.positive);
-  const negative = analysis.candidates.find((item) => !item.positive);
-  const primary = analysis.candidates[0];
-  if (analysis.lifeStage.isMinor) {
-    const tone = ["accelerating", "advancing", "opening", "supported"].includes(analysis.tone)
-      ? "今年適合穩定培養一項能力，進步會比同時安排很多課程更明顯。"
-      : ["sharp-turn", "compounded-pressure", "pressure", "slowing"].includes(analysis.tone)
-        ? "今年先穩住作息、情緒與學習方法，不用拿短期表現替孩子定型。"
-        : "今年重點是適應與調整方法，家庭和學校的做法越一致，孩子越容易穩定。";
-    const attentionByDomain = {
-      money: analysis.lifeStage.kind === "early-childhood" ? "家庭照顧與生活資源" : "學習資源與家庭投入",
-      relationship: analysis.lifeStage.kind === "early-childhood" ? "情緒安全感與依附" : "同儕相處與情緒界線",
+const YEAR_DOMAIN_LABEL = {
+  money: "財務",
+  relationship: "感情與關係",
+  work: "工作",
+  career: "工作責任",
+  family: "家庭",
+  mobility: "環境變動",
+  plans: "原定計畫",
+  support: "學習與支援",
+  stagnation: "進度與準備",
+  steady: "穩定累積",
+};
+
+const YEAR_TONE_SUMMARY = {
+  "sharp-turn": "今年是目前大運中變動特別明顯的一年，原本穩定的安排較容易被重新調整。",
+  accelerating: "目前大運與今年流年同時加分，前面累積的成果較容易在今年集中出現。",
+  advancing: "今年順著目前大運往前走，主動推進重要事情比被動等待更容易看到結果。",
+  "supported-dip": "目前大運仍有支撐，但今年會短暫減速；問題集中在當年，不代表整個階段轉壞。",
+  "temporary-relief": "今年比同一大運的前後年份好過，適合補回進度，但還不是全面翻轉。",
+  "compounded-pressure": "目前大運的壓力在今年被再次放大，重要事情不適合同時冒進。",
+  pressure: "今年比同一大運的其他年份更吃力，先守住已經穩定的部分，再處理新的選擇。",
+  supported: "目前大運仍有支撐，今年即使遇到問題，多半仍有處理與收回成果的空間。",
+  restrained: "目前大運的限制還在，今年即使出現機會，也要先看成本與承接能力。",
+  opening: "今年會打開一個新窗口，方向越集中，越容易留下實際成果。",
+  slowing: "今年先處理舊問題與未完成事項，整體進度會比預期慢。",
+  transition: "今年重點是換方法與重新排序，結果未必立刻出現，但方向會開始改變。",
+};
+
+function currentYearThemes(analysis) {
+  const selected = [];
+  for (const item of analysis.candidates) {
+    if (selected.some((entry) => entry.domain === item.domain)) continue;
+    const minorLabel = {
+      money: analysis.lifeStage.kind === "early-childhood" ? "家庭照顧與資源" : "學習資源與家庭投入",
+      relationship: analysis.lifeStage.kind === "early-childhood" ? "情緒安全感" : "同儕與情緒",
       work: analysis.lifeStage.primaryLabel,
       career: analysis.lifeStage.primaryLabel,
-      family: "家庭氣氛與生活安排",
-      mobility: "學校、居住與適應狀態",
-      plans: analysis.lifeStage.kind === "teen" ? "升學與未來方向" : "成長安排與生活節奏",
+      family: "家庭與生活安排",
+      mobility: "學校、居住與適應",
+      plans: analysis.lifeStage.kind === "teen" ? "升學與方向" : "成長與生活節奏",
       support: analysis.lifeStage.primaryLabel,
       stagnation: analysis.lifeStage.primaryLabel,
-      steady: "作息、學習與穩定累積",
+      steady: "作息與穩定累積",
     };
-    return {
-      year,
-      pillar: analysis.pillar,
-      age: analysis.age,
-      lifeStage: analysis.lifeStage.label,
-      opportunity: positive?.detail || (analysis.lifeStage.kind === "early-childhood" ? "固定陪伴與穩定作息能帶出更好的成長反應。" : "選定一項最需要加強的能力，持續練習會看到具體進步。"),
-      risk: negative?.detail || "最大的問題不是能力不足，而是要求太多、節奏太急，讓情緒與專注力先被消耗。",
-      attention: attentionByDomain[primary.domain] || analysis.lifeStage.primaryLabel,
-      trend: `${primary.headline}。${primary.detail} ${tone}`,
-    };
+    selected.push({
+      id: `CURRENT-${analysis.pillar}-${item.domain}`,
+      domain: item.domain,
+      label: analysis.lifeStage.isMinor ? (minorLabel[item.domain] || analysis.lifeStage.primaryLabel) : (YEAR_DOMAIN_LABEL[item.domain] || "今年重點"),
+      title: item.headline,
+      summary: identitySafeText(item.detail, item.domain, analysis.lifeStage),
+      positive: item.positive,
+    });
+    if (selected.length === 2) break;
   }
-  const opportunityFallback = {
-    career: "工作職責和曝光度會上升，可以藉由重要任務建立位置，但要同步爭取相應權限與回報。",
-    work: "把現有專業成果做成明確專案或服務，能在壓力中保住實際產出。",
-    money: "先收回分散資金、控制大額投入，現金留存會比盲目擴張更好。",
-    relationship: "把關係中的現實條件和未來安排一次談清，能結束長期反覆。",
-    mobility: "主動選擇要保留的方向，能把被動變化轉成新的發展路徑。",
-  };
+  return selected;
+}
+
+function buildCurrentYear(chart, structure, year) {
+  const analysis = annualCandidates(chart, structure, year);
   return {
     year,
     pillar: analysis.pillar,
     age: analysis.age,
     lifeStage: analysis.lifeStage.label,
-    opportunity: positive?.detail || opportunityFallback[primary.domain] || "集中完成一件最重要的事，成果會比同時鋪開多個計畫更明顯。",
-    risk: negative?.detail || "發展速度加快後，最大的風險是同時答應太多事情，造成時間和資金分散。",
-    attention: primary.domain === "money" ? "現金流與大額支出" : primary.domain === "relationship" ? "感情關係與現實安排" : primary.domain === "career" || primary.domain === "work" ? "工作責任與選擇" : "長期計畫與執行節奏",
-    trend: `${primary.headline}。${primary.detail} ${{
-      "sharp-turn": "這是整個十年裡變動特別明顯的一年。",
-      accelerating: "整體走勢也在幫忙，前面累積的成果更容易在今年放大。",
-      advancing: "今年順著整體上升方向前進，主動爭取比被動等待更有利。",
-      "supported-dip": "今年雖然卡，但只屬短期減分，沒有推翻整個階段的優勢。",
-      "temporary-relief": "今年比前後年份好過，但主要是緩解壓力、補回進度。",
-      "compounded-pressure": "原本的壓力在今年被再次放大，不適合同時冒進。",
-      pressure: "今年比同一階段其他年份更吃力，先守再攻比較有利。",
-      supported: "整體仍有支撐，問題可以處理，但不宜分散資源。",
-      restrained: "長期壓力還在，今年的機會必須先算清成本。",
-      opening: "今年會打開新窗口，方向越集中，成果越明顯。",
-      slowing: "今年會先處理舊問題，進度比預期慢。",
-      transition: "今年重點在換方法與重新排序，不在一次做大。",
-    }[analysis.tone]}`,
+    overall: YEAR_TONE_SUMMARY[analysis.tone] || YEAR_TONE_SUMMARY.transition,
+    themes: currentYearThemes(analysis),
   };
 }
 
@@ -1228,6 +1252,280 @@ export function analyzePaidChart(chart, targetYear = new Date().getFullYear()) {
   };
 }
 
+const FEATURE_DOMAIN = {
+  性格: ["core"],
+  做事: ["core", "work"],
+  工作: ["work"],
+  金錢: ["money"],
+  感情: ["relationship"],
+  人際: ["peers"],
+  成長: ["learning", "family"],
+  學習: ["learning"],
+  家庭: ["family"],
+  同儕: ["peers"],
+};
+
+const IMPORTANCE_RANK = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+const LEVEL_RANK = { CURRENT_TRIGGER: 4, DISTINCTIVE: 3, ENHANCED: 2, BASE: 1 };
+
+function copyClauses(text) {
+  return String(text || "")
+    .split(/(?<=[。！？])|；|，但|，卻/)
+    .map((item) => item.trim().replace(/^[，；]/, ""))
+    .filter(Boolean);
+}
+
+function finishSentence(text) {
+  if (!text) return "";
+  return /[。！？]$/.test(text) ? text : `${text}。`;
+}
+
+function featurePlainCopies(feature) {
+  const clauses = copyClauses(feature.body);
+  const riskPattern = /容易|卡點|缺點|問題|消耗|壓力|不適合|拖|摩擦|反覆|失去|留不住|錯過|受影響|硬撐|牽制|分散/;
+  const strengthPattern = /擅長|優點|發揮|更容易|能夠|能把|適合|表現|進步|效率|收入|進帳|主導|可靠|帶領|累積|看見|願意承擔/;
+  const strength = clauses.find((item) => strengthPattern.test(item) && !/^最容易/.test(item))
+    || clauses.find((item) => !riskPattern.test(item))
+    || clauses[0]
+    || feature.title;
+  const risk = clauses.find((item) => {
+    const positiveContrast = /不是.+而是/.test(item) && /可靠|取勝|優勢|發揮|更有利|成果/.test(item);
+    return riskPattern.test(item) && item !== strength && !positiveContrast;
+  }) || "";
+  return {
+    freeSummary: feature.body,
+    strengthSummary: finishSentence(strength),
+    riskSummary: finishSentence(risk),
+  };
+}
+
+function normalizeNatalFeatures(chart, structure, rawFeatures, yearAnalysis, targetYear) {
+  const counts = countNatalGods(chart, structure);
+  const companionCount = counts.比肩 + counts.劫財;
+  const outputCount = counts.食神 + counts.傷官;
+  const wealthCount = counts.偏財 + counts.正財;
+  const officerCount = counts.七殺 + counts.正官;
+  const resourceCount = counts.偏印 + counts.正印;
+  const repeatedSelfBranch = ["辰", "午", "酉", "亥"].some((branch) => structure.branches.filter((item) => item === branch).length >= 2);
+  const spouseBranch = chart.dayPillar[1];
+  const otherBranches = structure.branches.filter((_, index) => index !== 2);
+  const relationshipClash = otherBranches.some((branch) => CLASHES[spouseBranch] === branch);
+  const relationshipCombine = otherBranches.some((branch) => COMBINES[spouseBranch] === branch);
+  const currentThemes = yearAnalysis.candidates.slice(0, 2).map((item) => item.domain);
+
+  return rawFeatures.map((feature, index) => {
+    const domains = FEATURE_DOMAIN[feature.category] || ["core"];
+    const copies = featurePlainCopies(feature);
+    const ruleIds = [
+      `FORMAL:DAY_MASTER:${chart.dayMaster}`,
+      `FORMAL:MONTH_MAIN:${structure.monthMainGod}`,
+      `FORMAL:STRENGTH:${structure.strength.toUpperCase()}`,
+    ];
+    let level = "BASE";
+    let importance = "LOW";
+
+    if (index === 0) {
+      importance = "MEDIUM";
+      if (structure.isKuiGang) {
+        level = "DISTINCTIVE";
+        importance = "HIGH";
+        ruleIds.push("FORMAL:STRUCTURE:KUI_GANG");
+      } else if (structure.isJianLu) {
+        level = "DISTINCTIVE";
+        importance = "HIGH";
+        ruleIds.push("FORMAL:STRUCTURE:JIAN_LU");
+      } else {
+        level = "ENHANCED";
+      }
+    }
+
+    if (feature.category === "做事" && (structure.thickResource || repeatedSelfBranch || outputCount >= 3)) {
+      level = "DISTINCTIVE";
+      importance = "HIGH";
+      if (structure.thickResource) ruleIds.push("FORMAL:STRUCTURE:THICK_RESOURCE");
+      else if (repeatedSelfBranch) ruleIds.push("FORMAL:BRANCH:SUPPORTED_SELF_PATTERN");
+      else ruleIds.push("FORMAL:TEN_GOD:OUTPUT_PROMINENT");
+    }
+    if (feature.category === "工作" && Math.max(outputCount, officerCount, resourceCount) >= 3) {
+      level = "DISTINCTIVE";
+      importance = "HIGH";
+      ruleIds.push(outputCount >= Math.max(officerCount, resourceCount)
+        ? "FORMAL:TEN_GOD:OUTPUT_PROMINENT"
+        : officerCount >= resourceCount
+          ? "FORMAL:TEN_GOD:OFFICER_PROMINENT"
+          : "FORMAL:TEN_GOD:RESOURCE_PROMINENT");
+    }
+    if (feature.category === "金錢" && (wealthCount >= 3 || companionCount >= 3)) {
+      level = "DISTINCTIVE";
+      importance = "HIGH";
+      ruleIds.push(wealthCount >= 3 ? "FORMAL:TEN_GOD:WEALTH_PROMINENT" : "FORMAL:TEN_GOD:COMPANION_PROMINENT");
+    }
+    if (feature.category === "感情" && (relationshipClash || relationshipCombine)) {
+      level = "DISTINCTIVE";
+      importance = "HIGH";
+      ruleIds.push(relationshipClash ? "FORMAL:BRANCH:DAY_CLASH" : "FORMAL:BRANCH:DAY_COMBINE");
+    }
+    if (["學習", "成長", "家庭", "同儕"].includes(feature.category)) {
+      level = index <= 2 ? "ENHANCED" : "BASE";
+      importance = index <= 2 ? "MEDIUM" : "LOW";
+      ruleIds.push(`FORMAL:LIFE_STAGE:${yearAnalysis.lifeStage.kind.toUpperCase()}`);
+    }
+
+    const currentItem = yearAnalysis.candidates.find((item) => currentThemes.includes(item.domain) && domains.includes(item.domain));
+    const currentTrigger = currentItem ? {
+      year: targetYear,
+      pillar: yearAnalysis.pillar,
+      theme: currentItem.headline,
+    } : null;
+    if (currentTrigger && importance === "LOW") importance = "MEDIUM";
+
+    const paidDomain = domains.find((domain) => FREE_PAID_CAPABILITY_MAP[domain]) || "core";
+    const paidCapabilityId = FREE_PAID_CAPABILITY_MAP[paidDomain];
+    return {
+      feature_id: `NATAL-${index + 1}-${feature.category}`,
+      feature_type: feature.category,
+      display_name: feature.title,
+      level,
+      importance,
+      triggered_rule_ids: [...new Set(ruleIds)],
+      life_domains: domains,
+      strength_summary: copies.strengthSummary,
+      risk_summary: copies.riskSummary,
+      current_trigger: currentTrigger,
+      free_eligible: importance !== "LOW",
+      paid_capability_id: isPaidCapabilityAvailable(paidCapabilityId) ? paidCapabilityId : null,
+      free_summary: copies.freeSummary,
+      source_category: feature.category,
+      source_index: index,
+    };
+  });
+}
+
+function selectFreeFeatures(features) {
+  const eligible = features.filter((feature) => feature.free_eligible);
+  const ranked = [...eligible].sort((a, b) => {
+    const importance = IMPORTANCE_RANK[b.importance] - IMPORTANCE_RANK[a.importance];
+    if (importance) return importance;
+    const level = LEVEL_RANK[b.level] - LEVEL_RANK[a.level];
+    if (level) return level;
+    if (Boolean(a.current_trigger) !== Boolean(b.current_trigger)) return a.current_trigger ? -1 : 1;
+    return a.source_index - b.source_index;
+  });
+  return (ranked.length ? ranked : features.slice(0, 1)).slice(0, 3);
+}
+
+function currentTriggerFeatures(currentYear) {
+  return currentYear.themes.map((theme, index) => ({
+    feature_id: theme.id,
+    feature_type: "歲運",
+    display_name: theme.title,
+    level: "CURRENT_TRIGGER",
+    importance: index === 0 ? "HIGH" : "MEDIUM",
+    triggered_rule_ids: [`FORMAL:CURRENT_YEAR:${currentYear.pillar}:${theme.domain}`],
+    life_domains: [theme.domain],
+    strength_summary: theme.positive ? theme.summary : "",
+    risk_summary: theme.positive ? "" : theme.summary,
+    current_trigger: { year: currentYear.year, pillar: currentYear.pillar, theme: theme.title },
+    free_eligible: true,
+    paid_capability_id: FREE_PAID_CAPABILITY_MAP.current_year,
+    free_summary: theme.summary,
+  }));
+}
+
+function coreReading(chart, structure) {
+  const rootText = structure.roots.length === 0
+    ? "原局沒有明顯同類根氣"
+    : structure.roots.length === 1
+      ? `原局有一處根氣（${structure.roots[0]}）`
+      : `原局有${structure.roots.length}處根氣（${structure.roots.join("、")}）`;
+  const strengthText = structure.strength === "strong" ? "日元偏強" : structure.strength === "weak" ? "日元偏弱" : "日元力量較平衡";
+  const structureName = structure.isJianLu
+    ? "建祿格"
+    : structure.isKuiGang
+      ? "魁罡日結構"
+      : `月令主氣為${structure.monthMainGod}`;
+  const favorable = structure.favorable.map((element) => ELEMENT_LABEL[element]).join("、");
+  const adverse = structure.adverse.map((element) => ELEMENT_LABEL[element]).join("、");
+  return {
+    title: `${chart.dayMaster}日元，${chart.monthPillar[1]}月月令主氣為${structure.monthMainGod}`,
+    structure_name: structureName,
+    summary: `${rootText}，整體判斷為${strengthText}。現有正式規則以${favorable}作為較能疏通全局的力量；${adverse}過多時，原有壓力會被放大。`,
+    basis: [
+      `日元：${chart.dayMaster}`,
+      `月令主氣：${structure.monthMainGod}`,
+      `根氣：${structure.roots.length}處`,
+      `強弱：${strengthText}`,
+      `主要結構：${structureName}`,
+    ],
+    triggered_rule_ids: [
+      `FORMAL:DAY_MASTER:${chart.dayMaster}`,
+      `FORMAL:MONTH_MAIN:${structure.monthMainGod}`,
+      `FORMAL:STRENGTH:${structure.strength.toUpperCase()}`,
+      ...(structure.isJianLu ? ["FORMAL:STRUCTURE:JIAN_LU"] : []),
+      ...(structure.isKuiGang ? ["FORMAL:STRUCTURE:KUI_GANG"] : []),
+    ],
+  };
+}
+
+function selectPastReviews(chart, structure, years) {
+  const ranked = years.map((year) => {
+    const analysis = annualCandidates(chart, structure, year);
+    return { year, priority: analysis.candidates[0]?.score || 0, domain: analysis.candidates[0]?.domain || "steady", review: publicYearReview(chart, structure, year) };
+  }).sort((a, b) => b.priority - a.priority);
+  const distinct = ranked.filter((item, index, values) => values.findIndex((candidate) => candidate.review.headline === item.review.headline) === index);
+  const pool = distinct.length >= 2 ? distinct : ranked;
+  const chosen = pool.slice(0, Math.min(2, pool.length));
+  if (pool[2] && pool[2].priority >= 7.5) chosen.push(pool[2]);
+  return chosen
+    .sort((a, b) => b.year - a.year)
+    .map(({ review, domain }) => ({ ...review, triggered_rule_ids: [`FORMAL:PAST_YEAR:${review.pillar}:${domain}`] }));
+}
+
+function followUpPrompt(selectedFeatures, currentYear, lifeStage) {
+  const distinctive = selectedFeatures.find((feature) => feature.level === "DISTINCTIVE");
+  let capabilityId;
+  let question;
+  if (lifeStage.isMinor) {
+    capabilityId = FREE_PAID_CAPABILITY_MAP.learning;
+    question = `這項「${selectedFeatures[0]?.display_name || "成長特質"}」在不同成長階段，會怎樣影響學習、家庭與同儕？`;
+  } else if (distinctive) {
+    capabilityId = FREE_PAID_CAPABILITY_MAP.luck;
+    question = `「${distinctive.display_name}」在每一步大運中，什麼時候容易發揮成優勢，什麼時候會轉成壓力？`;
+  } else {
+    const theme = currentYear.themes[0];
+    capabilityId = FREE_PAID_CAPABILITY_MAP.current_year;
+    question = `今年的「${theme?.label || "主要主題"}」放進目前大運後，接下來每一年會怎麼發展？`;
+  }
+  if (!isPaidCapabilityAvailable(capabilityId)) {
+    capabilityId = FREE_PAID_CAPABILITY_MAP.core;
+    question = "這張命盤的核心結構，放進全部大運後會怎麼變化？";
+  }
+  const capability = paidCapability(capabilityId);
+  return {
+    question,
+    paid_capability_id: capabilityId,
+    paid_available: Boolean(capability?.paid_available),
+    answer_promise: capability?.promise || "",
+  };
+}
+
+function currentStageReading(chart, currentYear, luckOutlooks) {
+  const luck = chart.currentMajorLuck;
+  const outlook = luck ? luckOutlooks.find((item) => item.index === luck.index) : null;
+  const lifeStage = lifeStageForYear(chart, currentYear.year);
+  return {
+    major_luck: luck ? {
+      pillar: luck.pillar,
+      start_date: luck.startDate,
+      end_date: luck.endDate,
+      summary: identitySafeText(outlook?.summary || "目前大運主題已納入今年流年的整體判斷。", "work", lifeStage),
+    } : null,
+    annual_cycle: { year: currentYear.year, pillar: currentYear.pillar },
+    overall: currentYear.overall,
+    themes: currentYear.themes,
+  };
+}
+
 function validateChart(chart) {
   if (!chart || typeof chart !== "object") throw new Error("缺少命盤資料。");
   const pillarPattern = /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/;
@@ -1248,18 +1546,62 @@ export function validatePrivateChart(chart) {
   return true;
 }
 
+function freeUiLanguage(value) {
+  if (typeof value === "string") {
+    return value
+      .replace(/吃虧/g, "受到阻礙")
+      .replace(/形成辨識度/g, "形成清楚特色")
+      .replace(/辨識度/g, "明確特色")
+      .replace(/能夠真正落地/g, "能夠真正做出成果")
+      .replace(/正式落地/g, "正式確認")
+      .replace(/對外落地/g, "對外形成成果")
+      .replace(/落地/g, "實際完成")
+      .replace(/底子/g, "基礎");
+  }
+  if (Array.isArray(value)) return value.map((item) => freeUiLanguage(item));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, freeUiLanguage(item)]));
+  }
+  return value;
+}
+
 export function analyzePrivateChart(chart, targetYear = new Date().getFullYear()) {
   validateChart(chart);
   const structure = calculateStructure(chart);
   const birthYear = Number(chart.input.birthDate.slice(0, 4));
   const pastYears = Array.from({ length: 5 }, (_, index) => targetYear - 5 + index).filter((year) => year >= birthYear);
-  return {
-    lifeStage: lifeStageForYear(chart, targetYear),
-    features: buildFeaturesForYear(chart, structure, targetYear),
-    pastReviews: pastYears.map((year) => publicYearReview(chart, structure, year)),
-    currentYear: buildCurrentYear(chart, structure, targetYear),
-    luckOutlooks: buildLuckOutlooks(chart, structure),
-  };
+  const lifeStage = lifeStageForYear(chart, targetYear);
+  const rawFeatures = buildFeaturesForYear(chart, structure, targetYear);
+  const yearAnalysis = annualCandidates(chart, structure, targetYear);
+  const currentYear = buildCurrentYear(chart, structure, targetYear);
+  const luckOutlooks = buildLuckOutlooks(chart, structure);
+  const natalFeatures = normalizeNatalFeatures(chart, structure, rawFeatures, yearAnalysis, targetYear);
+  const selectedFeatures = selectFreeFeatures(natalFeatures);
+  const triggerFeatures = currentTriggerFeatures(currentYear);
+  return freeUiLanguage({
+    version: "FREE_REPORT_V1_5",
+    lifeStage,
+    core: coreReading(chart, structure),
+    allFeatures: [...natalFeatures, ...triggerFeatures],
+    selectedFeatures,
+    advantages: [...selectedFeatures]
+      .filter((feature) => feature.strength_summary)
+      .sort((a, b) => Number(a.feature_type === "性格") - Number(b.feature_type === "性格"))
+      .slice(0, 2)
+      .map((feature) => ({ feature_id: feature.feature_id, title: feature.display_name, summary: feature.strength_summary })),
+    risks: [...selectedFeatures]
+      .filter((feature) => feature.risk_summary)
+      .sort((a, b) => Number(a.feature_type === "性格") - Number(b.feature_type === "性格"))
+      .slice(0, 2)
+      .map((feature) => ({ feature_id: feature.feature_id, title: feature.display_name, summary: feature.risk_summary })),
+    currentStage: currentStageReading(chart, currentYear, luckOutlooks),
+    pastReviews: selectPastReviews(chart, structure, pastYears),
+    currentYear,
+    followUp: followUpPrompt(selectedFeatures, currentYear, lifeStage),
+    paidCapabilities: Object.values(FREE_PAID_CAPABILITY_MAP)
+      .filter((id, index, values) => values.indexOf(id) === index && isPaidCapabilityAvailable(id))
+      .map((id) => paidCapability(id)),
+  });
 }
 
 export const __privateTestOnly = { calculateStructure, annualCandidates, ageInYear, lifeStageForYear, lifeStageForLuckCycle };

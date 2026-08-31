@@ -14,6 +14,16 @@ export interface YearReview {
   headline: string;
   summary: string;
   details: string[];
+  triggered_rule_ids?: string[];
+}
+
+export interface CurrentYearTheme {
+  id: string;
+  domain: string;
+  label: string;
+  title: string;
+  summary: string;
+  positive: boolean;
 }
 
 export interface CurrentYearSummary {
@@ -21,10 +31,8 @@ export interface CurrentYearSummary {
   pillar: string;
   age?: number;
   lifeStage?: string;
-  opportunity: string;
-  risk: string;
-  attention: string;
-  trend: string;
+  overall: string;
+  themes: CurrentYearTheme[];
 }
 
 export interface LuckOutlook {
@@ -33,12 +41,66 @@ export interface LuckOutlook {
   summary: string;
 }
 
+export type FeatureLevel = "BASE" | "ENHANCED" | "DISTINCTIVE" | "CURRENT_TRIGGER";
+export type FeatureImportance = "HIGH" | "MEDIUM" | "LOW";
+
+export interface StandardizedFeature {
+  feature_id: string;
+  feature_type: string;
+  display_name: string;
+  level: FeatureLevel;
+  importance: FeatureImportance;
+  triggered_rule_ids: string[];
+  life_domains: string[];
+  strength_summary: string;
+  risk_summary: string;
+  current_trigger: { year: number; pillar: string; theme: string } | null;
+  free_eligible: boolean;
+  paid_capability_id: string | null;
+  free_summary: string;
+}
+
+export interface CoreReading {
+  title: string;
+  structure_name: string;
+  summary: string;
+  basis: string[];
+  triggered_rule_ids: string[];
+}
+
+export interface CurrentStageReading {
+  major_luck: { pillar: string; start_date: string; end_date: string; summary: string } | null;
+  annual_cycle: { year: number; pillar: string };
+  overall: string;
+  themes: CurrentYearTheme[];
+}
+
+export interface FollowUpPrompt {
+  question: string;
+  paid_capability_id: string;
+  paid_available: boolean;
+  answer_promise: string;
+}
+
+export interface ReportPoint {
+  feature_id: string;
+  title: string;
+  summary: string;
+}
+
 export interface PrivateReport {
+  version: "FREE_REPORT_V1_5";
   lifeStage?: { kind: string; label: string; age: number; isMinor: boolean };
-  features: PublicFeature[];
+  core: CoreReading;
+  allFeatures: StandardizedFeature[];
+  selectedFeatures: StandardizedFeature[];
+  advantages: ReportPoint[];
+  risks: ReportPoint[];
+  currentStage: CurrentStageReading;
+  followUp: FollowUpPrompt;
+  paidCapabilities: Array<{ id: string; paid_available: boolean; label: string; promise: string }>;
   pastReviews: YearReview[];
   currentYear: CurrentYearSummary;
-  luckOutlooks: LuckOutlook[];
 }
 
 export type FeedbackValue = "很符合" | "部分符合" | "不太符合";

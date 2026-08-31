@@ -96,7 +96,16 @@ function platformUserId(request) {
 
 function sameOrigin(request) {
   const origin = request.headers.get("origin");
-  return !origin || origin === new URL(request.url).origin;
+  if (!origin) return true;
+  const requestUrl = new URL(request.url);
+  if (origin === requestUrl.origin) return true;
+  try {
+    const originUrl = new URL(origin);
+    const loopback = new Set(["localhost", "127.0.0.1", "::1"]);
+    return loopback.has(requestUrl.hostname) && loopback.has(originUrl.hostname);
+  } catch {
+    return false;
+  }
 }
 
 async function adminIdentityHash(env, userId) {

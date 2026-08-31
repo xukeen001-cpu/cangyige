@@ -7,6 +7,7 @@ describe("可安裝 PWA", () => {
   const serviceWorker = readFileSync(resolve("public/sw.js"), "utf8");
   const sitesWorker = readFileSync(resolve("server/sites-worker-entry.mjs"), "utf8");
   const html = readFileSync(resolve("index.html"), "utf8");
+  const mainSource = readFileSync(resolve("src/main.tsx"), "utf8");
   const appSource = readFileSync(resolve("src/App.tsx"), "utf8");
   const commerceSource = readFileSync(resolve("src/pages/CommercePages.tsx"), "utf8");
   const policySource = readFileSync(resolve("src/pages/PolicyPages.tsx"), "utf8");
@@ -42,6 +43,9 @@ describe("可安裝 PWA", () => {
     expect(serviceWorker).toContain("APP_SHELL");
     expect(serviceWorker).toContain('url.pathname.startsWith("/api/")');
     expect(serviceWorker).toContain('fetch(request, { cache: "no-store" })');
+    expect(serviceWorker).toContain('url.hostname === "localhost"');
+    expect(mainSource).toContain('import.meta.env.PROD');
+    expect(mainSource).toContain("registration.unregister()");
     expect(sitesWorker).toContain('isAppRoute || requestedPath === "/sw.js"');
   });
 
@@ -54,8 +58,15 @@ describe("可安裝 PWA", () => {
     expect(customerCopy).not.toMatch(/咨詢|關系|反饋|復制|注冊|采用|坐標|備注|范圍|并/);
   });
 
-  it("命盤特點直接顯示內容，不再出現內部推導說明", () => {
-    expect(appSource).toContain('<h2>命盤特點</h2>');
+  it("免費排盤使用 V1.5 正式標題與標準化內容", () => {
+    expect(appSource).toContain('<h2>命盤確認</h2>');
+    expect(appSource).toContain('<h2>你的命局核心</h2>');
+    expect(appSource).toContain('<h2>你的命局特色</h2>');
+    expect(appSource).toContain('title="你的發展優勢"');
+    expect(appSource).toContain('title="你需要留意的地方"');
+    expect(appSource).toContain('<h2>你目前的運勢階段</h2>');
+    expect(appSource).toContain('<strong>過往年份驗證</strong>');
+    expect(appSource).toContain('<h2>進一步看懂你的命盤</h2>');
     expect(appSource).not.toContain("先看最容易被你驗證的部分");
     expect(appSource).not.toContain("不展示規則名稱、十神標籤或內部推導過程");
     expect(appSource).not.toContain("feature-number");

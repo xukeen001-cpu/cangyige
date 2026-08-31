@@ -103,6 +103,22 @@ describe("藏易閣兌換碼與預約服務", () => {
     expect((await session.json()).chart.id).toBe(saved.chart.id);
   });
 
+  it("本機 Vite 代理可保存命盤，但外部來源仍會被拒絕", async () => {
+    const localResponse = await handleCommerceApi(new Request("http://127.0.0.1:8787/api/charts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "http://localhost:5173" },
+      body: JSON.stringify({ chart: acceptanceChart }),
+    }), env);
+    expect(localResponse.status).toBe(201);
+
+    const foreignResponse = await handleCommerceApi(new Request("https://example.test/api/charts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "https://foreign.example" },
+      body: JSON.stringify({ chart: acceptanceChart }),
+    }), env);
+    expect(foreignResponse.status).toBe(403);
+  });
+
   it("兌換碼綁定同一份命盤並產生 30 天真實命書工作階段", async () => {
     const saved = await saveChart();
     const created = await handleCommerceApi(request("/api/admin/redemptions", "POST", {}, true), env);

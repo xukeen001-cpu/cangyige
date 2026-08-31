@@ -10,6 +10,7 @@ const DEFAULT_COUNTRY = "臺灣";
 const DEFAULT_CITY = "臺南市";
 
 interface FormState {
+  chartName: string;
   year: string;
   month: string;
   day: string;
@@ -21,6 +22,7 @@ interface FormState {
 }
 
 const emptyForm: FormState = {
+  chartName: "",
   year: "",
   month: "",
   day: "",
@@ -40,7 +42,7 @@ function cityFor(form: FormState): CityLocation | undefined {
 }
 
 export interface BirthChartFormProps {
-  onResult: (result: BaziResult) => void | Promise<void>;
+  onResult: (result: BaziResult, metadata?: { chartName: string }) => void | Promise<void>;
   sectionId?: string;
   resultScrollId?: string;
   kicker?: string;
@@ -79,6 +81,7 @@ export function BirthChartForm({
 
   const useDemo = () => {
     setForm({
+      chartName: "臺南驗收命盤",
       year: "1994",
       month: "5",
       day: "24",
@@ -117,7 +120,7 @@ export function BirthChartForm({
     setError("");
     try {
       const result = calculateBazi(input);
-      await onResult(result);
+      await onResult(result, { chartName: form.chartName.trim() });
       if (resultScrollId) {
         window.setTimeout(() => document.getElementById(resultScrollId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
       }
@@ -140,6 +143,10 @@ export function BirthChartForm({
           <span>國曆出生資料</span>
           <button type="button" className="text-button" onClick={useDemo}>填入臺南驗收示例</button>
         </div>
+        <label className="chart-name-field">命盤名稱（選填）
+          <input maxLength={24} placeholder="例如：自己、媽媽、小明" value={form.chartName} onChange={(event) => update("chartName", event.target.value)} />
+          <small>僅供辨識命盤，不參與八字排盤與分析。</small>
+        </label>
         <div className="form-grid date-grid">
           <label>出生年份<input inputMode="numeric" min="1901" max="2100" placeholder="例如 1994" value={form.year} onChange={(event) => update("year", event.target.value)} /></label>
           <label>出生月份<select value={form.month} onChange={(event) => update("month", event.target.value)}><option value="">月份</option>{Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} 月</option>)}</select></label>

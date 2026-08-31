@@ -46,7 +46,7 @@ describe("免費排盤命盤工作階段", () => {
       status: 201,
       headers: { "Content-Type": "application/json" },
     })));
-    expect(await saveCurrentChart(chart)).toEqual(summary);
+    expect(await saveCurrentChart(chart)).toEqual({ ...summary, displayName: "命盤 1" });
     expect(currentChartToken()).toBe("opaque-chart-token");
     expect(savedChartTokens()).toEqual(["opaque-chart-token"]);
     expect(JSON.stringify(localStorage)).not.toContain("1994-05-24");
@@ -60,7 +60,7 @@ describe("免費排盤命盤工作階段", () => {
       headers: { "Content-Type": "application/json" },
     }));
     vi.stubGlobal("fetch", fetchMock);
-    expect(await loadCurrentChart()).toEqual(summary);
+    expect(await loadCurrentChart()).toEqual({ ...summary, displayName: "命盤 1" });
     expect(fetchMock).toHaveBeenCalledWith("/api/chart-session", expect.objectContaining({
       headers: expect.objectContaining({ "X-Chart-Token": "opaque-chart-token" }),
     }));

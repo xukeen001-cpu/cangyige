@@ -27,19 +27,23 @@ describe("服務端私人規則分析", () => {
     expect(structure.favorable).toEqual(expect.arrayContaining(["wood", "water"]));
   });
 
-  it("只返回最終語言，不返回內部規則和判斷術語", () => {
+  it("返回 V1.5 標準化 feature，但不外洩私人規則編號或內部權重", () => {
     const serialized = JSON.stringify(report);
-    expect(serialized).not.toMatch(/Rule ID|R-[A-Z]|internalBasis|basis|用神|忌神|十神|劫財|七殺|正官|偏財|正財/);
-    expect(report.features).toHaveLength(5);
-    expect(report.features[0].title).toContain("主見很強");
-    expect(new Set(report.features.map((item: { category: string }) => item.category)).size).toBe(5);
+    expect(serialized).not.toMatch(/Rule ID|R-[A-Z]|internalBasis|supportRatio|score|threshold/);
+    expect(report.version).toBe("FREE_REPORT_V1_5");
+    expect(report.selectedFeatures.length).toBeGreaterThanOrEqual(1);
+    expect(report.selectedFeatures.length).toBeLessThanOrEqual(3);
+    expect(report.selectedFeatures[0].display_name).toContain("主見很強");
+    expect(report.allFeatures.every((item: { feature_id: string; level: string; importance: string; triggered_rule_ids: string[]; paid_capability_id: string | null }) => item.feature_id && item.level && item.importance && Array.isArray(item.triggered_rule_ids) && "paid_capability_id" in item)).toBe(true);
+    expect(report.core.structure_name).toBe("魁罡日結構");
   });
 
-  it("過去五年每年只有一個明確主結論", () => {
-    expect(report.pastReviews.map((item: { year: number }) => item.year)).toEqual([2021, 2022, 2023, 2024, 2025]);
+  it("過去五年只挑二至三個最值得驗證的年份", () => {
+    expect(report.pastReviews.length).toBeGreaterThanOrEqual(2);
+    expect(report.pastReviews.length).toBeLessThanOrEqual(3);
     expect(report.pastReviews.every((item: { headline: string; summary: string }) => item.headline.length >= 4 && item.summary.length >= 15)).toBe(true);
     expect(report.pastReviews.find((item: { year: number }) => item.year === 2022)?.headline).toBe("財運明顯回落，容易破財");
-    expect(new Set(report.pastReviews.map((item: { headline: string }) => item.headline)).size).toBe(5);
+    expect(new Set(report.pastReviews.map((item: { headline: string }) => item.headline)).size).toBe(report.pastReviews.length);
     expect(JSON.stringify(report.pastReviews)).not.toMatch(/先控制|相關領域|這一年的重點|整體趨勢|需要留意/);
   });
 
@@ -54,15 +58,17 @@ describe("服務端私人規則分析", () => {
     expect(year2023.tone).toBe("accelerating");
   });
 
-  it("全部大運不再大量重複同一段概況", () => {
-    expect(new Set(report.luckOutlooks.map((item: { summary: string }) => item.summary)).size).toBe(report.luckOutlooks.length);
+  it("免費輸出只提供目前大運，不回傳全部大運文案", () => {
+    expect(report.currentStage.major_luck.pillar).toBe("壬申");
+    expect(report).not.toHaveProperty("luckOutlooks");
   });
 
-  it("當前年份直接給機會、風險和注意領域", () => {
+  it("當前年份依正式排序只給一至二個主題", () => {
     expect(report.currentYear.pillar).toBe("丙午");
-    expect(report.currentYear.opportunity).toBeTruthy();
-    expect(report.currentYear.risk).toBeTruthy();
-    expect(report.currentYear.attention).toBeTruthy();
+    expect(report.currentYear.overall).toBeTruthy();
+    expect(report.currentYear.themes.length).toBeGreaterThanOrEqual(1);
+    expect(report.currentYear.themes.length).toBeLessThanOrEqual(2);
+    expect(report.currentYear.themes[0].title).toContain("高壓硬仗");
   });
 
   it("399 命書使用本次命盤與既有規則產生卷首及四大深度部分", () => {
@@ -137,9 +143,9 @@ describe("服務端私人規則分析", () => {
     const firstLuck = timeline.sections.find((section: { heading: string }) => section.heading.startsWith(`${infantChart.majorLuckCycles[0].pillar}大運｜`));
     expect(free.lifeStage.label).toBe("幼兒成長期");
     expect(free.pastReviews.map((item: { year: number }) => item.year)).toEqual([2025]);
-    expect(free.features.map((item: { category: string }) => item.category)).toEqual(expect.arrayContaining(["成長", "家庭", "同儕"]));
-    expect(free.features.map((item: { category: string }) => item.category)).not.toEqual(expect.arrayContaining(["工作", "金錢", "感情"]));
-    expect(JSON.stringify({ features: free.features, pastReviews: free.pastReviews, currentYear: free.currentYear })).not.toMatch(/個人財運|換工作|談婚論嫁|婚姻|職位|創業/);
+    expect(free.allFeatures.map((item: { feature_type: string }) => item.feature_type)).toEqual(expect.arrayContaining(["成長", "家庭", "同儕"]));
+    expect(free.allFeatures.map((item: { feature_type: string }) => item.feature_type)).not.toEqual(expect.arrayContaining(["工作", "金錢", "感情"]));
+    expect(JSON.stringify({ features: free.allFeatures, pastReviews: free.pastReviews, currentYear: free.currentYear })).not.toMatch(/個人財運|換工作|談婚論嫁|婚姻|職位|創業/);
     expect(JSON.stringify(lifeChapter)).not.toMatch(/事業定位|財富密碼|情感與婚姻|上班|創業|伴侶/);
     expect(JSON.stringify(lifeChapter)).toMatch(/成長|家庭|同儕|照顧/);
     expect(annualSections.every((section: { badge: string; bullets: string[] }) => /滿 \d+ 歲/.test(section.badge) && !JSON.stringify(section).match(/個人財運|換工作|談婚論嫁|婚姻/))).toBe(true);

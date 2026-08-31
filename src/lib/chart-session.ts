@@ -3,6 +3,7 @@ import type { BaziResult } from "./bazi/types";
 const LEGACY_CHART_TOKEN_KEY = "zangyige-current-chart-token";
 const CHART_LIBRARY_KEY = "zangyige-chart-library-v2";
 const SELECTED_CHART_TOKEN_KEY = "zangyige-selected-chart-token-v2";
+const CHART_LABELS_KEY = "zangyige-chart-labels-v1";
 const MAX_SAVED_CHARTS = 12;
 
 export interface SavedChartSummary {
@@ -23,6 +24,7 @@ export interface SavedChartSummary {
   currentMajorLuck: string | null;
   currentAnnualCycle: string;
   expiresAt: string;
+  displayName?: string;
 }
 
 export interface ChartEntitlement {
@@ -68,6 +70,28 @@ function saveTokens(tokens: string[]) {
   const unique = Array.from(new Set(tokens.filter(Boolean))).slice(0, MAX_SAVED_CHARTS);
   window.localStorage.setItem(CHART_LIBRARY_KEY, JSON.stringify(unique));
   return unique;
+}
+
+function savedChartLabels() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(CHART_LABELS_KEY) || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, string> : {};
+  } catch {
+    return {} as Record<string, string>;
+  }
+}
+
+export function setSavedChartDisplayName(chartId: string, displayName: string) {
+  const labels = savedChartLabels();
+  const normalized = displayName.trim().slice(0, 24);
+  if (normalized) labels[chartId] = normalized;
+  else delete labels[chartId];
+  window.localStorage.setItem(CHART_LABELS_KEY, JSON.stringify(labels));
+  return normalized;
+}
+
+function withDisplayName(chart: SavedChartSummary, index = 0): SavedChartSummary {
+  return { ...chart, displayName: savedChartLabels()[chart.id] || `命盤 ${index + 1}` };
 }
 
 export function savedChartTokens() {
@@ -136,10 +160,10 @@ export async function loadChartLibrary(): Promise<SavedChartEntry[]> {
   const validTokens = saveTokens(entries.map((entry) => entry.token));
   if (!validTokens.length) clearCurrentChart();
   else if (!validTokens.includes(currentChartToken())) selectChartToken(validTokens[0]);
-  return entries;
+  return entries.map((entry, index) => ({ ...entry, chart: withDisplayName(entry.chart, index) }));
 }
 
-export async function saveCurrentChart(chart: BaziResult): Promise<SavedChartSummary> {
+export async function saveCurrentChart(chart: BaziResult, displayName = ""): Promise<SavedChartSummary> {
   const response = await fetch("/api/charts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -150,7 +174,8 @@ export async function saveCurrentChart(chart: BaziResult): Promise<SavedChartSum
   const tokens = savedChartTokens().filter((token) => token !== payload.token);
   saveTokens([payload.token, ...tokens]);
   selectChartToken(payload.token);
-  return payload.chart;
+  if (displayName.trim()) setSavedChartDisplayName(payload.chart.id, displayName);
+  return withDisplayName(payload.chart);
 }
 
 export async function loadCurrentChart(): Promise<SavedChartSummary | null> {
@@ -161,5 +186,5 @@ export async function loadCurrentChart(): Promise<SavedChartSummary | null> {
     forgetChartToken(chartToken);
     return null;
   }
-  return entry.chart;
+  return withDisplayName(entry.chart);
 }
