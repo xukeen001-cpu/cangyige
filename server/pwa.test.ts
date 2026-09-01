@@ -124,7 +124,7 @@ describe("可安裝 PWA", () => {
     expect(commerceSource).toContain("openLine(result.summary)");
     expect(commerceSource).toContain("【藏易閣真人解盤／真人客服】");
     expect(commerceSource).toContain("請真人客服接續確認服務內容、費用與可預約時段");
-    expect(commerceSource).toContain("傳送預約資料並等待真人客服");
+    expect(commerceSource).toContain("傳送預約資料並取得匯款說明");
   });
 
   it("提供三個正式政策路由，退款條件清楚保留產品確認", () => {

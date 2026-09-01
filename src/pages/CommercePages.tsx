@@ -635,7 +635,7 @@ export function ConsultationLandingPage() {
           <label className="consent-row"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>我同意送出上述最少必要資料，供藏易閣確認付款與預約。</span></label>
           {error && <p className="form-error" role="alert">{error}</p>}
           {!result && <button className="primary-button full-button" disabled={submitting || !questions.trim() || !preferredSlots.trim()}>{submitting ? "正在建立預約資料…" : "整理預約資料"}</button>}
-          {result && <div className="appointment-success"><strong>預約資料已建立：{result.id}</strong><p>下一步請把整理好的預約內容傳給藏易閣 LINE。系統確認收到後，真人客服會接續說明費用、付款方式與可預約時段。</p><button type="button" className="primary-button full-button" onClick={() => openLine(result.summary)}>傳送預約資料並等待真人客服 <span>→</span></button></div>}
+          {result && <div className="appointment-success"><strong>預約資料已建立：{result.id}</strong><p>下一步請把整理好的預約內容傳給藏易閣 LINE。系統會回覆真人解盤專用匯款資料；款項核對完成後，老師會再與你確認預約時間。</p><button type="button" className="primary-button full-button" onClick={() => openLine(result.summary)}>傳送預約資料並取得匯款說明 <span>→</span></button></div>}
           <small>不會保存完整命盤或聊天內容；只有你主動送出後才保存本次主題、問題與希望時段。</small>
         </form>
       </section>

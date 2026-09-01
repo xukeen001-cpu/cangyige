@@ -103,12 +103,22 @@ function bookPaymentMessage() {
   ].join("\n"));
 }
 
-function consultationWaitMessage() {
+function consultationPaymentMessage() {
   return textMessage([
-    "已收到您的真人解盤需求。",
+    "《藏易閣 真人完整解盤》付款與預約資訊",
     "",
-    "真人客服會接續確認您的問題、服務內容、費用與可預約時段，請稍候。",
-    "確認完成後，客服會再提供應匯金額與付款方式。",
+    "服務：45 分鐘真人解盤",
+    "應匯金額：NT$3,600",
+    `銀行：${PAYMENT_BANK}`,
+    `帳號：${PAYMENT_ACCOUNT}`,
+    "",
+    "完成匯款後，請直接回傳：",
+    "🔹 匯款帳號末五碼：",
+    "🔹 匯款時間（例如 8/24 14:00）：",
+    "🔹 匯款金額：3600",
+    "",
+    "真人客服核對款項後，老師會再與您確認可預約時間。",
+    "提醒您：轉帳前請再次確認帳號與金額正確。",
   ].join("\n"));
 }
 
@@ -169,8 +179,8 @@ async function handleEvent(event, request, env) {
     return replyLine(env, event.replyToken, [bookPaymentMessage()]);
   }
   if (event.type === "message" && event.message?.type === "text" && isConsultationSupportRequest(incomingText)) {
-    if (userId) await setLineConversationMode(env, userId, "human", "consultation_support_requested");
-    return replyLine(env, event.replyToken, [consultationWaitMessage()]);
+    if (userId) await setLineConversationMode(env, userId, "human", "consultation_payment_requested");
+    return replyLine(env, event.replyToken, [consultationPaymentMessage()]);
   }
 
   if (wantsHuman && userId) {

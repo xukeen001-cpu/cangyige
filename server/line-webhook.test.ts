@@ -133,7 +133,7 @@ describe("LINE Messaging API Webhook", () => {
     expect(payload.messages[0].text).not.toContain("/product");
   });
 
-  it("網站送出的真人解盤預約訊息先由系統確認收到，再交真人客服報價", async () => {
+  it("網站送出的真人解盤預約訊息回覆專用匯款資料與預約說明", async () => {
     await handleLineWebhook(await webhookRequest([{
       type: "message",
       replyToken: "reply-consultation-payment",
@@ -147,11 +147,11 @@ describe("LINE Messaging API Webhook", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
     const payload = JSON.parse(String(init.body));
-    expect(payload.messages[0].text).toContain("已收到您的真人解盤需求");
-    expect(payload.messages[0].text).toContain("真人客服會接續確認");
-    expect(payload.messages[0].text).toContain("應匯金額與付款方式");
-    expect(payload.messages[0].text).not.toContain("772540186945");
-    expect(payload.messages[0].text).not.toContain("NT$3,600");
+    expect(payload.messages[0].text).toContain("真人完整解盤");
+    expect(payload.messages[0].text).toContain("應匯金額：NT$3,600");
+    expect(payload.messages[0].text).toContain("中國信託（822）");
+    expect(payload.messages[0].text).toContain("772540186945");
+    expect(payload.messages[0].text).toContain("老師會再與您確認可預約時間");
   });
 
   it("兌換碼求助仍只轉真人，不重複發送 Webhook 等待訊息", async () => {
