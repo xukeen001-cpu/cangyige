@@ -58,8 +58,10 @@ describe("可安裝 PWA", () => {
     expect(customerCopy).not.toMatch(/咨詢|關系|反饋|復制|注冊|采用|坐標|備注|范圍|并/);
   });
 
-  it("免費排盤使用 V1.5 正式標題與標準化內容", () => {
-    expect(appSource).toContain('<h2>命盤確認</h2>');
+  it("免費排盤使用 V2 專業盤面與標準化內容", () => {
+    expect(appSource).toContain('id="chart-confirmation-title">命盤確認</h2>');
+    expect(appSource).toContain('<h2 id="professional-chart-title">專業四柱排盤</h2>');
+    expect(appSource).toContain('<h2 id="chart-relations-title">你的命盤結構</h2>');
     expect(appSource).toContain('<h2>你的命局核心</h2>');
     expect(appSource).toContain('<h2>你的命局特色</h2>');
     expect(appSource).toContain('title="你的發展優勢"');

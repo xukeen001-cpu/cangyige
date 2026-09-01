@@ -27,10 +27,10 @@ describe("服務端私人規則分析", () => {
     expect(structure.favorable).toEqual(expect.arrayContaining(["wood", "water"]));
   });
 
-  it("返回 V1.5 標準化 feature，但不外洩私人規則編號或內部權重", () => {
+  it("返回 V2 標準化 feature，但不外洩私人規則編號或內部權重", () => {
     const serialized = JSON.stringify(report);
     expect(serialized).not.toMatch(/Rule ID|R-[A-Z]|internalBasis|supportRatio|score|threshold/);
-    expect(report.version).toBe("FREE_REPORT_V1_5");
+    expect(report.version).toBe("FREE_REPORT_V2");
     expect(report.selectedFeatures.length).toBeGreaterThanOrEqual(1);
     expect(report.selectedFeatures.length).toBeLessThanOrEqual(3);
     expect(report.selectedFeatures[0].display_name).toContain("主見很強");

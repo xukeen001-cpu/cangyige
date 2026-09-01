@@ -10,6 +10,53 @@ colors:
   cinnabar: "#9b5144"
   old-wood: "#5d493b"
   muted-text: "#716d61"
+  element-wood: "#3f6856"
+  element-fire: "#985647"
+  element-earth: "#806c49"
+  element-metal: "#686d6b"
+  element-water: "#426675"
+  v2-paper-96: "rgba(247, 240, 224, .96)"
+  v2-body: "#565d55"
+  v2-paper-button: "#f8f1df"
+  v2-button-frame: "rgba(241, 229, 202, .7)"
+  v2-button-shadow: "rgba(64, 52, 42, .17)"
+  v2-secondary: "#536058"
+  v2-badge: "#59635b"
+  v2-badge-bg: "rgba(75, 102, 84, .1)"
+  v2-field-label: "#4f554f"
+  v2-paper-70: "rgba(255, 252, 244, .7)"
+  v2-paper-58: "rgba(255, 252, 244, .58)"
+  v2-meta-label: "#777a71"
+  v2-meta-value: "#40453f"
+  v2-frame: "rgba(76, 66, 51, .28)"
+  v2-rule-20: "rgba(72, 65, 53, .2)"
+  v2-heading-muted: "#5f6158"
+  v2-rule-16: "rgba(72, 65, 53, .16)"
+  v2-badge-paper: "#f7eee0"
+  v2-day-surface: "rgba(92, 113, 98, .055)"
+  v2-micro-muted: "#77786e"
+  v2-label-dark: "#4e534d"
+  v2-caption: "#85867d"
+  v2-rule-10: "rgba(72, 65, 53, .1)"
+  v2-element-caption: "#4e4e47"
+  v2-rule-15: "rgba(72, 65, 53, .15)"
+  v2-hidden-text: "#5f625c"
+  v2-strip: "rgba(232, 223, 203, .48)"
+  v2-paper-55: "rgba(255, 252, 244, .55)"
+  v2-detail-heading: "#50564f"
+  v2-detail-text: "#4f524c"
+  v2-rule-12: "rgba(72, 65, 53, .12)"
+  v2-detail-muted: "#74766d"
+  v2-row-muted: "#77786f"
+  v2-row-title: "#464b45"
+  v2-control-muted: "#8b887f"
+  v2-fact-label: "#797a71"
+  v2-fact-text: "#51564f"
+  v2-dark-muted: "#b9c4bb"
+  v2-dark-label: "#aeb9b0"
+  v2-dark-body: "#e0ddd1"
+  v2-current-luck: "#e0e8df"
+  v2-summary-muted: "#686b64"
 typography:
   display:
     fontFamily: "Noto Serif TC, serif"
@@ -22,6 +69,48 @@ typography:
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.95
+  v2-micro:
+    fontSize: "8px"
+  v2-micro-large:
+    fontSize: "9px"
+  v2-caption:
+    fontSize: "10px"
+  v2-label-small:
+    fontSize: "11px"
+  v2-label:
+    fontSize: "12px"
+  v2-label-large:
+    fontSize: "13px"
+  v2-body-small:
+    fontSize: "14px"
+  v2-body-large:
+    fontSize: "16px"
+  v2-title-small:
+    fontSize: "18px"
+  v2-title:
+    fontSize: "28px"
+  v2-pillar-min:
+    fontSize: "31px"
+  v2-pillar:
+    fontSize: "32px"
+  v2-pillar-max:
+    fontSize: "38px"
+  v2-mobile-hero:
+    fontSize: "40px"
+  v2-section-max:
+    fontSize: "42px"
+  v2-book-min:
+    fontSize: "44px"
+  v2-hero-min:
+    fontSize: "45px"
+  v2-book:
+    fontSize: "48px"
+  v2-book-max:
+    fontSize: "60px"
+  v2-hero-max:
+    fontSize: "70px"
+  v2-book-display-max:
+    fontSize: "72px"
 rounded:
   seal: "2px"
   control: "2px"
@@ -64,7 +153,7 @@ components:
 
 - 明亮宣紙基底與淡墨山水，不使用黑色全屏。
 - 線裝書、舊木卷軸與朱砂印記形成可辨識的東方出版語言。
-- NT$399 是首頁唯一的商業主焦點，免費排盤是清楚的次路徑。
+- 免費排盤是首頁第一優先，NT$399 保留為可見但不搶焦點的次路徑。
 - 控制項方正克制，避免玻璃擬態、發光、神像、龍紋與科技面板。
 
 ## Colors
@@ -90,6 +179,10 @@ components:
 
 **The Cinnabar Seal Rule.** 朱砂只標記價格、印章與少數章節節點；同一個視窗內不應同時出現多個大面積朱砂元素。
 
+### Five-element data colors
+
+五行顏色只用於干支資料，不表示吉凶：木 `#3f6856`、火 `#985647`、土 `#806c49`、金 `#686d6b`、水 `#426675`。各自搭配低飽和淺色底，四柱、藏干、大運與流年共用同一套 token。
+
 ## Typography
 
 **Display Font:** Noto Serif TC（serif fallback）  
@@ -109,7 +202,7 @@ components:
 
 ## Layout
 
-桌機首屏採左右分割：左側是價值、價格與行動，右側以接近半屏的實體線裝書圖像建立記憶。免費排盤使用不對稱雙欄，左側解釋，右側命籍表單；三項服務共同放在一幅橫向長卷中。最大內容寬度約 1240px，主要段落以 56-112px 間距形成呼吸。
+桌機首屏採免費排盤不對稱雙欄：左側是價值、免費主行動與 NT$399 次連結，右側是命籍表單。線裝命書改放在免費說明之後的次要段落；三項服務共同放在一幅橫向長卷中。最大內容寬度約 1240px，主要段落以 56-112px 間距形成呼吸。
 
 小於 900px 時首屏與免費排盤改為單欄；小於 680px 時所有表單欄位、CTA 與服務章節完整堆疊，左右留白 14-20px。手機不得產生橫向捲動，所有可見操作目標至少 44px。
 
@@ -157,7 +250,7 @@ components:
 
 ### Do:
 
-- **Do** 讓真實線裝命書圖像承擔首屏的主要視覺重量。
+- **Do** 讓免費排盤主張與命籍表單承擔首屏重量，線裝命書保留在後段建立產品記憶。
 - **Do** 使用宣紙留白、細線與一個明確 CTA 建立層級。
 - **Do** 在手機上維持單欄、44px 觸控目標與零橫向溢出。
 - **Do** 用朱砂標出價格或印章，用墨綠表示可操作。

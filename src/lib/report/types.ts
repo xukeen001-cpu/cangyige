@@ -89,7 +89,7 @@ export interface ReportPoint {
 }
 
 export interface PrivateReport {
-  version: "FREE_REPORT_V1_5";
+  version: "FREE_REPORT_V1_5" | "FREE_REPORT_V2";
   lifeStage?: { kind: string; label: string; age: number; isMinor: boolean };
   core: CoreReading;
   allFeatures: StandardizedFeature[];
@@ -101,6 +101,12 @@ export interface PrivateReport {
   paidCapabilities: Array<{ id: string; paid_available: boolean; label: string; promise: string }>;
   pastReviews: YearReview[];
   currentYear: CurrentYearSummary;
+  interpretationAudit?: {
+    sourcePriority: string[];
+    supplementaryApplied: string[];
+    ruleGaps: string[];
+    ruleConflicts: string[];
+  };
 }
 
 export type FeedbackValue = "很符合" | "部分符合" | "不太符合";

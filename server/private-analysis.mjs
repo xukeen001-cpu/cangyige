@@ -1,4 +1,5 @@
 import { FREE_PAID_CAPABILITY_MAP, isPaidCapabilityAvailable, paidCapability } from "../src/lib/report-capabilities.js";
+import { resolveInterpretationLayers } from "./supplementary-interpretation.mjs";
 
 /*
  * Private deterministic interpretation engine.
@@ -1414,6 +1415,33 @@ function selectFreeFeatures(features) {
   return (ranked.length ? ranked : features.slice(0, 1)).slice(0, 3);
 }
 
+function reportPointRank(a, b) {
+  const importance = IMPORTANCE_RANK[b.importance] - IMPORTANCE_RANK[a.importance];
+  if (importance) return importance;
+  const level = LEVEL_RANK[b.level] - LEVEL_RANK[a.level];
+  if (level) return level;
+  return a.source_index - b.source_index;
+}
+
+function selectDistinctReportPoints(natalFeatures, selectedFeatures) {
+  const usedFeatureIds = new Set(selectedFeatures.map((feature) => feature.feature_id));
+  const remaining = [...natalFeatures]
+    .filter((feature) => !usedFeatureIds.has(feature.feature_id))
+    .sort(reportPointRank);
+  const risks = remaining
+    .filter((feature) => feature.risk_summary)
+    .slice(0, 1)
+    .map((feature) => ({ feature_id: feature.feature_id, title: feature.display_name, summary: feature.risk_summary }));
+  risks.forEach((point) => usedFeatureIds.add(point.feature_id));
+  const usedSummaries = new Set(risks.map((point) => point.summary));
+  const advantages = remaining
+    .filter((feature) => !usedFeatureIds.has(feature.feature_id) && feature.strength_summary && !usedSummaries.has(feature.strength_summary))
+    .sort(reportPointRank)
+    .slice(0, 2)
+    .map((feature) => ({ feature_id: feature.feature_id, title: feature.display_name, summary: feature.strength_summary }));
+  return { advantages, risks };
+}
+
 function currentTriggerFeatures(currentYear) {
   return currentYear.themes.map((theme, index) => ({
     feature_id: theme.id,
@@ -1578,26 +1606,33 @@ export function analyzePrivateChart(chart, targetYear = new Date().getFullYear()
   const natalFeatures = normalizeNatalFeatures(chart, structure, rawFeatures, yearAnalysis, targetYear);
   const selectedFeatures = selectFreeFeatures(natalFeatures);
   const triggerFeatures = currentTriggerFeatures(currentYear);
+  const distinctPoints = selectDistinctReportPoints(natalFeatures, selectedFeatures);
+  const interpretationAudit = resolveInterpretationLayers({
+    formalEntries: [
+      { sourceId: "CANGYIGE:FORMAL:CORE", scope: "core", conclusion: coreReading(chart, structure).summary },
+      ...selectedFeatures.map((feature) => ({ sourceId: feature.triggered_rule_ids[0], scope: feature.feature_id, conclusion: feature.free_summary })),
+    ],
+    supplementaryEntries: [],
+    requiredScopes: ["core", ...selectedFeatures.map((feature) => feature.feature_id), "BRANCH:TRINE", "BRANCH:MEETING", "BRANCH:PUNISHMENT", "BRANCH:SELF_PUNISHMENT", "BRANCH:DESTRUCTION"],
+  });
   return freeUiLanguage({
-    version: "FREE_REPORT_V1_5",
+    version: "FREE_REPORT_V2",
     lifeStage,
     core: coreReading(chart, structure),
     allFeatures: [...natalFeatures, ...triggerFeatures],
     selectedFeatures,
-    advantages: [...selectedFeatures]
-      .filter((feature) => feature.strength_summary)
-      .sort((a, b) => Number(a.feature_type === "性格") - Number(b.feature_type === "性格"))
-      .slice(0, 2)
-      .map((feature) => ({ feature_id: feature.feature_id, title: feature.display_name, summary: feature.strength_summary })),
-    risks: [...selectedFeatures]
-      .filter((feature) => feature.risk_summary)
-      .sort((a, b) => Number(a.feature_type === "性格") - Number(b.feature_type === "性格"))
-      .slice(0, 2)
-      .map((feature) => ({ feature_id: feature.feature_id, title: feature.display_name, summary: feature.risk_summary })),
+    advantages: distinctPoints.advantages,
+    risks: distinctPoints.risks,
     currentStage: currentStageReading(chart, currentYear, luckOutlooks),
     pastReviews: selectPastReviews(chart, structure, pastYears),
     currentYear,
     followUp: followUpPrompt(selectedFeatures, currentYear, lifeStage),
+    interpretationAudit: {
+      sourcePriority: ["CANGYIGE_FORMAL", "VERIFIED_SUPPLEMENTARY", "GENERAL_REFERENCE"],
+      supplementaryApplied: interpretationAudit.appliedSupplementary.map((item) => item.source_id),
+      ruleGaps: interpretationAudit.ruleGaps.map((item) => item.id),
+      ruleConflicts: interpretationAudit.ruleConflicts.map((item) => item.id),
+    },
     paidCapabilities: Object.values(FREE_PAID_CAPABILITY_MAP)
       .filter((id, index, values) => values.indexOf(id) === index && isPaidCapabilityAvailable(id))
       .map((id) => paidCapability(id)),

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { BaziResult } from "./lib/bazi/types";
+import { BRANCH_ELEMENT, HIDDEN_STEMS, STEM_META } from "./lib/bazi/constants";
+import { tenGod } from "./lib/bazi/engine";
+import { analyzePillarRelations, elementLabel, presentPillars } from "./lib/bazi/presentation";
 import { buildConsultationSummary } from "./lib/report/consultation";
 import { requestPrivateReport } from "./lib/report/api";
 import type { FeedbackValue, PrivateReport, ReportPoint, StandardizedFeature, YearReview } from "./lib/report/types";
@@ -66,9 +69,9 @@ function Header() {
 
 function HomeBookSpotlight() {
   return (
-    <section className="home-book-spotlight" id="top" aria-labelledby="home-book-title">
+    <section className="home-book-spotlight" id="book-intro" aria-labelledby="home-book-title">
       <div className="home-book-copy">
-        <h1 id="home-book-title">八字命書</h1>
+        <h2 id="home-book-title">八字命書</h2>
         <p className="home-book-value"><span>把你的命盤，</span><span>整理成一條真正看得懂的人生時間軸。</span></p>
         <p className="home-book-detail">從命局核心、事業財運、感情關係，到大運與流年，整理成一份專屬於你的書面八字分析。</p>
         <p className="home-book-scope">命局核心｜事業財運｜感情關係｜大運流年</p>
@@ -86,29 +89,49 @@ function HomeBookSpotlight() {
 
 function Hero() {
   return (
-    <section className="hero" aria-labelledby="free-chart-title">
+    <section className="hero free-v2-hero" id="top" aria-labelledby="free-chart-title">
       <div className="hero-copy">
-        <h2 id="free-chart-title">先免費看懂你的<br />命盤重點</h2>
-        <p className="free-chart-intro"><span>輸入出生資料，先看看你的八字命盤、目前大運與近期流年趨勢。</span><span>先了解自己，再決定是否進一步解鎖完整命書。</span></p>
-        <div className="free-chart-bridge">
-          <h3>先識命盤，再讀命書</h3>
-          <p>免費看四柱、日主、目前大運與近期流年趨勢；完整命書再把命局、大運與生活選擇整理成有次序的篇章。</p>
+        <p className="free-v2-brand-line">藏易閣 · 個人八字排盤</p>
+        <h1 id="free-chart-title">看懂自己的八字，<br />先從命盤開始</h1>
+        <p className="free-chart-intro">免費排出四柱、十神、命局結構與目前運勢，先看看自己的八字到底是什麼樣子。</p>
+        <div className="free-v2-actions">
+          <a className="primary-button" href="#birth-form">立即免費排盤 <span>→</span></a>
+          <a className="free-v2-secondary" href={PRODUCT_PATH}>了解基礎命書 NT$399</a>
         </div>
+        <ul className="free-v2-proof" aria-label="免費排盤內容">
+          <li>真太陽時校正</li>
+          <li>完整四柱十神</li>
+          <li>目前大運流年</li>
+        </ul>
       </div>
     </section>
   );
 }
 
-function PillarCard({ label, pillar, emphasis }: { label: string; pillar: string; emphasis?: boolean }) {
-  return <div className={`pillar-card ${emphasis ? "emphasis" : ""}`}><small>{label}</small><strong>{pillar[0]}</strong><span /> <strong>{pillar[1]}</strong>{emphasis && <em>日主</em>}</div>;
+function ProfessionalPillar({ pillar }: { pillar: ReturnType<typeof presentPillars>[number] }) {
+  return (
+    <article className={`professional-pillar ${pillar.isDayPillar ? "is-day-pillar" : ""}`}>
+      <header><strong>{pillar.label}</strong>{pillar.isDayPillar && <span>日主</span>}</header>
+      <div className="pillar-ten-god"><small>天干十神</small><b>{pillar.stemTenGod}</b></div>
+      <div className={`pillar-character element-${pillar.stemElement}`}><small>天干</small><strong>{pillar.stem}</strong><em>{elementLabel(pillar.stemElement)}</em></div>
+      <div className={`pillar-character element-${pillar.branchElement}`}><small>地支</small><strong>{pillar.branch}</strong><em>{elementLabel(pillar.branchElement)}</em></div>
+      <div className="pillar-ten-god branch-ten-god"><small>地支十神</small><b>{pillar.branchTenGod}</b><i>主氣</i></div>
+      <div className="hidden-stem-stack"><small>藏干 · 十神</small>{pillar.hidden.map((hidden) => <span className={`element-${hidden.element}`} key={`${pillar.key}-${hidden.stem}`}><b>{hidden.stem}</b><em>{hidden.tenGod}</em></span>)}</div>
+    </article>
+  );
+}
+
+function ElementPillar({ pillar }: { pillar: string }) {
+  return <span className="element-pillar" aria-label={pillar}><i className={`element-${STEM_META[pillar[0]].element}`}>{pillar[0]}</i><i className={`element-${BRANCH_ELEMENT[pillar[1]]}`}>{pillar[1]}</i></span>;
 }
 
 function ChartOverview({ chart, chartName, onChartNameChange }: { chart: BaziResult; chartName: string; onChartNameChange: (value: string) => void }) {
+  const pillars = presentPillars(chart);
   return (
     <>
       <div className="report-status"><span>✓</span><div><strong>命盤已完成校正與驗收</strong><small>出生地、歷史時區、節氣與真太陽時已納入排盤</small></div></div>
-      <div className="chart-panel">
-        <div className="chart-header"><div><span className="section-kicker">01</span><h2>命盤確認</h2></div><span className="day-master-badge">日元 <strong>{chart.dayMaster}</strong></span></div>
+      <section className="chart-confirmation-panel" aria-labelledby="chart-confirmation-title">
+        <div className="chart-header"><div><span className="section-kicker">排盤資料</span><h2 id="chart-confirmation-title">命盤確認</h2></div><span className="day-master-badge">日元 <strong>{chart.dayMaster}</strong></span></div>
         <label className="chart-name-editor">命盤名稱
           <input maxLength={24} value={chartName} onChange={(event) => onChartNameChange(event.target.value)} onBlur={() => !chartName.trim() && onChartNameChange("命盤 1")} />
           <small>僅供辨識命盤，不參與八字排盤與分析。</small>
@@ -121,19 +144,17 @@ function ChartOverview({ chart, chartName, onChartNameChange }: { chart: BaziRes
           <div><dt>校正後時間</dt><dd>{chart.trueSolarTime?.slice(0, 16).replace("T", " ") ?? "未採用真太陽時"}</dd></div>
           <div><dt>目前大運</dt><dd>{chart.currentMajorLuck?.pillar ?? "尚未起運"}</dd></div>
         </dl>
-        <div className="pillars-grid">
-          <PillarCard label="年柱" pillar={chart.yearPillar} />
-          <PillarCard label="月柱" pillar={chart.monthPillar} />
-          <PillarCard label="日柱" pillar={chart.dayPillar} emphasis />
-          <PillarCard label="時柱" pillar={chart.hourPillar} />
-        </div>
+      </section>
+      <section className="chart-panel professional-chart-panel" aria-labelledby="professional-chart-title">
+        <div className="professional-chart-heading"><div><span className="section-kicker">四柱原局</span><h2 id="professional-chart-title">專業四柱排盤</h2></div><p>十神均以日元 <strong>{chart.dayMaster}</strong> 為基準動態計算；地支十神以本氣藏干標示。</p></div>
+        <div className="professional-pillars-grid">{pillars.map((pillar) => <ProfessionalPillar key={pillar.key} pillar={pillar} />)}</div>
         <div className="current-strip">
-          <div><small>當前大運</small><strong>{chart.currentMajorLuck?.pillar ?? "尚未起運"}</strong><span>{chart.currentMajorLuck ? `${chart.currentMajorLuck.startDate.slice(0, 4)}-${chart.currentMajorLuck.endDate.slice(0, 4)}` : ""}</span></div>
-          <div><small>{chart.currentAnnualCycle.year} 流年</small><strong>{chart.currentAnnualCycle.pillar}</strong><span>立春後進入</span></div>
+          <div><small>當前大運</small><strong>{chart.currentMajorLuck ? <ElementPillar pillar={chart.currentMajorLuck.pillar} /> : "尚未起運"}</strong><span>{chart.currentMajorLuck ? `${chart.currentMajorLuck.startDate.slice(0, 4)}-${chart.currentMajorLuck.endDate.slice(0, 4)}` : ""}</span></div>
+          <div><small>{chart.currentAnnualCycle.year} 流年</small><strong><ElementPillar pillar={chart.currentAnnualCycle.pillar} /></strong><span>立春後進入</span></div>
           <div><small>起運</small><strong>{chart.luckStartAge.display.replace("約", "")}</strong><span>{chart.luckDirection === "forward" ? "順排" : "逆排"} · {chart.luckStartDate} 交運</span></div>
         </div>
         <details className="calculation-details">
-          <summary>查看時間換算與節氣</summary>
+          <summary>展開專業細盤與時間校正</summary>
           <div className="detail-grid">
             <p><small>當地標準時間</small>{chart.standardTime.replace("T", " ")}</p>
             <p><small>真太陽時</small>{chart.trueSolarTime?.replace("T", " ") ?? "未採用"}</p>
@@ -144,8 +165,23 @@ function ChartOverview({ chart, chartName, onChartNameChange }: { chart: BaziRes
           </div>
         </details>
         {chart.boundaryWarnings.length > 0 && <div className="boundary-warning"><strong>計算說明</strong>{chart.boundaryWarnings.map((warning) => <p key={warning}>{warning}</p>)}</div>}
-      </div>
+      </section>
     </>
+  );
+}
+
+function ChartRelations({ chart, report }: { chart: BaziResult; report: PrivateReport | null }) {
+  const relations = analyzePillarRelations(chart);
+  return (
+    <section className="report-section chart-relations-section" aria-labelledby="chart-relations-title">
+      <div className="section-heading"><span className="section-kicker">干支作用</span><h2 id="chart-relations-title">你的命盤結構</h2><p>先把命盤中確定成立的關係列清楚，再回到原局強弱、月令與喜忌解讀，不把合直接當好，也不把沖直接當壞。</p></div>
+      {relations.length > 0 ? <div className="relation-list">{relations.map((relation) => {
+        const formalReading = relation.formalRuleId
+          ? report?.allFeatures.find((feature) => feature.triggered_rule_ids.includes(relation.formalRuleId!))?.free_summary
+          : "";
+        return <details className={`relation-row relation-${relation.type}`} key={relation.id}><summary><span><small>{relation.label}</small><strong>{relation.positionLabel}</strong></span><b>{relation.pair}</b></summary><div><small>命盤事實</small><p>{relation.positionLabel}形成{relation.pair}。</p><small>藏易閣解讀</small><p>{formalReading || relation.explanation}</p></div></details>;
+      })}</div> : <p className="relation-empty">目前四柱之間沒有成立本版正式支援的天干五合、地支六合、六沖或六害。未完整支援的關係不會自行補判。</p>}
+    </section>
   );
 }
 
@@ -186,16 +222,27 @@ function PastReviews({ reviews, feedback, onFeedback }: { reviews: YearReview[];
   );
 }
 
-function CurrentStage({ report }: { report: PrivateReport }) {
+function CurrentStage({ report, chart }: { report: PrivateReport; chart: BaziResult }) {
   const { currentStage, currentYear } = report;
+  const currentLuck = chart.currentMajorLuck;
+  const currentLuckStemGod = currentLuck ? tenGod(chart.dayMaster, currentLuck.pillar[0]) : "";
+  const currentLuckBranchGod = currentLuck ? tenGod(chart.dayMaster, HIDDEN_STEMS[currentLuck.pillar[1]][0]) : "";
+  const annualStemElement = STEM_META[currentStage.annual_cycle.pillar[0]].element;
+  const annualBranchElement = STEM_META[HIDDEN_STEMS[currentStage.annual_cycle.pillar[1]][0]].element;
   return (
     <section className="report-section current-stage-section" id="current-year">
       <div className="section-heading"><span className="section-kicker">06</span><h2>你目前的運勢階段</h2>{currentYear.lifeStage && <p>{currentYear.lifeStage}，內容已依今年實際年齡調整。</p>}</div>
-      <div className="stage-pair">
-        <article><small>目前大運</small><strong>{currentStage.major_luck?.pillar || "尚未起運"}</strong><span>{currentStage.major_luck ? `${currentStage.major_luck.start_date} 至 ${currentStage.major_luck.end_date}` : "先以原局與今年流年為主"}</span><p>{currentStage.major_luck?.summary}</p></article>
-        <article><small>{currentStage.annual_cycle.year} 流年</small><strong>{currentStage.annual_cycle.pillar}</strong><p>{currentStage.overall}</p></article>
-      </div>
-      <div className="current-themes"><h3>今年最值得注意</h3>{currentStage.themes.map((theme) => <article key={theme.id}><span>{theme.label}</span><h4>{theme.title}</h4><p>{theme.summary}</p></article>)}</div>
+      <article className="current-luck-focus">
+        <div><small>目前大運</small><strong>{currentStage.major_luck ? <ElementPillar pillar={currentStage.major_luck.pillar} /> : "尚未起運"}</strong></div>
+        <dl>{currentStage.major_luck && <><div><dt>起訖</dt><dd>{currentStage.major_luck.start_date} 至 {currentStage.major_luck.end_date}</dd></div><div><dt>天干十神</dt><dd>{currentLuckStemGod}</dd></div><div><dt>地支十神</dt><dd>{currentLuckBranchGod}（主氣）</dd></div></>}</dl>
+        <p>{currentStage.major_luck?.summary || "目前尚未進入第一步大運，先以原局與今年流年為主。"}</p>
+      </article>
+      <div className="major-luck-timeline" role="list" aria-label="全部大運時間軸">{chart.majorLuckCycles.map((luck) => <article className={luck.isCurrent ? "is-current" : ""} role="listitem" key={luck.index}><small>{luck.startDate.slice(0, 4)}-{luck.endDate.slice(0, 4)}</small><strong><ElementPillar pillar={luck.pillar} /></strong><span>{luck.isCurrent ? "目前" : `${Math.floor(luck.startAge)}歲起`}</span></article>)}</div>
+      <details className="current-annual-details" open>
+        <summary><span><small>{currentStage.annual_cycle.year} 流年</small><strong><i className={`element-${annualStemElement}`}>{currentStage.annual_cycle.pillar[0]}</i><i className={`element-${annualBranchElement}`}>{currentStage.annual_cycle.pillar[1]}</i></strong></span><em>展開今年解讀</em></summary>
+        <p>{currentStage.overall}</p>
+        <div className="current-themes"><h3>今年最值得注意</h3>{currentStage.themes.map((theme) => <article key={theme.id}><span>{theme.label}</span><h4>{theme.title}</h4><p>{theme.summary}</p></article>)}</div>
+      </details>
     </section>
   );
 }
@@ -400,13 +447,19 @@ function HomeApp() {
     <div className="app-shell home-shell">
       <Header />
       <main>
-        <HomeBookSpotlight />
         <div className="home-free-stage">
           <Hero />
-          <BirthChartForm onResult={handleResult} submitLabel="免費排盤" />
+          <BirthChartForm
+            onResult={handleResult}
+            kicker="免費排盤"
+            title="輸入出生資料，開始排盤"
+            description="使用國曆出生資料；系統會依出生地、歷史時區與真太陽時完成校正。"
+            submitLabel="立即免費排盤"
+          />
         </div>
         {chart && <div className="report-wrap" id="free-report">
           <ChartOverview chart={chart} chartName={chartName} onChartNameChange={updateChartName} />
+          <ChartRelations chart={chart} report={report} />
           {analysisLoading && <div className="analysis-state"><span className="analysis-spinner" /><div><strong>正在按老師規則逐層判斷</strong><small>先定原局強弱與喜忌，再核對大運和每一年，不使用通用文案套結果。</small></div></div>}
           {analysisError && <div className="analysis-state error"><span>!</span><div><strong>後續命書已停止</strong><small>{analysisError} 排盤結果仍可查看，但不會用簡化模板代替老師規則。</small></div></div>}
           {report && <>
@@ -414,7 +467,7 @@ function HomeApp() {
             <FeatureSection features={report.selectedFeatures} />
             <PointSection index="04" title="你的發展優勢" points={report.advantages} tone="strength" />
             <PointSection index="05" title="你需要留意的地方" points={report.risks} tone="risk" />
-            <CurrentStage report={report} />
+            <CurrentStage report={report} chart={chart} />
             <PastReviews reviews={report.pastReviews} feedback={feedback} onFeedback={handleFeedback} />
             <FollowUpSection report={report} />
           </>}
@@ -422,7 +475,7 @@ function HomeApp() {
           {report && !consultationOpen && <ConsultationBridge minor={Boolean(report.lifeStage?.isMinor)} onOpen={() => handleService(topicsForAge(report.currentYear.age)[0])} />}
           {report && consultationOpen && <ConsultationSection chart={chart} feedback={feedback} initialTopic={serviceTopic} code={codeRef.current} />}
         </div>}
-        {!chart && <><HowItWorks /><HomeClosingCta /></>}
+        {!chart && <><HowItWorks /><HomeBookSpotlight /></>}
       </main>
       <SiteFooter />
     </div>

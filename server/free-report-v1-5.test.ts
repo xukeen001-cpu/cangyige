@@ -40,6 +40,33 @@ describe("免費排盤 V1.5 十組虛構命盤", () => {
     expect(levels.has("DISTINCTIVE")).toBe(true);
   });
 
+  it("B2｜特色、優勢與留意事項不重複使用同一個 feature", () => {
+    for (const { id, report } of samples) {
+      const featureIds = report.selectedFeatures.map((feature: { feature_id: string }) => feature.feature_id);
+      const advantageIds = report.advantages.map((point: { feature_id: string }) => point.feature_id);
+      const riskIds = report.risks.map((point: { feature_id: string }) => point.feature_id);
+      const allIds = [...featureIds, ...advantageIds, ...riskIds];
+      expect(new Set(allIds).size).toBe(allIds.length);
+      expect(report.version).toBe("FREE_REPORT_V2");
+      if (id === "F01") expect(report.risks.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("B3｜補充解讀只保留審計欄位，沒有正式規則時記錄 RULE_GAP", () => {
+    for (const { report } of samples) {
+      expect(report.interpretationAudit.sourcePriority[0]).toBe("CANGYIGE_FORMAL");
+      expect(report.interpretationAudit.supplementaryApplied).toEqual([]);
+      expect(report.interpretationAudit.ruleConflicts).toEqual([]);
+      expect(report.interpretationAudit.ruleGaps).toEqual(expect.arrayContaining([
+        "RULE_GAP:BRANCH:TRINE",
+        "RULE_GAP:BRANCH:MEETING",
+        "RULE_GAP:BRANCH:PUNISHMENT",
+        "RULE_GAP:BRANCH:SELF_PUNISHMENT",
+        "RULE_GAP:BRANCH:DESTRUCTION",
+      ]));
+    }
+  });
+
   it("C｜白話具體、無顧問腔，也不亂猜現實身份", () => {
     const vague = /外部要求集中|職涯結構變化|財務流動性提高|關係界線調整|發展節奏變化|資源整合提升|保持平衡|適時調整|做好規劃|避免壓力過大|你很有責任感/;
     for (const { report } of samples) {
