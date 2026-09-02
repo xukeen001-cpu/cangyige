@@ -15,6 +15,11 @@
   --free-v2-ink: #31352f;
   --free-v2-muted: #64675d;
   --free-v2-line: rgba(72, 65, 53, .22);
+  --free-v2-past-year: #29483c;
+  --free-v2-past-meta: #566159;
+  --free-v2-past-body: #4b524b;
+  --free-v2-past-accent: #87483d;
+  --free-v2-past-action: #394e43;
 }
 
 .home-shell { overflow-x: clip; }
@@ -335,6 +340,57 @@
 .current-annual-details summary em { color: #686b64; font-size: 11px; font-style: normal; }
 .current-annual-details > p { max-width: 74ch; margin: 0 0 22px; color: #4f554f; line-height: 1.85; }
 .current-annual-details .current-themes { margin-top: 0; }
+
+/* 過往年份驗證沿用明亮宣紙表面；覆蓋舊版深色區塊留下的淺色文字。 */
+.home-shell .past-verification-section .year-card {
+  background: rgba(251, 245, 231, .9);
+  border-color: rgba(72, 65, 53, .24);
+}
+.home-shell .past-verification-section .year-card-heading strong {
+  color: var(--free-v2-past-year);
+}
+.home-shell .past-verification-section .year-card-heading small,
+.home-shell .past-verification-section .year-life-stage,
+.home-shell .past-verification-section .feedback-row small {
+  color: var(--free-v2-past-meta);
+}
+.home-shell .past-verification-section .year-card-heading em {
+  color: var(--free-v2-past-accent);
+  background: rgba(135, 72, 61, .08);
+  border: 1px solid rgba(135, 72, 61, .2);
+}
+.home-shell .past-verification-section .year-life-stage {
+  background: rgba(48, 74, 62, .1);
+  border: 1px solid rgba(48, 74, 62, .18);
+}
+.home-shell .past-verification-section .year-direct {
+  color: var(--free-v2-past-action);
+  font-size: 14px;
+  font-weight: 800;
+}
+.home-shell .past-verification-section .year-card p,
+.home-shell .past-verification-section .year-card li {
+  color: var(--free-v2-past-body);
+}
+.home-shell .past-verification-section .feedback-row button {
+  min-height: 44px;
+  color: var(--free-v2-past-action);
+  background: rgba(255, 252, 244, .72);
+  border-color: rgba(48, 74, 62, .28);
+}
+.home-shell .past-verification-section .feedback-row button:hover {
+  background: rgba(48, 74, 62, .08);
+  border-color: rgba(48, 74, 62, .48);
+}
+.home-shell .past-verification-section .feedback-row button:focus-visible {
+  outline: 3px solid rgba(155, 81, 68, .28);
+  outline-offset: 2px;
+}
+.home-shell .past-verification-section .feedback-row button.active {
+  color: #f8f1df;
+  background: var(--inkwash-green);
+  border-color: var(--inkwash-green);
+}
 
 @media (max-width: 899px) {
   .home-free-stage { min-height: 0; padding-top: 58px; }

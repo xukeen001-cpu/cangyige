@@ -57,6 +57,11 @@ colors:
   v2-dark-body: "#e0ddd1"
   v2-current-luck: "#e0e8df"
   v2-summary-muted: "#686b64"
+  v2-past-year: "#29483c"
+  v2-past-meta: "#566159"
+  v2-past-body: "#4b524b"
+  v2-past-accent: "#87483d"
+  v2-past-action: "#394e43"
 typography:
   display:
     fontFamily: "Noto Serif TC, serif"
