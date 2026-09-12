@@ -7,6 +7,7 @@ import { buildConsultationSummary } from "./lib/report/consultation";
 import { requestPrivateReport } from "./lib/report/api";
 import type { FeedbackValue, PrivateReport, ReportPoint, StandardizedFeature, YearReview } from "./lib/report/types";
 import InstallAppButton from "./components/InstallAppButton";
+import { InkAtmosphere } from "./components/InkAtmosphere";
 import { BirthChartForm } from "./components/BirthChartForm";
 import { SiteFooter } from "./components/SiteFooter";
 import { saveCurrentChart, setSavedChartDisplayName } from "./lib/chart-session";
@@ -81,7 +82,7 @@ function HomeBookSpotlight() {
         </div>
       </div>
       <figure className="home-book-object">
-        <img src="/visuals/zangyige-book-inkwash-v3.webp?v=inkwash-v3" width="1536" height="1024" alt="水墨山景前的藏易閣線裝八字命書" />
+        <img src="/visuals/zangyige-book-antique-v1.webp" width="1536" height="1024" alt="水墨山景前的藏易閣線裝八字命書" />
       </figure>
     </section>
   );
@@ -164,7 +165,6 @@ function ChartOverview({ chart, chartName, onChartNameChange }: { chart: BaziRes
             <p><small>後一個節氣</small>{chart.nextSolarTerm.name} · {chart.nextSolarTerm.localTime.slice(0, 16).replace("T", " ")}</p>
           </div>
         </details>
-        {chart.boundaryWarnings.length > 0 && <div className="boundary-warning"><strong>計算說明</strong>{chart.boundaryWarnings.map((warning) => <p key={warning}>{warning}</p>)}</div>}
       </section>
     </>
   );
@@ -359,6 +359,7 @@ function HowItWorks() {
   const chapters = ["壹", "貳", "參"];
   return (
     <section className="how-section" id="how-it-works">
+      <InkAtmosphere next />
       <div className="section-heading centered"><span className="section-kicker">命書三章</span><h2>一份命書，把複雜命盤整理成可以慢慢讀懂的章節。</h2><p>依照你的命盤與人生階段，整理成真正有閱讀順序的書面分析。</p></div>
       <div className="home-scroll-frame">
         <ol className="how-grid"><li><span>{chapters[0]}</span><div><h3>看懂你的命局核心</h3><p>不是只看到一排八字，而是整理出這張命盤真正值得先注意的重點。</p></div></li><li><span>{chapters[1]}</span><div><h3>看懂接下來的人生節奏</h3><p>把大運與流年放進時間軸裡，理解不同階段的機會、壓力與轉折。</p></div></li><li><span>{chapters[2]}</span><div><h3>把分析帶回現實生活</h3><p>從事業、財富、感情與生活選擇，整理成更容易閱讀與實際參考的建議。</p></div></li></ol>
@@ -448,6 +449,7 @@ function HomeApp() {
       <Header />
       <main>
         <div className="home-free-stage">
+          <InkAtmosphere />
           <Hero />
           <BirthChartForm
             onResult={handleResult}

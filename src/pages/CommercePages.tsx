@@ -331,7 +331,7 @@ export function ProductPage() {
           <small className="commerce-note">付款採人工銀行匯款，每日 12:00 與 20:00 統一對帳發碼。銀行帳號只由 LINE 官方帳號提供。</small>
         </div>
         <figure className="commerce-book-object">
-          <img src="/visuals/zangyige-book-inkwash-v3.webp?v=inkwash-v3" width="1536" height="1024" alt="水墨山景前的藏易閣線裝八字命書" />
+          <img src="/visuals/zangyige-book-antique-v1.webp" width="1536" height="1024" alt="水墨山景前的藏易閣線裝八字命書" />
         </figure>
       </section>
 
