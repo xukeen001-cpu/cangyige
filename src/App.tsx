@@ -8,6 +8,7 @@ import { requestPrivateReport } from "./lib/report/api";
 import type { FeedbackValue, PrivateReport, ReportPoint, StandardizedFeature, YearReview } from "./lib/report/types";
 import InstallAppButton from "./components/InstallAppButton";
 import { InkAtmosphere } from "./components/InkAtmosphere";
+import { trackEvent } from "./lib/analytics";
 import { BirthChartForm } from "./components/BirthChartForm";
 import { SiteFooter } from "./components/SiteFooter";
 import { saveCurrentChart, setSavedChartDisplayName } from "./lib/chart-session";
@@ -303,7 +304,7 @@ function ConsultationBridge({ minor, onOpen }: { minor: boolean; onOpen: () => v
         <h2 id="consultation-bridge-title">真人完整解盤</h2>
         <p>{minor ? "真人解讀適合討論學習安排、家庭陪伴與具體選擇。" : "真人解盤適合處理工作、感情或兩個選擇之間的具體問題。"}</p>
       </div>
-      <button className="outline-button" type="button" onClick={onOpen}>查看真人解盤</button>
+      <button className="outline-button" type="button" onClick={() => {trackEvent("click_human_consult");onOpen();}}>查看真人解盤</button>
     </section>
   );
 }
@@ -388,6 +389,7 @@ function HomeApp() {
   const [chartSaved, setChartSaved] = useState(false);
   const [chartSaveError, setChartSaveError] = useState("");
   const [report, setReport] = useState<PrivateReport | null>(null);
+  useEffect(() => { if(report) trackEvent("view_result"); },[report]);
   const [analysisLoading, setAnalysisLoading] = useState(false);
   const [analysisError, setAnalysisError] = useState("");
   const [feedback, setFeedback] = useState<Record<number, FeedbackValue>>({});
@@ -489,7 +491,7 @@ function App() {
   if (path === "/product") return <ProductPage />;
   if (path === "/redeem") return <RedeemPage />;
   if (path === "/consultation") return <ConsultationLandingPage />;
-  if (path === "/admin/redemptions") return <AdminRedemptionsPage />;
+  if (path === "/admin" || path.startsWith("/admin/")) return <AdminRedemptionsPage />;
   if (path === "/privacy") return <PolicyPage kind="privacy" />;
   if (path === "/terms") return <PolicyPage kind="terms" />;
   if (path === "/refund-policy") return <PolicyPage kind="refund" />;

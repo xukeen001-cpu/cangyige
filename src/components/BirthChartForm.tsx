@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { trackEvent } from "../lib/analytics";
 import { CITY_LOCATIONS, COUNTRIES, citiesForCountry, type CityLocation } from "../data/cities";
 import { runEngineAcceptance } from "../lib/bazi/acceptance";
 import { calculateBazi } from "../lib/bazi/engine";
@@ -120,6 +121,7 @@ export function BirthChartForm({
     setError("");
     try {
       const result = calculateBazi(input);
+      trackEvent("complete_bazi");
       await onResult(result, { chartName: form.chartName.trim() });
       if (resultScrollId) {
         window.setTimeout(() => document.getElementById(resultScrollId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
@@ -138,7 +140,7 @@ export function BirthChartForm({
         <h2>{title}</h2>
         <p>{description}</p>
       </div>
-      <form className="birth-card" onSubmit={submit} noValidate>
+      <form className="birth-card" onFocusCapture={() => trackEvent("start_bazi")} onSubmit={submit} noValidate>
         <div className="form-card-topline">
           <span>國曆出生資料</span>
           <button type="button" className="text-button" onClick={useDemo}>填入臺南驗收示例</button>

@@ -4,10 +4,14 @@ import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzePrivateChart } from "./private-analysis.mjs";
 import { handleCommerceApi } from "./commerce.mjs";
+import { handleAnalyticsApi } from "./analytics.mjs";
+import { openLocalD1, migrateLocal } from "./local-d1.mjs";
 import { handleLineWebhook } from "./line-webhook.mjs";
 
 const serverDir = fileURLToPath(new URL(".", import.meta.url));
 const projectRoot = resolve(serverDir, "..");
+const localDB = process.env.LOCAL_DB_PATH ? openLocalD1(process.env.LOCAL_DB_PATH) : undefined;
+if(localDB) migrateLocal(localDB,join(projectRoot,"drizzle"));
 const distRoot = resolve(projectRoot, "dist");
 const args = process.argv.slice(2);
 const portFlag = args.indexOf("--port");
@@ -86,6 +90,10 @@ function serveFile(response, filePath) {
 const server = createServer(async (request, response) => {
   applySecurityHeaders(response);
   const url = new URL(request.url || "/", `http://${request.headers.host || `${host}:${port}`}`);
+  if(url.pathname === "/admin/redemptions") {response.writeHead(302,{Location:"/admin/redeem"});response.end();return;}
+  if(url.pathname === "/api/analytics" || url.pathname === "/api/admin/analytics") {
+    return sendFetchResponse(response,await handleAnalyticsApi(await toFetchRequest(request,url),{DB:localDB,REDEMPTION_ADMIN_SECRET:process.env.REDEMPTION_ADMIN_SECRET}));
+  }
 
   if (url.pathname === "/api/analyze") {
     if (request.method !== "POST") return json(response, 405, { error: "只接受 POST 請求。" });
@@ -113,10 +121,11 @@ const server = createServer(async (request, response) => {
     }
   }
 
-  if (["/api/charts", "/api/chart-session", "/api/redeem", "/api/report-session", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/")) {
+  if (["/api/charts", "/api/chart-session", "/api/redeem", "/api/report-session", "/api/report-session/restore", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/")) {
     try {
       const fetchRequest = await toFetchRequest(request, url);
       const fetchResponse = await handleCommerceApi(fetchRequest, {
+        DB: localDB,
         REDEMPTION_PEPPER: process.env.REDEMPTION_PEPPER || "local-development-only",
         REDEMPTION_ADMIN_SECRET: process.env.REDEMPTION_ADMIN_SECRET,
       });

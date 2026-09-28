@@ -1,4 +1,5 @@
 import { PAID_REPORT_FORMAT_VERSION, analyzePaidChart, validatePrivateChart } from "./private-analysis.mjs";
+import { allowRequest } from "./request-limits.mjs";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BOOK_CHAPTERS = [
@@ -94,7 +95,7 @@ function platformUserId(request) {
   return safeText(request.headers.get("oai-authenticated-user-id"), 200);
 }
 
-function sameOrigin(request) {
+export function sameOrigin(request) {
   const origin = request.headers.get("origin");
   if (!origin) return true;
   const requestUrl = new URL(request.url);
@@ -112,7 +113,7 @@ async function adminIdentityHash(env, userId) {
   return sha256(`admin:${env.REDEMPTION_ADMIN_SECRET}:${userId}`);
 }
 
-async function adminAuthorized(request, env) {
+export async function adminAuthorized(request, env) {
   const expected = String(env.REDEMPTION_ADMIN_SECRET || "");
   const provided = String(request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (secretMatches(provided, expected)) return true;
@@ -390,16 +391,16 @@ async function redeemCode(env, rawCode, chartToken) {
   }
 
   const results = await env.DB.batch([
-    env.DB.prepare("UPDATE redemption_codes SET status = 'redeemed', redeemed_at = ?, chart_id = ? WHERE code_hash = ? AND status = 'issued'").bind(redeemedAt, chartRecord.id, hash),
+    env.DB.prepare("UPDATE redemption_codes SET status = 'redeemed', redeemed_at = ?, chart_id = ?, claim_id = ? WHERE code_hash = ? AND status = 'issued'").bind(redeemedAt, chartRecord.id, sessionId, hash),
     env.DB.prepare(
-      "UPDATE chart_records SET expires_at = ?, updated_at = ? WHERE id = ? AND EXISTS (SELECT 1 FROM redemption_codes WHERE code_hash = ? AND status = 'redeemed' AND redeemed_at = ? AND chart_id = ?)",
-    ).bind(expiresAt, redeemedAt, chartRecord.id, hash, redeemedAt, chartRecord.id),
+      "UPDATE chart_records SET expires_at = ?, updated_at = ? WHERE id = ? AND EXISTS (SELECT 1 FROM redemption_codes WHERE code_hash = ? AND status = 'redeemed' AND claim_id = ? AND chart_id = ?)",
+    ).bind(expiresAt, redeemedAt, chartRecord.id, hash, sessionId, chartRecord.id),
     env.DB.prepare(
-      "INSERT INTO report_sessions (id, redemption_id, chart_id, token_hash, created_at, expires_at) SELECT ?, id, ?, ?, ?, ? FROM redemption_codes WHERE code_hash = ? AND status = 'redeemed' AND redeemed_at = ? AND chart_id = ?",
-    ).bind(sessionId, chartRecord.id, tokenHash, redeemedAt, expiresAt, hash, redeemedAt, chartRecord.id),
+      "INSERT INTO report_sessions (id, redemption_id, chart_id, token_hash, created_at, expires_at) SELECT ?, id, ?, ?, ?, ? FROM redemption_codes WHERE code_hash = ? AND status = 'redeemed' AND claim_id = ? AND chart_id = ?",
+    ).bind(sessionId, chartRecord.id, tokenHash, redeemedAt, expiresAt, hash, sessionId, chartRecord.id),
     env.DB.prepare(
-      "INSERT INTO book_reports (id, redemption_id, chart_id, chart_fingerprint, rule_version, report_json, created_at) SELECT ?, id, ?, ?, ?, ?, ? FROM redemption_codes WHERE code_hash = ? AND status = 'redeemed' AND redeemed_at = ? AND chart_id = ?",
-    ).bind(reportId, chartRecord.id, chartRecord.fingerprint, report.ruleVersion, JSON.stringify(report), redeemedAt, hash, redeemedAt, chartRecord.id),
+      "INSERT INTO book_reports (id, redemption_id, chart_id, chart_fingerprint, rule_version, report_json, created_at) SELECT ?, id, ?, ?, ?, ?, ? FROM redemption_codes WHERE code_hash = ? AND status = 'redeemed' AND claim_id = ? AND chart_id = ?",
+    ).bind(reportId, chartRecord.id, chartRecord.fingerprint, report.ruleVersion, JSON.stringify(report), redeemedAt, hash, sessionId, chartRecord.id),
   ]);
   const changed = Number(results?.[0]?.meta?.changes || 0);
   const chartExtended = Number(results?.[1]?.meta?.changes || 0);
@@ -530,6 +531,39 @@ async function listRedemptions(env) {
   return result.results || [];
 }
 
+async function redemptionPage(env, url) {
+  const page = Math.max(1, Math.min(100000, Number(url.searchParams.get("page")) || 1));
+  const status = ["issued","redeemed","revoked"].includes(url.searchParams.get("status")) ? url.searchParams.get("status") : "";
+  const query = safeText(url.searchParams.get("q"),120).toLowerCase();
+  const size = 25;
+  if (!env.DB) {
+    const all=await listRedemptions(env);
+    const filtered=all.filter(x=>(!status||x.status===status)&&(!query||[x.note,x.last4,x.id].join(" ").toLowerCase().includes(query)));
+    return {items:filtered.slice((page-1)*size,page*size),page,total:filtered.length,pages:Math.max(1,Math.ceil(filtered.length/size)),counts:Object.fromEntries(["issued","redeemed","revoked"].map(s=>[s,all.filter(x=>x.status===s).length]))};
+  }
+  const where="WHERE (? = '' OR status = ?) AND (? = '' OR instr(lower(COALESCE(note,'') || ' ' || code_last4 || ' ' || id), ?) > 0)";
+  const args=[status,status,query,query];
+  const result=await env.DB.batch([
+    env.DB.prepare("SELECT id, order_id AS orderId, note, code_last4 AS last4, product, status, created_at AS createdAt, redeemed_at AS redeemedAt, revoked_at AS revokedAt FROM redemption_codes "+where+" ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(...args,size,(page-1)*size),
+    env.DB.prepare("SELECT COUNT(*) total FROM redemption_codes "+where).bind(...args),
+    env.DB.prepare("SELECT status,COUNT(*) count FROM redemption_codes GROUP BY status"),
+  ]);
+  const total=result[1].results[0].total;
+  return {items:result[0].results,page,total,pages:Math.max(1,Math.ceil(total/size)),counts:Object.fromEntries(result[2].results.map(x=>[x.status,x.count]))};
+}
+
+async function createBatch(env, input) {
+  const count=Number(input.count);
+  if(!Number.isInteger(count)||count<1||count>20)throw new Error("一次可產生 1 至 20 組兌換碼。");
+  const records=await Promise.all(Array.from({length:count},async()=>{
+    const code=issueRawCode();
+    return {id:crypto.randomUUID(),code,hash:await codeHash(env,code),last4:code.slice(-4),note:safeText(input.note,120)||null,status:"issued",createdAt:nowIso()};
+  }));
+  if(env.DB)await env.DB.batch(records.map(r=>env.DB.prepare("INSERT INTO redemption_codes(id,code_hash,code_last4,product,status,created_at,note) VALUES (?,?,?,'book399','issued',?,?)").bind(r.id,r.hash,r.last4,r.createdAt,r.note)));
+  else for(const r of records)memoryCodes.set(r.hash,{...r,product:"book399"});
+  return {items:records.map(({hash,...r})=>r)};
+}
+
 async function updateRedemptionNote(env, id, note) {
   const cleanNote = safeText(note, 120) || null;
   if (!env.DB) {
@@ -556,6 +590,15 @@ async function revokeRedemption(env, id) {
 }
 
 async function reissueRedemption(env, id) {
+  if(env.DB) {
+    const rawCode=issueRawCode(), hash=await codeHash(env,rawCode), newId=crypto.randomUUID(), claim=crypto.randomUUID(), timestamp=nowIso();
+    const results=await env.DB.batch([
+      env.DB.prepare("UPDATE redemption_codes SET status='revoked',revoked_at=?,claim_id=? WHERE id=? AND status='issued'").bind(timestamp,claim,id),
+      env.DB.prepare("INSERT INTO redemption_codes(id,order_id,note,code_hash,code_last4,product,status,created_at) SELECT ?,order_id,note,?,?,'book399','issued',? FROM redemption_codes WHERE id=? AND claim_id=? AND status='revoked'").bind(newId,hash,rawCode.slice(-4),timestamp,id,claim),
+    ]);
+    if(Number(results[0].meta?.changes)!==1||Number(results[1].meta?.changes)!==1)return null;
+    return {id:newId,rawCode,last4:rawCode.slice(-4),status:"issued",createdAt:timestamp};
+  }
   let orderId = null;
   let note = null;
   if (!env.DB) {
@@ -619,6 +662,8 @@ export async function handleCommerceApi(request, env) {
     if (path === "/api/admin/bootstrap" && request.method === "POST") {
       if (!sameOrigin(request)) return json({ error: "請求來源不符。" }, 403);
       if (!env?.REDEMPTION_ADMIN_SECRET) return json({ error: "管理員機密尚未設定。" }, 503);
+      if (!platformUserId(request)) return json({error:"請先使用 ChatGPT 帳號安全登入。"},401);
+      if (!await allowRequest(env,"admin-bind",platformUserId(request),10,900)) return json({error:"嘗試次數過多，請 15 分鐘後重試。"},429);
       const result = await bindAdmin(request, env, (await readJson(request)).secret);
       return result.error ? json({ error: result.error }, result.status) : json(result, 201);
     }
@@ -626,7 +671,8 @@ export async function handleCommerceApi(request, env) {
       if (!env?.REDEMPTION_ADMIN_SECRET) return json({ error: "管理員機密尚未設定。" }, 503);
       if (!sameOrigin(request)) return json({ error: "請求來源不符。" }, 403);
       if (!await adminAuthorized(request, env)) return json({ error: "請先使用已綁定的 ChatGPT 帳號登入。" }, 401);
-      if (path === "/api/admin/redemptions" && request.method === "GET") return json({ items: await listRedemptions(env) });
+      if (path === "/api/admin/redemptions" && request.method === "GET") return json(await redemptionPage(env,url));
+      if (path === "/api/admin/redemptions/batch" && request.method === "POST") return json(await createBatch(env,await readJson(request)),201);
       if (path === "/api/admin/redemptions" && request.method === "POST") {
         const issued = await createRedemption(env, await readJson(request));
         return json({ id: issued.id, code: issued.rawCode, note: issued.note, last4: issued.last4, status: issued.status, createdAt: issued.createdAt }, 201);

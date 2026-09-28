@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "../lib/analytics";
 import { BirthChartForm } from "../components/BirthChartForm";
 import { SiteFooter } from "../components/SiteFooter";
 import type { BaziResult } from "../lib/bazi/types";
@@ -54,6 +55,7 @@ function lineMessageUrl(message: string) {
 }
 
 function openLine(message: string) {
+  trackEvent("click_line");
   const lineWindow = window.open(lineMessageUrl(message), "_blank");
   if (lineWindow) lineWindow.opener = null;
   return { opened: Boolean(lineWindow), copyResult: copyText(message) };

@@ -1,5 +1,6 @@
 import { analyzePrivateChart } from "./private-analysis.mjs";
 import { handleCommerceApi } from "./commerce.mjs";
+import { handleAnalyticsApi } from "./analytics.mjs";
 import { handleLineWebhook } from "./line-webhook.mjs";
 import { STATIC_ASSETS } from "./sites-assets.generated.mjs";
 
@@ -44,13 +45,15 @@ function serveAsset(pathname, method) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if(url.pathname === "/admin/redemptions") return Response.redirect(url.origin+"/admin/redeem",302);
+    if(url.pathname === "/api/analytics" || url.pathname === "/api/admin/analytics") return handleAnalyticsApi(request,env);
     if (url.pathname === "/api/line/webhook") {
       const response = await handleLineWebhook(request, env);
       const headers = new Headers(response.headers);
       for (const [key, value] of Object.entries(securityHeaders)) headers.set(key, value);
       return new Response(response.body, { status: response.status, headers });
     }
-    if (["/api/charts", "/api/chart-session", "/api/redeem", "/api/report-session", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/")) {
+    if (["/api/charts", "/api/chart-session", "/api/redeem", "/api/report-session", "/api/report-session/restore", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/")) {
       const response = await handleCommerceApi(request, env);
       const headers = new Headers(response.headers);
       for (const [key, value] of Object.entries(securityHeaders)) headers.set(key, value);

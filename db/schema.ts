@@ -11,4 +11,7 @@ export const stageOneTables = [
   "chart_records",
   "book_reports",
   "appointment_requests",
+  "redemption_admins",
+  "analytics_events",
+  "admin_rate_limits",
 ] as const;

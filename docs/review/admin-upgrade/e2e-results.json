@@ -1,0 +1,70 @@
+{
+  "results": [
+    {
+      "name": "未登入管理頁無敏感資料",
+      "passed": true
+    },
+    {
+      "name": "390 手機免費排盤與結果",
+      "passed": true
+    },
+    {
+      "name": "無效兌換碼顯示錯誤",
+      "passed": true
+    },
+    {
+      "name": "後台批量建立與完整新碼",
+      "passed": true
+    },
+    {
+      "name": "免費同一命盤兌換完整命書",
+      "passed": true
+    },
+    {
+      "name": "重新整理後恢復已解鎖命書",
+      "passed": true
+    },
+    {
+      "name": "手機管理新增、搜尋、備註、補發與作廢",
+      "passed": true
+    },
+    {
+      "name": "桌機與手機管理中心無溢出",
+      "passed": true
+    },
+    {
+      "name": "來源與 Shorts 活動連結",
+      "passed": true
+    },
+    {
+      "name": "舊管理網址重新導向",
+      "passed": true
+    },
+    {
+      "name": "統計失敗不阻擋免費排盤",
+      "passed": true
+    },
+    {
+      "name": "真實瀏覽器事件寫入 SQLite 後台",
+      "passed": true
+    }
+  ],
+  "totals": {
+    "sessions": 4,
+    "visitors": 4,
+    "events": 24,
+    "e0": 4,
+    "e1": 4,
+    "e2": 4,
+    "e3": 4,
+    "e4": 4,
+    "e5": 4,
+    "e6": 0,
+    "f0": 4,
+    "f1": 4,
+    "f2": 4,
+    "f3": 4,
+    "f4": 4,
+    "f5": 0
+  }
+}

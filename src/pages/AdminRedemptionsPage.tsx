@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { AdminAnalytics } from "./AdminAnalytics";
+import "../admin-center.css";
 import { PageShell } from "./CommercePages";
 
 interface AdminSession {
@@ -99,9 +101,9 @@ function AdminEntry({ session, refresh }: { session: AdminSession; refresh: () =
       <section className="admin-entry-card">
         <span className="admin-lock">藏</span>
         <span className="section-kicker">藏易閣內部管理</span>
-        <h1>兌換碼管理後台</h1>
+        <h1>藏易閣管理中心</h1>
         <p>使用你的 ChatGPT 帳號安全登入。只有完成首次管理員綁定的帳號可以查看與操作兌換碼。</p>
-        <a className="primary-button admin-login-button" href="/signin-with-chatgpt?return_to=%2Fadmin%2Fredemptions">使用 ChatGPT 安全登入 <span>→</span></a>
+        <a className="primary-button admin-login-button" href={"/signin-with-chatgpt?return_to="+encodeURIComponent(window.location.pathname)} target="_top">使用 ChatGPT 安全登入 <span>→</span></a>
         <small>登入不會讓客戶看到你的管理資料，也不會公開兌換碼。</small>
       </section>
     );
@@ -192,63 +194,46 @@ function RedemptionRow({ item, onChanged, onIssued }: { item: RedemptionItem; on
   );
 }
 
-function AdminDashboard() {
-  const [items, setItems] = useState<RedemptionItem[]>([]);
-  const [note, setNote] = useState("");
-  const [filter, setFilter] = useState<"all" | RedemptionItem["status"]>("all");
-  const [query, setQuery] = useState("");
-  const [issued, setIssued] = useState<IssuedCode | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const load = useCallback(async () => {
+export function AdminDashboard() {
+  const [items,setItems]=useState<RedemptionItem[]>([]);
+  const [note,setNote]=useState("");
+  const [count,setCount]=useState(1);
+  const [filter,setFilter]=useState("all");
+  const [query,setQuery]=useState("");
+  const [page,setPage]=useState(1);
+  const [pages,setPages]=useState(1);
+  const [total,setTotal]=useState(0);
+  const [counts,setCounts]=useState<Record<string,number>>({});
+  const [issued,setIssued]=useState<IssuedCode[]>([]);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const load=useCallback(async()=>{
     try {
-      const result = await api<{ items: RedemptionItem[] }>("/api/admin/redemptions");
-      setItems(result.items);
-      setError("");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "無法讀取兌換碼。");
-    }
-  }, []);
-
-  useEffect(() => { void load(); }, [load]);
-
-  const create = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      const result = await api<IssuedCode>("/api/admin/redemptions", { method: "POST", body: JSON.stringify({ note }) });
-      setIssued(result);
-      setNote("");
-      await load();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "兌換碼產生失敗。");
-    } finally {
-      setBusy(false);
-    }
+      const params=new URLSearchParams({page:String(page),status:filter,q:query});
+      const data=await api<{items:RedemptionItem[];pages:number;total:number;counts:Record<string,number>}>("/api/admin/redemptions?"+params);
+      setItems(data.items);setPages(data.pages);setTotal(data.total);setCounts(data.counts);setError("");
+    }catch(e){setError(e instanceof Error?e.message:"無法讀取紀錄");}
+  },[page,filter,query]);
+  useEffect(()=>{const timer=setTimeout(()=>void load(),200);return()=>clearTimeout(timer);},[load]);
+  const create=async()=>{
+    setBusy(true);setError("");
+    try{
+      const result=await api<{items:IssuedCode[]}>("/api/admin/redemptions/batch",{method:"POST",body:JSON.stringify({note,count})});
+      setIssued(result.items);await load();
+    }catch(e){setError(e instanceof Error?e.message:"建立失敗");}finally{setBusy(false);}
   };
-
-  const counts = useMemo(() => ({
-    issued: items.filter((item) => item.status === "issued").length,
-    redeemed: items.filter((item) => item.status === "redeemed").length,
-    revoked: items.filter((item) => item.status === "revoked").length,
-  }), [items]);
-  const visible = useMemo(() => items.filter((item) => {
-    const matchesStatus = filter === "all" || item.status === filter;
-    const term = query.trim().toLowerCase();
-    return matchesStatus && (!term || `${item.note || ""} ${item.last4} ${item.id}`.toLowerCase().includes(term));
-  }), [items, filter, query]);
-
-  return (
-    <div className="admin-dashboard">
-      <section className="admin-dashboard-head"><div><span className="section-kicker">藏易閣內部管理</span><h1>兌換碼管理後台</h1><p>產生後直接複製給客戶；系統只長期保存末四碼、狀態、時間與備註。</p></div><div className="admin-head-actions"><button type="button" onClick={() => void load()}>重新整理</button><a href="/signout-with-chatgpt?return_to=%2Fadmin%2Fredemptions">登出管理帳號</a></div></section>
-      <section className="admin-create-card"><div><h2>產生新的 NT$399 命書兌換碼</h2><p>可先填客戶稱呼或用途，方便日後查詢。</p></div><label>簡單備註（選填）<input maxLength={120} value={note} onChange={(event) => setNote(event.target.value)} placeholder="例如：王小姐／6 月命書" /></label><button className="primary-button" type="button" onClick={() => void create()} disabled={busy}>{busy ? "正在安全產生…" : "一鍵產生高強度兌換碼"}</button></section>
-      {issued && <IssuedCodeCard issued={issued} onDismiss={() => setIssued(null)} />}
-      {error && <p className="form-error admin-error" role="alert">{error}</p>}
-      <section className="admin-stats" aria-label="兌換碼統計"><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}><span>全部</span><strong>{items.length}</strong></button><button className={filter === "issued" ? "active" : ""} onClick={() => setFilter("issued")}><span>未使用</span><strong>{counts.issued}</strong></button><button className={filter === "redeemed" ? "active" : ""} onClick={() => setFilter("redeemed")}><span>已兌換</span><strong>{counts.redeemed}</strong></button><button className={filter === "revoked" ? "active" : ""} onClick={() => setFilter("revoked")}><span>已作廢</span><strong>{counts.revoked}</strong></button></section>
-      <section className="admin-list-section"><div className="admin-list-heading"><div><h2>兌換碼紀錄</h2><p>完整舊碼不會再次顯示，請用末四碼與備註辨識。</p></div><label>搜尋<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="輸入備註或末四碼" /></label></div><div className="redemption-admin-list">{visible.map((item) => <RedemptionRow key={item.id} item={item} onChanged={load} onIssued={setIssued} />)}{!visible.length && <div className="admin-empty">目前沒有符合條件的兌換碼。</div>}</div></section>
-    </div>
-  );
+  return <div className="admin-dashboard">
+    <section className="admin-dashboard-head"><div><h1>兌換碼管理</h1><p>舊碼與兌換紀錄保留，完整新碼僅顯示一次。</p></div><button onClick={()=>void load()}>重新整理</button></section>
+    <section className="admin-create-card"><div><h2>建立 NT$399 命書兌換碼</h2><p>先填備註，再複製給客戶。一次最多 20 組。</p></div><label>備註<input maxLength={120} value={note} onChange={e=>setNote(e.target.value)}/></label><label>數量<input type="number" min="1" max="20" value={count} onChange={e=>setCount(Number(e.target.value))}/></label><button className="primary-button" disabled={busy||count<1||count>20} onClick={()=>void create()}>{busy?"正在產生…":"產生兌換碼"}</button></section>
+    {issued.length>1&&<button className="outline-button" onClick={()=>void copyCode(issued.map(x=>x.code).join("\n"))}>複製全部新碼</button>}
+    {issued.map(code=><IssuedCodeCard key={code.id} issued={code} onDismiss={()=>setIssued(current=>current.filter(x=>x.id!==code.id))}/>)}
+    {error&&<p className="form-error" role="alert">{error}</p>}
+    <section className="admin-stats">{Object.entries({all:"全部",...statusLabels}).map(([key,label])=><button key={key} className={filter===key?"active":""} onClick={()=>{setFilter(key);setPage(1);}}><span>{label}</span><strong>{key==="all"?Object.values(counts).reduce((a,b)=>a+b,0):counts[key]||0}</strong></button>)}</section>
+    <label>搜尋備註、末四碼或紀錄編號<input type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></label>
+    <div className="redemption-admin-list">{items.map(item=><RedemptionRow key={item.id} item={item} onChanged={load} onIssued={code=>setIssued([code])}/>)}</div>
+    {!items.length&&<p className="admin-empty">目前沒有符合條件的紀錄。</p>}
+    <div className="admin-pagination"><button disabled={page<=1} onClick={()=>setPage(p=>p-1)}>上一頁</button><span>第 {page}／{pages} 頁 · 符合 {total} 筆</span><button disabled={page>=pages} onClick={()=>setPage(p=>p+1)}>下一頁</button></div>
+  </div>;
 }
 
 export function AdminRedemptionsPage() {
@@ -270,7 +255,7 @@ export function AdminRedemptionsPage() {
         {error && <p className="form-error admin-error" role="alert">{error}</p>}
         {!session && !error && <section className="admin-entry-card"><span className="admin-lock">藏</span><h1>正在確認管理登入…</h1></section>}
         {session && !session.authorized && <AdminEntry session={session} refresh={refresh} />}
-        {session?.authorized && <AdminDashboard />}
+        {session?.authorized && <><div className="admin-center-title">藏易閣管理中心</div><nav className="admin-center-nav" aria-label="管理中心">{[["/admin","數據總覽"],["/admin/redeem","兌換碼管理"],["/admin/sources","流量來源"],["/admin/campaigns","Shorts 活動分析"]].map(([href,label])=><a key={href} href={href} aria-current={window.location.pathname===href?"page":undefined}>{label}</a>)}<a className="admin-signout" href="/signout-with-chatgpt?return_to=%2Fadmin" target="_top">登出</a></nav>{window.location.pathname==="/admin/redeem"||window.location.pathname==="/admin/redemptions"?<AdminDashboard/>:<AdminAnalytics view={window.location.pathname==="/admin/sources"?"sources":window.location.pathname==="/admin/campaigns"?"campaigns":"overview"}/>}</>}
       </div>
     </PageShell>
   );

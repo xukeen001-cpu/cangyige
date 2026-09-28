@@ -2,7 +2,7 @@ import { PageShell } from "./CommercePages";
 
 export type PolicyKind = "privacy" | "terms" | "refund";
 
-const UPDATED_AT = "2026 年 8 月 22 日";
+const UPDATED_AT = "2026 年 9 月 28 日";
 const PRIVACY_REFERENCE = "https://www.pdpc.gov.tw/News_Content/100/295/";
 const CONSUMER_REFERENCE = "https://cpc.ey.gov.tw/Page/1D52E592E7C79A99";
 
@@ -21,6 +21,7 @@ function PrivacyPolicy() {
   return (
     <article className="policy-page">
       <PolicyHeader title="隱私權政策" summary="說明藏易閣在免費排盤、NT$399 命書、兌換與客服流程中，如何處理您主動提供的資料。" />
+      <section><h2>匿名網站使用統計</h2><p>為了解排盤操作與服務入口的使用情形，本站記錄造訪、排盤完成與服務連結點擊，並保存來源類別、活動標籤、裝置類型及時間。統計資料不包含姓名、電話、LINE ID、出生資料或命盤內容。瀏覽器的隨機識別有效 30 天，30 分鐘未操作後重新計算造訪工作階段。事件保存在本站資料庫，僅供已授權管理員查看；不與命盤或兌換資料串接辨識個人。</p></section>
       <section><h2>資料蒐集者與聯絡方式</h2><p>資料蒐集者為藏易閣。若您要查詢、補充、更正或申請刪除資料，可寄信至 <a href="mailto:xukeen001@gmail.com">xukeen001@gmail.com</a>，或致電 <a href="tel:+886901163811">0901-163-811</a>。</p></section>
       <section><h2>蒐集目的</h2><ul><li>依出生資料完成八字排盤與真太陽時修正。</li><li>保存同一份結構化命盤，接續免費結果與 NT$399 命書。</li><li>管理兌換碼、已解鎖命書與必要的客服查詢。</li><li>在您主動送出時，整理真人解盤的問題與聯絡內容。</li></ul></section>
       <section><h2>資料類別</h2><ul><li>出生日期、出生時間、性別、出生國家或地區、城市與時區資料。</li><li>系統計算完成的四柱、大運、流年與結構化命盤。</li><li>隨機命盤存取憑證、兌換狀態、兌換時間與命書存取憑證。</li><li>您主動提交的近年回饋、諮詢主題、問題與希望時段。</li></ul></section>
