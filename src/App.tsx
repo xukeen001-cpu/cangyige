@@ -9,6 +9,7 @@ import type { FeedbackValue, PrivateReport, ReportPoint, StandardizedFeature, Ye
 import InstallAppButton from "./components/InstallAppButton";
 import { InkAtmosphere } from "./components/InkAtmosphere";
 import { trackEvent } from "./lib/analytics";
+import { ElementEnergy } from "./components/ElementEnergy";
 import { BirthChartForm } from "./components/BirthChartForm";
 import { SiteFooter } from "./components/SiteFooter";
 import { saveCurrentChart, setSavedChartDisplayName } from "./lib/chart-session";
@@ -174,15 +175,16 @@ function ChartOverview({ chart, chartName, onChartNameChange }: { chart: BaziRes
 function ChartRelations({ chart, report }: { chart: BaziResult; report: PrivateReport | null }) {
   const relations = analyzePillarRelations(chart);
   return (
-    <section className="report-section chart-relations-section" aria-labelledby="chart-relations-title">
-      <div className="section-heading"><span className="section-kicker">干支作用</span><h2 id="chart-relations-title">你的命盤結構</h2><p>先把命盤中確定成立的關係列清楚，再回到原局強弱、月令與喜忌解讀，不把合直接當好，也不把沖直接當壞。</p></div>
+    <details className="report-section chart-relations-section" aria-labelledby="chart-relations-title">
+      <summary><strong id="chart-relations-title">進階命盤關係</strong><span>查看進階命盤關係</span></summary>
+      <p>如果你想進一步了解八字中的合、沖、刑、害，可以展開查看專業命盤關係。</p>
       {relations.length > 0 ? <div className="relation-list">{relations.map((relation) => {
         const formalReading = relation.formalRuleId
           ? report?.allFeatures.find((feature) => feature.triggered_rule_ids.includes(relation.formalRuleId!))?.free_summary
           : "";
         return <details className={`relation-row relation-${relation.type}`} key={relation.id}><summary><span><small>{relation.label}</small><strong>{relation.positionLabel}</strong></span><b>{relation.pair}</b></summary><div><small>命盤事實</small><p>{relation.positionLabel}形成{relation.pair}。</p><small>藏易閣解讀</small><p>{formalReading || relation.explanation}</p></div></details>;
       })}</div> : <p className="relation-empty">目前四柱之間沒有成立本版正式支援的天干五合、地支六合、六沖或六害。未完整支援的關係不會自行補判。</p>}
-    </section>
+    </details>
   );
 }
 
@@ -463,10 +465,10 @@ function HomeApp() {
         </div>
         {chart && <div className="report-wrap" id="free-report">
           <ChartOverview chart={chart} chartName={chartName} onChartNameChange={updateChartName} />
-          <ChartRelations chart={chart} report={report} />
           {analysisLoading && <div className="analysis-state"><span className="analysis-spinner" /><div><strong>正在按老師規則逐層判斷</strong><small>先定原局強弱與喜忌，再核對大運和每一年，不使用通用文案套結果。</small></div></div>}
           {analysisError && <div className="analysis-state error"><span>!</span><div><strong>後續命書已停止</strong><small>{analysisError} 排盤結果仍可查看，但不會用簡化模板代替老師規則。</small></div></div>}
           {report && <>
+            <ElementEnergy profile={report.elementProfile} />
             <CoreSection report={report} />
             <FeatureSection features={report.selectedFeatures} />
             <PointSection index="04" title="你的發展優勢" points={report.advantages} tone="strength" />
@@ -474,6 +476,7 @@ function HomeApp() {
             <CurrentStage report={report} chart={chart} />
             <PastReviews reviews={report.pastReviews} feedback={feedback} onFeedback={handleFeedback} />
             <FollowUpSection report={report} />
+            <ChartRelations chart={chart} report={report} />
           </>}
           <BookUpgradeSection ready={chartSaved} error={chartSaveError} minor={Boolean(report?.lifeStage?.isMinor)} />
           {report && !consultationOpen && <ConsultationBridge minor={Boolean(report.lifeStage?.isMinor)} onOpen={() => handleService(topicsForAge(report.currentYear.age)[0])} />}

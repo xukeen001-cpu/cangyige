@@ -88,6 +88,8 @@ function lifeStageForLuckCycle(cycle) {
   return { ...lifeStageForAge(Math.floor((startAge + endAge) / 2)), startAge, endAge };
 }
 
+import { buildElementProfile } from "./element-profile.mjs";
+
 function addScore(scores, element, value) {
   scores[element] = (scores[element] || 0) + value;
 }
@@ -1617,6 +1619,7 @@ export function analyzePrivateChart(chart, targetYear = new Date().getFullYear()
   });
   return freeUiLanguage({
     version: "FREE_REPORT_V2",
+    elementProfile: buildElementProfile(structure, usefulElementReading(structure), lifeStage),
     lifeStage,
     core: coreReading(chart, structure),
     allFeatures: [...natalFeatures, ...triggerFeatures],

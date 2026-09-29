@@ -1,0 +1,28 @@
+[
+  {
+    "name": "mobile",
+    "passed": true,
+    "readingHeight": 781.34375,
+    "checks": [
+      "free-chart",
+      "five-levels",
+      "collapsed-relations",
+      "no-overflow",
+      "same-chart-product",
+      "no-preference"
+    ]
+  },
+  {
+    "name": "desktop",
+    "passed": true,
+    "readingHeight": 669.46875,
+    "checks": [
+      "free-chart",
+      "five-levels",
+      "collapsed-relations",
+      "no-overflow",
+      "same-chart-product",
+      "reduce"
+    ]
+  }
+]

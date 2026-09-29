@@ -88,7 +88,17 @@ export interface ReportPoint {
   summary: string;
 }
 
+export type FiveElement = "wood" | "fire" | "earth" | "metal" | "water";
+export interface ElementProfile {
+  version: "ELEMENT_PROFILE_V1";
+  elements: Array<{key:FiveElement;label:string;level:number;levelLabel:string}>;
+  primary:FiveElement;secondary:FiveElement;avoid:FiveElement;
+  favorable:FiveElement[];adverse:FiveElement[];dominant:FiveElement[];heavy:FiveElement[];
+  special:Array<{name:string;summary:string}>;
+  summary:string;reminder:string;method:string;
+}
 export interface PrivateReport {
+  elementProfile?: ElementProfile | null;
   version: "FREE_REPORT_V1_5" | "FREE_REPORT_V2";
   lifeStage?: { kind: string; label: string; age: number; isMinor: boolean };
   core: CoreReading;
