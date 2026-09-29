@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ElementProfile, FiveElement } from "../lib/report/types";
 import "./element-energy.css";
 const labels:Record<FiveElement,string>={wood:"木",fire:"火",earth:"土",metal:"金",water:"水"};
-export function ElementEnergy({profile}:{profile:ElementProfile | null | undefined}) {
+export function ElementEnergy({profile,showCta=true}:{profile:ElementProfile | null | undefined;showCta?:boolean}) {
   const ref=useRef<HTMLElement>(null);
   const [entered,setEntered]=useState(false);
   useEffect(()=>{
@@ -24,7 +24,7 @@ export function ElementEnergy({profile}:{profile:ElementProfile | null | undefin
       </dl><p className="energy-reminder">{profile.reminder}</p></div>
       <div className="energy-reading"><h3>一句話看懂</h3><p>{profile.summary}</p></div>
       {profile.special.length>0&&<aside className="energy-special"><h3>特殊命局</h3>{profile.special.map(s=><p key={s.name}><strong>{s.name}</strong> · {s.summary}</p>)}</aside>}
-      <div className="energy-cta"><h3>這些五行，會怎麼影響你的人生？</h3><p>五行強弱只是第一步。完整八字命書會進一步告訴你，這些力量如何影響你的財運、工作、感情，以及未來幾年的運勢變化。</p><a href="/product?v=flow-20260811">查看完整八字命書</a></div>
+      {showCta&&<div className="energy-cta"><h3>這些五行，會怎麼影響你的人生？</h3><p>五行強弱只是第一步。完整八字命書會進一步告訴你，這些力量如何影響你的財運、工作、感情，以及未來幾年的運勢變化。</p><a href="/product?v=flow-20260811">查看完整八字命書</a></div>}
     </>}
   </section>;
 }

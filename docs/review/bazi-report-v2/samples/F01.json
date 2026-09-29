@@ -1,0 +1,1623 @@
+{
+  "report_version": 2,
+  "status": "admin-preview",
+  "generatedAt": "2026-09-29T21:42:56.869Z",
+  "ruleVersion": "藏易閣個人規則庫 V1.0",
+  "targetYear": 2026,
+  "chart": {
+    "input": {
+      "birthDate": "1994-05-24",
+      "birthTime": "08:35",
+      "birthLocation": "臺灣臺南市",
+      "latitude": 22.9999,
+      "longitude": 120.2056,
+      "timezone": "Asia/Taipei",
+      "gender": "male",
+      "useTrueSolarTime": true,
+      "targetYear": 2026,
+      "coordinateSource": "city-center"
+    },
+    "standardTime": "1994-05-24T08:35:00",
+    "trueSolarTime": "1994-05-24T08:39:07",
+    "longitudeCorrection": 0.822400000000016,
+    "equationOfTime": 3.2953012324009947,
+    "previousSolarTerm": {
+      "name": "小滿",
+      "type": "中氣",
+      "utc": "1994-05-21T06:48:27Z",
+      "localTime": "1994-05-21T14:48:27 +08:00[Asia/Taipei]",
+      "monthIndex": null,
+      "monthBranch": null
+    },
+    "nextSolarTerm": {
+      "name": "芒種",
+      "type": "節",
+      "utc": "1994-06-05T22:04:51Z",
+      "localTime": "1994-06-06T06:04:51 +08:00[Asia/Taipei]",
+      "monthIndex": 5,
+      "monthBranch": "午"
+    },
+    "yearPillar": "甲戌",
+    "monthPillar": "己巳",
+    "dayPillar": "庚戌",
+    "hourPillar": "庚辰",
+    "dayMaster": "庚",
+    "hiddenStems": {
+      "year": [
+        "戊",
+        "辛",
+        "丁"
+      ],
+      "month": [
+        "丙",
+        "戊",
+        "庚"
+      ],
+      "day": [
+        "戊",
+        "辛",
+        "丁"
+      ],
+      "hour": [
+        "戊",
+        "乙",
+        "癸"
+      ]
+    },
+    "tenGods": {
+      "stems": {
+        "year": "偏財",
+        "month": "正印",
+        "day": "日主",
+        "hour": "比肩"
+      },
+      "hidden": {
+        "year": [
+          {
+            "stem": "戊",
+            "tenGod": "偏印"
+          },
+          {
+            "stem": "辛",
+            "tenGod": "劫財"
+          },
+          {
+            "stem": "丁",
+            "tenGod": "正官"
+          }
+        ],
+        "month": [
+          {
+            "stem": "丙",
+            "tenGod": "七殺"
+          },
+          {
+            "stem": "戊",
+            "tenGod": "偏印"
+          },
+          {
+            "stem": "庚",
+            "tenGod": "比肩"
+          }
+        ],
+        "day": [
+          {
+            "stem": "戊",
+            "tenGod": "偏印"
+          },
+          {
+            "stem": "辛",
+            "tenGod": "劫財"
+          },
+          {
+            "stem": "丁",
+            "tenGod": "正官"
+          }
+        ],
+        "hour": [
+          {
+            "stem": "戊",
+            "tenGod": "偏印"
+          },
+          {
+            "stem": "乙",
+            "tenGod": "正財"
+          },
+          {
+            "stem": "癸",
+            "tenGod": "傷官"
+          }
+        ]
+      }
+    },
+    "luckDirection": "forward",
+    "luckStartAge": {
+      "years": 4,
+      "months": 3,
+      "days": 17,
+      "decimalYears": 4.298576388888889,
+      "display": "約4歲3個月17天"
+    },
+    "luckStartDate": "1998-09-10",
+    "majorLuckCycles": [
+      {
+        "index": 1,
+        "pillar": "庚午",
+        "startDate": "1998-09-10",
+        "endDate": "2008-09-09",
+        "startAge": 4.298576388888889,
+        "endAge": 14.29857638888889,
+        "isCurrent": false
+      },
+      {
+        "index": 2,
+        "pillar": "辛未",
+        "startDate": "2008-09-10",
+        "endDate": "2018-09-09",
+        "startAge": 14.29857638888889,
+        "endAge": 24.29857638888889,
+        "isCurrent": false
+      },
+      {
+        "index": 3,
+        "pillar": "壬申",
+        "startDate": "2018-09-10",
+        "endDate": "2028-09-09",
+        "startAge": 24.29857638888889,
+        "endAge": 34.29857638888889,
+        "isCurrent": true
+      },
+      {
+        "index": 4,
+        "pillar": "癸酉",
+        "startDate": "2028-09-10",
+        "endDate": "2038-09-09",
+        "startAge": 34.29857638888889,
+        "endAge": 44.29857638888889,
+        "isCurrent": false
+      },
+      {
+        "index": 5,
+        "pillar": "甲戌",
+        "startDate": "2038-09-10",
+        "endDate": "2048-09-09",
+        "startAge": 44.29857638888889,
+        "endAge": 54.29857638888889,
+        "isCurrent": false
+      },
+      {
+        "index": 6,
+        "pillar": "乙亥",
+        "startDate": "2048-09-10",
+        "endDate": "2058-09-09",
+        "startAge": 54.29857638888889,
+        "endAge": 64.29857638888889,
+        "isCurrent": false
+      },
+      {
+        "index": 7,
+        "pillar": "丙子",
+        "startDate": "2058-09-10",
+        "endDate": "2068-09-09",
+        "startAge": 64.29857638888889,
+        "endAge": 74.29857638888889,
+        "isCurrent": false
+      },
+      {
+        "index": 8,
+        "pillar": "丁丑",
+        "startDate": "2068-09-10",
+        "endDate": "2078-09-09",
+        "startAge": 74.29857638888889,
+        "endAge": 84.29857638888889,
+        "isCurrent": false
+      },
+      {
+        "index": 9,
+        "pillar": "戊寅",
+        "startDate": "2078-09-10",
+        "endDate": "2088-09-09",
+        "startAge": 84.29857638888889,
+        "endAge": 94.29857638888889,
+        "isCurrent": false
+      },
+      {
+        "index": 10,
+        "pillar": "己卯",
+        "startDate": "2088-09-10",
+        "endDate": "2098-09-09",
+        "startAge": 94.29857638888889,
+        "endAge": 104.29857638888889,
+        "isCurrent": false
+      }
+    ],
+    "currentMajorLuck": {
+      "index": 3,
+      "pillar": "壬申",
+      "startDate": "2018-09-10",
+      "endDate": "2028-09-09",
+      "startAge": 24.29857638888889,
+      "endAge": 34.29857638888889,
+      "isCurrent": true
+    },
+    "annualCycles": [
+      {
+        "year": 2022,
+        "pillar": "壬寅",
+        "startAtLichun": "2022-02-04T04:50:46 +08:00[Asia/Taipei]",
+        "majorLuckPillar": "壬申",
+        "isTarget": false
+      },
+      {
+        "year": 2023,
+        "pillar": "癸卯",
+        "startAtLichun": "2023-02-04T10:42:32 +08:00[Asia/Taipei]",
+        "majorLuckPillar": "壬申",
+        "isTarget": false
+      },
+      {
+        "year": 2024,
+        "pillar": "甲辰",
+        "startAtLichun": "2024-02-04T16:27:08 +08:00[Asia/Taipei]",
+        "majorLuckPillar": "壬申",
+        "isTarget": false
+      },
+      {
+        "year": 2025,
+        "pillar": "乙巳",
+        "startAtLichun": "2025-02-03T22:10:28 +08:00[Asia/Taipei]",
+        "majorLuckPillar": "壬申",
+        "isTarget": false
+      },
+      {
+        "year": 2026,
+        "pillar": "丙午",
+        "startAtLichun": "2026-02-04T04:02:08 +08:00[Asia/Taipei]",
+        "majorLuckPillar": "壬申",
+        "isTarget": true
+      },
+      {
+        "year": 2027,
+        "pillar": "丁未",
+        "startAtLichun": "2027-02-04T09:46:18 +08:00[Asia/Taipei]",
+        "majorLuckPillar": "壬申",
+        "isTarget": false
+      },
+      {
+        "year": 2028,
+        "pillar": "戊申",
+        "startAtLichun": "2028-02-04T15:31:14 +08:00[Asia/Taipei]",
+        "majorLuckPillar": "壬申",
+        "isTarget": false
+      }
+    ],
+    "currentAnnualCycle": {
+      "year": 2026,
+      "pillar": "丙午",
+      "startAtLichun": "2026-02-04T04:02:08 +08:00[Asia/Taipei]",
+      "majorLuckPillar": "壬申",
+      "isTarget": true
+    },
+    "boundaryWarnings": [
+      "本次採用臺灣臺南市市中心座標；精確出生地址可能使真太陽時產生小幅差異。"
+    ],
+    "calculationStatus": "verified"
+  },
+  "elementProfile": {
+    "version": "ELEMENT_PROFILE_V1",
+    "basis": "existing-weighted-scores",
+    "elements": [
+      {
+        "key": "wood",
+        "label": "木",
+        "level": 1,
+        "levelLabel": "弱"
+      },
+      {
+        "key": "fire",
+        "label": "火",
+        "level": 4,
+        "levelLabel": "偏強"
+      },
+      {
+        "key": "earth",
+        "label": "土",
+        "level": 5,
+        "levelLabel": "強"
+      },
+      {
+        "key": "metal",
+        "label": "金",
+        "level": 3,
+        "levelLabel": "中等"
+      },
+      {
+        "key": "water",
+        "label": "水",
+        "level": 1,
+        "levelLabel": "弱"
+      }
+    ],
+    "primary": "wood",
+    "secondary": "water",
+    "avoid": "fire",
+    "favorable": [
+      "wood",
+      "water"
+    ],
+    "adverse": [
+      "fire",
+      "earth"
+    ],
+    "dominant": [
+      "earth"
+    ],
+    "heavy": [
+      "fire",
+      "earth"
+    ],
+    "special": [
+      {
+        "name": "魁罡",
+        "summary": "你有主見，遇事比較不服輸。方向選對，比一味堅持更重要。"
+      }
+    ],
+    "summary": "土的力量在你的命盤裡最明顯。你容易把心力放在思考、準備與承擔。比起一直累積，更重要的是讓自己的能力有機會實際發揮。對你來說，先用木的力量打開方向，再由水提供支持；火過多時則需要節制。",
+    "reminder": "五行不是缺什麼就補什麼，真正重要的是整張命盤的平衡。",
+    "method": "能量條是同一命盤內的相對比較，依既有天干、藏干及月令加權轉為五級，不是百分比，也不等於喜忌。"
+  },
+  "currentLuck": {
+    "index": 3,
+    "pillar": "壬申",
+    "startDate": "2018-09-10",
+    "endDate": "2028-09-09",
+    "startAge": 24.29857638888889,
+    "endAge": 34.29857638888889,
+    "isCurrent": true
+  },
+  "nextLuck": {
+    "index": 4,
+    "pillar": "癸酉",
+    "startDate": "2028-09-10",
+    "endDate": "2038-09-09",
+    "startAge": 34.29857638888889,
+    "endAge": 44.29857638888889,
+    "isCurrent": false
+  },
+  "chapters": [
+    {
+      "chapter_id": "overview",
+      "number": "01",
+      "title": "先看懂這份屬於你的命書",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "overview-core",
+          "title": "先記住這三個重點",
+          "headline": "",
+          "summary": "這份命書先從你最明顯的特點開始，再把現在到未來五年的重點連起來。它不是替你決定人生，而是幫你看清哪些做法值得保留、哪些地方需要調整。",
+          "key_points": [
+            "主見很強，不喜歡被人替你做決定",
+            "想得很完整，但常在準備階段停太久",
+            "適合處理複雜資訊，靠專業深度建立位置"
+          ],
+          "rule_basis": [
+            "日元：庚",
+            "月令主氣：七殺",
+            "根氣：3處",
+            "強弱：日元偏強",
+            "主要結構：魁罡日結構"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [
+            "FORMAL:DAY_MASTER:庚",
+            "FORMAL:MONTH_MAIN:七殺",
+            "FORMAL:STRENGTH:STRONG",
+            "FORMAL:STRUCTURE:KUI_GANG"
+          ],
+          "source_refs": [
+            "private-analysis.mjs:coreReading",
+            "private-analysis.mjs:selectFreeFeatures"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "overview-time",
+          "title": "2026 年的生活階段",
+          "headline": "",
+          "summary": "事業發展期",
+          "key_points": [
+            "下一個大運交接：2028-09-10，進入癸酉大運。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "目前在壬申大運（2018-09-10—2028-09-09）。大運是約十年的階段背景，不代表十年每一年都相同。",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:lifeStageForYear",
+            "private-analysis.mjs:futureWindow"
+          ],
+          "gaps": [],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "elements",
+      "number": "02",
+      "title": "你的五行能量分布",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "element-map",
+          "title": "看懂能量的相對分布",
+          "headline": "",
+          "summary": "土的力量在你的命盤裡最明顯。你容易把心力放在思考、準備與承擔。比起一直累積，更重要的是讓自己的能力有機會實際發揮。對你來說，先用木的力量打開方向，再由水提供支持；火過多時則需要節制。",
+          "key_points": [
+            "木：弱（1／5）",
+            "火：偏強（4／5）",
+            "土：強（5／5）",
+            "金：中等（3／5）",
+            "水：弱（1／5）",
+            "第一用神：木；第二喜神：水；需要節制：火。",
+            "偏重元素：火、土。",
+            "魁罡：你有主見，遇事比較不服輸。方向選對，比一味堅持更重要。"
+          ],
+          "rule_basis": [
+            "能量條是同一命盤內的相對比較，依既有天干、藏干及月令加權轉為五級，不是百分比，也不等於喜忌。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [
+            "五行不是缺什麼就補什麼，真正重要的是整張命盤的平衡。"
+          ],
+          "source_rule_ids": [],
+          "source_refs": [
+            "element-profile.mjs:buildElementProfile"
+          ],
+          "gaps": [],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "useful",
+      "number": "03",
+      "title": "讓你更順手的力量",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "useful-priority",
+          "title": "先支持哪一種力量",
+          "headline": "",
+          "summary": "最能支持你的力量是木，其次是水；火則需要節制。這不是缺什麼就補什麼，而是看整張命盤如何配合。",
+          "key_points": [
+            "第一用神：最優先幫助整體運作的力量，是木。",
+            "第二喜神：在第一項之外，能帶來支持的力量，是水。",
+            "需要節制：火並非生活中完全不能出現，而是不要把同類壓力繼續加重。"
+          ],
+          "rule_basis": [
+            "土氣堆得太厚，第一步要用木把停滯的力量疏開，再以水讓能力向外流動、形成作品與收入。 金魁罡遇火官殺過重時，容易把果斷變成壓力與硬碰硬，因此火是最需要節制的力量。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [
+            "先把這份解讀用在工作方式、資源配置和關係安排，不靠購買物品代替改變。"
+          ],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:usefulElementReading",
+            "element-profile.mjs:buildElementProfile"
+          ],
+          "gaps": [],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "personality",
+      "number": "04",
+      "title": "你的優勢，也有需要付出的代價",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "trait-NATAL-1-性格",
+          "title": "主見很強，不喜歡被人替你做決定",
+          "headline": "",
+          "summary": "你認定方向後很難被動搖，壓力越大反而越想把事情扛住。最明顯的優點是敢決定、敢負責；最容易受到阻礙的地方，是明知不合適也不願先退一步。",
+          "key_points": [],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [
+            "FORMAL:DAY_MASTER:庚",
+            "FORMAL:MONTH_MAIN:七殺",
+            "FORMAL:STRENGTH:STRONG",
+            "FORMAL:STRUCTURE:KUI_GANG"
+          ],
+          "source_refs": [
+            "private-analysis.mjs:normalizeNatalFeatures"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "trait-NATAL-2-做事",
+          "title": "想得很完整，但常在準備階段停太久",
+          "headline": "",
+          "summary": "你擅長吸收資料、找方法、補漏洞，複雜事情交給你通常比較放心。真正的卡點不是能力不足，而是想把每個細節都確認後才出手，容易錯過第一個時機。",
+          "key_points": [],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [
+            "FORMAL:DAY_MASTER:庚",
+            "FORMAL:MONTH_MAIN:七殺",
+            "FORMAL:STRENGTH:STRONG",
+            "FORMAL:STRUCTURE:THICK_RESOURCE"
+          ],
+          "source_refs": [
+            "private-analysis.mjs:normalizeNatalFeatures"
+          ],
+          "gaps": [],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "wealth",
+      "number": "05",
+      "title": "收入與金錢的安排",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "wealth-reading",
+          "title": "賺得進來，也要留得下來",
+          "headline": "",
+          "summary": "你有能力把收入做大，但合夥、分帳、人情支出與同業競爭會直接影響最後留存。合作必須先寫清權責與分配，不能只靠關係。",
+          "key_points": [
+            "穩定收入：把穩定專業、固定客戶或可持續服務做深。",
+            "額外收入：專案、業務、跨域合作與額外收入要先驗證，再放大。",
+            "收入增加後先分出留存，再談擴張；不要讓人情與重複投入吃掉成果。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [
+            "有新收入、合作分帳或較大支出時，先看最後能留下多少，不只看表面金額。"
+          ],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [
+            "列出已入帳、待收款和已承諾支出，分開核對；新增投入先訂可承擔上限。"
+          ],
+          "cautions": [
+            "不要把尚未收到的款項，當成已經能用的預算。"
+          ],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:paidLifeSections"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
+          ],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "career",
+      "number": "06",
+      "title": "適合你的工作方式",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "career-reading",
+          "title": "把能力放在適合的位置",
+          "headline": "",
+          "summary": "你更適合對結果負責的職位、專業服務、專案主導或可累積個人品牌的工作。長期只有責任、沒有決策權的環境，會消耗你的優勢。",
+          "key_points": [
+            "可以創業或發展副業，但應先用小規模產品／服務驗證市場，再擴大投入；適合自己掌握核心決策，不適合只憑交情做五五合夥。",
+            "任何合夥都要先寫清楚出資、分工、分帳、客戶歸屬與退出方式。關係再好，也不能用口頭承諾代替制度。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [
+            "遇到新的任務或合作時，先分清「要做什麼」和「誰能決定」。"
+          ],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [
+            "把交付成果、期限和可用資源寫在同一張清單，再答應新增工作。"
+          ],
+          "cautions": [
+            "不要只因為能做，就把別人的責任一起接過來。"
+          ],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:paidLifeSections"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
+          ],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "relationships",
+      "number": "07",
+      "title": "關係裡真正重要的事",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "relationship-reading",
+          "title": "你在關係裡需要什麼",
+          "headline": "",
+          "summary": "你重視可靠、理解與實際照顧，表達感情比較務實；心裡在意時會主動承擔，但不一定常把情緒說出口。",
+          "key_points": [],
+          "rule_basis": [
+            "男命以財星觀察伴侶緣。財星有透出，感情與現實選擇較容易成為人生明顯主題。"
+          ],
+          "life_manifestations": [
+            "在親密關係中，感情中的變化、距離、作息或誰做決定會成為明顯課題。越早把界線與生活安排說清楚，越能避免反覆。"
+          ],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [
+            "挑一件最近反覆出現的小事，說清自己的需要，和對方約定一個可執行的做法。"
+          ],
+          "cautions": [
+            "不要用猜測、冷處理或替對方做決定來代替溝通。"
+          ],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:paidLifeSections"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
+          ],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "current-luck",
+      "number": "08",
+      "title": "目前這一步大運",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "current-luck-reading",
+          "title": "壬申大運｜2018-09-10—2028-09-09",
+          "headline": "",
+          "summary": "這一步最值得運用的是穩定產出、技術服務與把複雜事情做順的能力。與其什麼都一起做，更重要的是看這項能力能否在你的生活裡持續發揮。",
+          "key_points": [
+            "帶來的好處：專業更容易變成作品、口碑與持續收入；這是能把命盤優勢真正做出成果的一步運。"
+          ],
+          "rule_basis": [
+            "此階段採用壬申大運，並沿用原命盤喜忌與既有衝合判斷；不是單看大運的一個五行。"
+          ],
+          "life_manifestations": [
+            "穩定產出、技術與服務品質更容易被看見，適合把專業做成可長期累積的成果。 整體不是突然暴起，而是靠方向收斂後逐步見到成果。"
+          ],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [
+            "選出一項最成熟的成果，安排交付、收集回饋與收款的時間，把做完和得到回報接在一起。"
+          ],
+          "cautions": [
+            "可能的壞處：節奏放慢後容易安於現狀，成果與收入之間也可能隔得較久。",
+            "不要不停增加新項目，卻沒有追蹤原有成果是否真正被採用。"
+          ],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:paidLuckSections",
+            "private-analysis.mjs:buildLuckOutlooks"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
+          ],
+          "related_readings": []
+        },
+        {
+          "section_id": "current-priorities",
+          "title": "把階段重點放回生活",
+          "headline": "",
+          "summary": "你原本的做事方式不會因換運就消失。先看這一步最明顯的機會與代價，再調整承擔範圍，而不是同時重啟所有計畫。",
+          "key_points": [
+            "工作：你更適合對結果負責的職位、專業服務、專案主導或可累積個人品牌的工作。",
+            "金錢：你有能力把收入做大，但合夥、分帳、人情支出與同業競爭會直接影響最後留存。",
+            "感情：你重視可靠、理解與實際照顧，表達感情比較務實；心裡在意時會主動承擔，但不一定常把情緒說出口。"
+          ],
+          "rule_basis": [
+            "以上三項是原命盤的長期傾向；本章上段才是目前大運帶來的增減，沒有另造分領域吉凶分數。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:paidLifeSections",
+            "private-analysis.mjs:paidLuckSections"
+          ],
+          "gaps": [],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "next-luck",
+      "number": "09",
+      "title": "下一步大運，重點如何改變",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "next-luck-reading",
+          "title": "癸酉大運｜2028-09-10—2038-09-09",
+          "headline": "",
+          "summary": "這一步最值得運用的是創新、表達、拆解問題與突破舊方法的能力。與其什麼都一起做，更重要的是看這項能力能否在你的生活裡持續發揮。",
+          "key_points": [
+            "帶來的好處：容易靠新方案、內容或差異化做法被看見；這是能把命盤優勢真正做出成果的一步運。"
+          ],
+          "rule_basis": [
+            "此階段採用癸酉大運，並沿用原命盤喜忌與既有衝合判斷；不是單看大運的一個五行。"
+          ],
+          "life_manifestations": [
+            "新做法、表達與創意更突出，適合打破舊流程、推出不同於以往的方案。 整體不是突然暴起，而是靠方向收斂後逐步見到成果。"
+          ],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [
+            "可能的壞處：對規則與低效率更不耐，說話太直接時會增加職場和關係摩擦。"
+          ],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:paidLuckSections",
+            "private-analysis.mjs:buildLuckOutlooks"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
+          ],
+          "related_readings": [
+            {
+              "section_id": "current-luck-reading",
+              "title": "壬申大運｜2018-09-10—2028-09-09"
+            }
+          ]
+        },
+        {
+          "section_id": "luck-difference",
+          "title": "從現在，走向下一個階段",
+          "headline": "",
+          "summary": "2028-09-10 是下一步大運的交接日期，不代表當天所有生活事件都同時改變。",
+          "key_points": [
+            "現在先處理：可能的壞處：節奏放慢後容易安於現狀，成果與收入之間也可能隔得較久。",
+            "下一步更要留意：可能的壞處：對規則與低效率更不耐，說話太直接時會增加職場和關係摩擦。"
+          ],
+          "rule_basis": [
+            "差異取自兩步大運各自既有的優勢與風險，不把交運日期當成單一事件的保證。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [
+            "交接前先盤點仍在持續的工作、合作與固定支出，分清哪些值得延續、哪些需要重新談條件。"
+          ],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:paidLuckSections"
+          ],
+          "gaps": [],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "years",
+      "number": "10",
+      "title": "2026—2030 年的方向",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "year-2026",
+          "title": "2026 年・丙午",
+          "headline": "工作會出現一段高壓硬仗",
+          "summary": "大運長期基礎仍有支撐，這一年只是短暫減分；先縮小風險，不必因一時受阻推翻長期方向。",
+          "key_points": [
+            "工作：突發任務、強硬期限與競爭同時增加，需要在很短時間內扛下結果，最怕責任加重卻沒有相應權限。"
+          ],
+          "rule_basis": [
+            "本年丙午，天干與地支主氣對應七殺、正官（描述力量與日主的關係）。",
+            "先以原命盤喜忌為基礎，加入所處大運與流年的共同影響；今年與大運並非單純同向放大。",
+            "既有判斷：工作會出現一段高壓硬仗",
+            "財務、感情與家庭：目前沒有足夠依據列為本年主要變動；沒有列出，不等於保證沒有變化。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "階段背景：壬申大運（2018-09-10—2028-09-09）。",
+          "year_effect": "",
+          "suggestions": [
+            "先和相關的人確認優先順序、可用資源與決策權，再承諾完成時間。"
+          ],
+          "cautions": [
+            "不要在責任不斷增加時，仍把期限和回報當成不能談的事。"
+          ],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:annualCandidates",
+            "private-analysis.mjs:yearContext"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING",
+            "YEAR_2026_財務_NO_DISTINCT_TRIGGER",
+            "YEAR_2026_感情與家庭_NO_DISTINCT_TRIGGER"
+          ],
+          "related_readings": []
+        },
+        {
+          "section_id": "year-2027",
+          "title": "2027 年・丁未",
+          "headline": "工作責任與制度壓力加重",
+          "summary": "",
+          "key_points": [
+            "工作：主管要求、流程、合約或固定責任變多，事情不一定突然爆發，但會持續佔住時間與精力。"
+          ],
+          "rule_basis": [
+            "本年丁未，天干與地支主氣對應正官、正印（描述力量與日主的關係）。",
+            "先以原命盤喜忌為基礎，加入所處大運與流年的共同影響；今年會加強原有階段主題。",
+            "既有判斷：工作責任與制度壓力加重",
+            "既有判斷：事情推進變慢",
+            "財務、感情與家庭：目前沒有足夠依據列為本年主要變動；沒有列出，不等於保證沒有變化。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "階段背景：壬申大運（2018-09-10—2028-09-09）。",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:annualCandidates",
+            "private-analysis.mjs:yearContext"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING",
+            "YEAR_2027_財務_NO_DISTINCT_TRIGGER",
+            "YEAR_2027_感情與家庭_NO_DISTINCT_TRIGGER"
+          ],
+          "related_readings": [
+            {
+              "section_id": "year-2026",
+              "title": "2026 年・丙午"
+            }
+          ]
+        },
+        {
+          "section_id": "year-2028",
+          "title": "2028 年・戊申",
+          "headline": "賺得到錢，但大部分留不住",
+          "summary": "",
+          "key_points": [
+            "工作：表面有合作機會，但條件、責任或資源分配限制較多。",
+            "財務：合作分帳、人情支出和同業競爭一起增加。不是賺不到錢，而是錢很難留在自己手上。"
+          ],
+          "rule_basis": [
+            "本年戊申，天干與地支主氣對應偏印、比肩（描述力量與日主的關係）。",
+            "先以原命盤喜忌為基礎，加入所處大運與流年的共同影響；今年會加強原有階段主題。",
+            "既有判斷：賺得到錢，但大部分留不住",
+            "既有判斷：事情推進變慢",
+            "既有判斷：工作被合作關係牽制",
+            "感情與家庭：目前沒有足夠依據列為本年主要變動；沒有列出，不等於保證沒有變化。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "階段背景：壬申大運（2018-09-10—2028-09-09）。",
+          "year_effect": "交運節點：2028-09-10 起進入癸酉大運；這一年不能只用前一步運判斷，交運前後的工作、關係與資金安排要分開看。",
+          "suggestions": [
+            "合作開始前先確認分帳方式、支出由誰核准，以及結束合作時怎麼處理。"
+          ],
+          "cautions": [
+            "不要為了維持交情，接受自己無法承擔的投入或保證。"
+          ],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:annualCandidates",
+            "private-analysis.mjs:yearContext"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING",
+            "YEAR_2028_感情與家庭_NO_DISTINCT_TRIGGER"
+          ],
+          "related_readings": [
+            {
+              "section_id": "year-2026",
+              "title": "2026 年・丙午"
+            }
+          ]
+        },
+        {
+          "section_id": "year-2029",
+          "title": "2029 年・己酉",
+          "headline": "賺得到錢，但大部分留不住",
+          "summary": "",
+          "key_points": [
+            "感情與家庭：表面沒有大衝突，但信任、溝通或現實安排持續消耗關係。"
+          ],
+          "rule_basis": [
+            "本年己酉，天干與地支主氣對應正印、劫財（描述力量與日主的關係）。",
+            "先以原命盤喜忌為基礎，加入所處大運與流年的共同影響；今年會加強原有階段主題。",
+            "既有判斷：賺得到錢，但大部分留不住",
+            "既有判斷：事情推進變慢",
+            "既有判斷：感情裡出現暗耗",
+            "工作：目前沒有足夠依據列為本年主要變動；沒有列出，不等於保證沒有變化。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "階段背景：癸酉大運（2028-09-10—2038-09-09）。",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:annualCandidates",
+            "private-analysis.mjs:yearContext"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING",
+            "YEAR_2029_工作_NO_DISTINCT_TRIGGER"
+          ],
+          "related_readings": [
+            {
+              "section_id": "year-2026",
+              "title": "2026 年・丙午"
+            },
+            {
+              "section_id": "year-2028",
+              "title": "2028 年・戊申"
+            }
+          ]
+        },
+        {
+          "section_id": "year-2030",
+          "title": "2030 年・庚戌",
+          "headline": "賺得到錢，但大部分留不住",
+          "summary": "",
+          "key_points": [],
+          "rule_basis": [
+            "本年庚戌，天干與地支主氣對應比肩、偏印（描述力量與日主的關係）。",
+            "先以原命盤喜忌為基礎，加入所處大運與流年的共同影響；今年會加強原有階段主題。",
+            "既有判斷：賺得到錢，但大部分留不住",
+            "既有判斷：事情推進變慢",
+            "既有判斷：資金壓力明顯增加",
+            "工作、感情與家庭：目前沒有足夠依據列為本年主要變動；沒有列出，不等於保證沒有變化。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "階段背景：癸酉大運（2028-09-10—2038-09-09）。",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:annualCandidates",
+            "private-analysis.mjs:yearContext"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING",
+            "YEAR_2030_工作_NO_DISTINCT_TRIGGER",
+            "YEAR_2030_感情與家庭_NO_DISTINCT_TRIGGER"
+          ],
+          "related_readings": [
+            {
+              "section_id": "year-2026",
+              "title": "2026 年・丙午"
+            },
+            {
+              "section_id": "year-2028",
+              "title": "2028 年・戊申"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_id": "patterns",
+      "number": "11",
+      "title": "值得留意的反覆模式",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "pattern-NATAL-1-性格",
+          "title": "問題 1｜主見很強，不喜歡被人替你做決定",
+          "headline": "",
+          "summary": "你認定方向後很難被動搖，壓力越大反而越想把事情扛住。",
+          "key_points": [],
+          "rule_basis": [
+            "最明顯的優點是敢決定、敢負責。"
+          ],
+          "life_manifestations": [
+            "開始新計畫之前，留意自己是否又停在找資料、反覆確認或等待更好的方法。"
+          ],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [
+            "先做一個可交付的小版本，訂下回看成果的日期，再決定要補哪些細節。"
+          ],
+          "cautions": [
+            "不要把準備得更完整，當成一直延後開始的理由。"
+          ],
+          "source_rule_ids": [
+            "FORMAL:DAY_MASTER:庚",
+            "FORMAL:MONTH_MAIN:七殺",
+            "FORMAL:STRENGTH:STRONG",
+            "FORMAL:STRUCTURE:KUI_GANG"
+          ],
+          "source_refs": [
+            "private-analysis.mjs:normalizeNatalFeatures"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "pattern-NATAL-2-做事",
+          "title": "問題 2｜想得很完整，但常在準備階段停太久",
+          "headline": "",
+          "summary": "真正的卡點不是能力不足，而是想把每個細節都確認後才出手，容易錯過第一個時機。",
+          "key_points": [],
+          "rule_basis": [
+            "你擅長吸收資料、找方法、補漏洞，複雜事情交給你通常比較放心。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [
+            "替正在準備的事訂一個試行日期，先讓小範圍成果接受回饋，再補足必要細節。"
+          ],
+          "cautions": [
+            "不要每次遇到疑問就全部重來，先確認哪一部分確實需要改。"
+          ],
+          "source_rule_ids": [
+            "FORMAL:DAY_MASTER:庚",
+            "FORMAL:MONTH_MAIN:七殺",
+            "FORMAL:STRENGTH:STRONG",
+            "FORMAL:STRUCTURE:THICK_RESOURCE"
+          ],
+          "source_refs": [
+            "private-analysis.mjs:normalizeNatalFeatures"
+          ],
+          "gaps": [],
+          "related_readings": [
+            {
+              "section_id": "pattern-NATAL-1-性格",
+              "title": "問題 1｜主見很強，不喜歡被人替你做決定"
+            }
+          ]
+        },
+        {
+          "section_id": "pattern-NATAL-4-金錢",
+          "title": "問題 3｜收入與實際成果綁得很緊",
+          "headline": "",
+          "summary": "方向分散或只停在準備階段時，進帳就會明顯變慢。",
+          "key_points": [],
+          "rule_basis": [
+            "完成一件能交付、能被看見的成果時，收入自然會跟上。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [
+            "FORMAL:DAY_MASTER:庚",
+            "FORMAL:MONTH_MAIN:七殺",
+            "FORMAL:STRENGTH:STRONG"
+          ],
+          "source_refs": [
+            "private-analysis.mjs:normalizeNatalFeatures"
+          ],
+          "gaps": [],
+          "related_readings": [
+            {
+              "section_id": "wealth-reading",
+              "title": "賺得進來，也要留得下來"
+            },
+            {
+              "section_id": "current-luck-reading",
+              "title": "壬申大運｜2018-09-10—2028-09-09"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_id": "actions",
+      "number": "12",
+      "title": "接下來十二個月的行動整理",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "actions-do",
+          "title": "三件值得開始的事",
+          "headline": "",
+          "summary": "把年度方向換成可以執行的小步驟。以下是行動整理，不是新增加的事件預測。",
+          "key_points": [],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [
+            "把交付成果、期限和可用資源寫在同一張清單，再答應新增工作。",
+            "先做一個可交付的小版本，訂下回看成果的日期，再決定要補哪些細節。",
+            "列出已入帳、待收款和已承諾支出，分開核對；新增投入先訂可承擔上限。"
+          ],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "report-v2-editorial.mjs:editorial-only"
+          ],
+          "gaps": []
+        },
+        {
+          "section_id": "actions-avoid",
+          "title": "三件先不要做的事",
+          "headline": "",
+          "summary": "先減少最容易反覆消耗自己的做法。",
+          "key_points": [],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [
+            "不要只因為能做，就把別人的責任一起接過來。",
+            "不要把準備得更完整，當成一直延後開始的理由。",
+            "不要把尚未收到的款項，當成已經能用的預算。"
+          ],
+          "source_rule_ids": [],
+          "source_refs": [
+            "report-v2-editorial.mjs:editorial-only"
+          ],
+          "gaps": []
+        },
+        {
+          "section_id": "actions-keywords",
+          "title": "接下來十二個月的三個提醒",
+          "headline": "",
+          "summary": "工作安排・具體成果・資金留存",
+          "key_points": [
+            "每隔一段時間，回看實際成果與負擔，再決定是否加碼或調整。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [
+            "以本次解讀年份及下一年度方向作行動參考，不推定逐月吉凶或保證事件發生時間。"
+          ],
+          "source_rule_ids": [],
+          "source_refs": [
+            "report-v2-editorial.mjs:editorial-only"
+          ],
+          "gaps": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "luck-table",
+      "number": "A",
+      "title": "附錄｜大運時間表",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "luck-1",
+          "title": "庚午大運",
+          "headline": "",
+          "summary": "1998-09-10—2008-09-09",
+          "key_points": [
+            "學齡成長期以學習、家庭、同儕與成長環境為主。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "bazi/engine.ts:calculateBazi"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "luck-2",
+          "title": "辛未大運",
+          "headline": "",
+          "summary": "2008-09-10—2018-09-09",
+          "key_points": [
+            "同儕比較、朋友影響與競爭感增加，需要練習界線，不要為了融入而勉強自己。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "bazi/engine.ts:calculateBazi"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "luck-3",
+          "title": "壬申大運",
+          "headline": "",
+          "summary": "2018-09-10—2028-09-09",
+          "key_points": [
+            "目前大運，詳見第八章。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "bazi/engine.ts:calculateBazi"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "luck-4",
+          "title": "癸酉大運",
+          "headline": "",
+          "summary": "2028-09-10—2038-09-09",
+          "key_points": [
+            "下一步大運，詳見第九章。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "bazi/engine.ts:calculateBazi"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "luck-5",
+          "title": "甲戌大運",
+          "headline": "",
+          "summary": "2038-09-10—2048-09-09",
+          "key_points": [
+            "機會看起來很多，但投入、應酬與追逐市場的成本更高，賺到的未必能留下。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "bazi/engine.ts:calculateBazi"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "luck-6",
+          "title": "乙亥大運",
+          "headline": "",
+          "summary": "2048-09-10—2058-09-09",
+          "key_points": [
+            "固定客戶、穩定收入與可持續的財務安排更容易建立，適合把基本盤做厚。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "bazi/engine.ts:calculateBazi"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "luck-7",
+          "title": "丙子大運",
+          "headline": "",
+          "summary": "2058-09-10—2068-09-09",
+          "key_points": [
+            "挑戰與難度提高，但也能藉由高壓任務證明能力、取得更大的決定權。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "bazi/engine.ts:calculateBazi"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "luck-8",
+          "title": "丁丑大運",
+          "headline": "",
+          "summary": "2068-09-10—2078-09-09",
+          "key_points": [
+            "制度、主管或現實規範帶來限制，責任提高卻未必立刻得到相等回報。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "bazi/engine.ts:calculateBazi"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "luck-9",
+          "title": "戊寅大運",
+          "headline": "",
+          "summary": "2078-09-10—2088-09-09",
+          "key_points": [
+            "專門知識、非典型方法與深入研究開始形成辨識度，適合走出自己的專業路線。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "bazi/engine.ts:calculateBazi"
+          ],
+          "gaps": [],
+          "related_readings": []
+        },
+        {
+          "section_id": "luck-10",
+          "title": "己卯大運",
+          "headline": "",
+          "summary": "2088-09-10—2098-09-09",
+          "key_points": [
+            "資格、資源、方法與長期準備開始派上用場，靠穩定累積比搶快更有利。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "bazi/engine.ts:calculateBazi"
+          ],
+          "gaps": [],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "technical",
+      "number": "B",
+      "title": "附錄｜命盤與解讀依據",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "technical-chart",
+          "title": "命盤基本資料",
+          "headline": "",
+          "summary": "出生於 1994-05-24 08:35，臺灣臺南市，男命。已採用真太陽時 08:39；目前正走壬申大運。",
+          "key_points": [],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:analyzePaidChart"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
+          ],
+          "related_readings": []
+        },
+        {
+          "section_id": "technical-structure",
+          "title": "格局與能量場",
+          "headline": "",
+          "summary": "完整結構依據收錄在下方，供需要了解專業判斷的讀者查閱。",
+          "key_points": [],
+          "rule_basis": [
+            "生於巳月，月令以火氣主事，月令主氣落在七殺；這是判斷全盤強弱與人生發力方式的中心，不以單一字論吉凶。 日柱庚戌帶魁罡結構，決斷、抗壓與不服輸是天賦；力量用對時能扛大事，用錯時則容易過度堅持，因此方向比用力更重要。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:calculateStructure"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
+          ],
+          "related_readings": []
+        },
+        {
+          "section_id": "technical-glossary",
+          "title": "閱讀用語",
+          "headline": "",
+          "summary": "日主：用出生日天干代表命盤中的自己。大運：約十年的階段背景。流年：某一年的變化。十神：其他力量與日主的關係分類，不是神明。",
+          "key_points": [
+            "月令：出生節氣月份的季節背景。通根：某種力量在地支中有支持。透干：地支中的力量也出現在天干。喜忌：此命盤較需要支持或節制的力量，不是現實生活的絕對好壞。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "report-v2-editorial.mjs:editorial-only"
+          ],
+          "gaps": [],
+          "related_readings": []
+        }
+      ]
+    },
+    {
+      "chapter_id": "tradition",
+      "number": "C",
+      "title": "附錄｜傳統文化與日常偏好",
+      "headline": "",
+      "sections": [
+        {
+          "section_id": "tradition-0",
+          "title": "幸運數字密碼",
+          "headline": "",
+          "summary": "可優先使用 3、8、1、6。其中 3、8 對應第一用神木，1、6 對應第二喜神水。",
+          "key_points": [
+            "需要做選擇時，不必刻意堆疊 2、7 這組火數字。數字只能作為日常偏好，不能代替合約、財務或人生判斷。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:paidLifestyleSections / luckyNumberReading"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
+          ],
+          "related_readings": []
+        },
+        {
+          "section_id": "tradition-1",
+          "title": "黃金人脈與五行互補",
+          "headline": "",
+          "summary": "最能補足你的人，是帶有木特質的「願意成長、講方法、能把構想化為計畫的人」，其次是帶有水特質的「資訊流通快、視野靈活、懂市場與溝通的人」。",
+          "key_points": [
+            "合作時要避開的，不是某一種生肖，而是行動快、有表達力、能帶動曝光與執行的人把火的壓力用到過量：只催促、只控制或讓你持續消耗的人。",
+            "判斷一段人脈是否適合：合作後方向是否更清楚、成果是否能留下、界線是否被尊重。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:paidLifestyleSections / luckyNumberReading"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
+          ],
+          "related_readings": []
+        },
+        {
+          "section_id": "tradition-2",
+          "title": "日常生活指南｜顏色與方位",
+          "headline": "",
+          "summary": "日常可優先使用青綠、墨綠、藍綠，再搭配深藍、黑、靛色；工作座位、發展市場或需要專注時，可多運用東方與東南方與北方的意象。",
+          "key_points": [
+            "火色系（紅、紫、暖橘）不必完全禁止，但不宜在壓力大、要做重大決策時過度堆疊。",
+            "顏色與方位是環境提醒，不取代專業、契約、醫療、法律或投資判斷。"
+          ],
+          "rule_basis": [],
+          "life_manifestations": [],
+          "current_luck_effect": "",
+          "year_effect": "",
+          "suggestions": [],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:paidLifestyleSections / luckyNumberReading"
+          ],
+          "gaps": [
+            "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
+          ],
+          "related_readings": []
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    "SOURCE_DOCUMENT_RULE_MAPPING_PENDING",
+    "YEAR_2026_財務_NO_DISTINCT_TRIGGER",
+    "YEAR_2026_感情與家庭_NO_DISTINCT_TRIGGER",
+    "YEAR_2027_財務_NO_DISTINCT_TRIGGER",
+    "YEAR_2027_感情與家庭_NO_DISTINCT_TRIGGER",
+    "YEAR_2028_感情與家庭_NO_DISTINCT_TRIGGER",
+    "YEAR_2029_工作_NO_DISTINCT_TRIGGER",
+    "YEAR_2030_工作_NO_DISTINCT_TRIGGER",
+    "YEAR_2030_感情與家庭_NO_DISTINCT_TRIGGER",
+    "RULE_GAP:BRANCH:TRINE",
+    "RULE_GAP:BRANCH:MEETING",
+    "RULE_GAP:BRANCH:PUNISHMENT",
+    "RULE_GAP:BRANCH:SELF_PUNISHMENT",
+    "RULE_GAP:BRANCH:DESTRUCTION"
+  ],
+  "audit": {
+    "warnings": [
+      "V2 管理員驗收版，尚未切換普通付費客戶。",
+      "大運沿用既有年度取值；交運年須保留實際交運日期。",
+      "來源識別沿用程式既有標記，不代表已逐條核對原始 Word 規則。"
+    ],
+    "duplicateSentences": [
+      "把交付成果、期限和可用資源寫在同一張清單，再答應新增工作。",
+      "先做一個可交付的小版本，訂下回看成果的日期，再決定要補哪些細節。",
+      "列出已入帳、待收款和已承諾支出，分開核對；新增投入先訂可承擔上限。",
+      "不要只因為能做，就把別人的責任一起接過來。",
+      "不要把準備得更完整，當成一直延後開始的理由。",
+      "不要把尚未收到的款項，當成已經能用的預算。"
+    ]
+  }
+}

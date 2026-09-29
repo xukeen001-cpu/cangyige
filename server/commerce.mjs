@@ -1,5 +1,6 @@
 import { PAID_REPORT_FORMAT_VERSION, analyzePaidChart, validatePrivateChart } from "./private-analysis.mjs";
 import { allowRequest } from "./request-limits.mjs";
+import { generateReportV2 } from "./report-v2.mjs";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BOOK_CHAPTERS = [
@@ -619,10 +620,19 @@ async function reissueRedemption(env, id) {
 export async function handleCommerceApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
-  const adminIdentityPath = path === "/api/admin/session" || path === "/api/admin/bootstrap";
+  const adminIdentityPath = path === "/api/admin/session" || path === "/api/admin/bootstrap" || path === "/api/admin/report-v2";
   if (!env?.REDEMPTION_PEPPER && path !== "/api/appointments" && !adminIdentityPath) return json({ error: "兌換服務尚未完成安全設定。" }, 503);
 
   try {
+    if (path === "/api/admin/report-v2") {
+      if (!sameOrigin(request)) return json({error:"請求來源不符。"},403);
+      if (!await adminAuthorized(request,env)) return json({error:"請先使用已綁定的管理員帳號登入。"},401);
+      if (request.method !== "POST") return json({error:"只接受 POST 請求。"},405);
+      const body=await readJson(request);
+      validatePrivateChart(body.chart);
+      const v2=generateReportV2(body.chart,body.chart.input.targetYear);
+      return json({v1:analyzePaidChart(body.chart,body.chart.input.targetYear),v2});
+    }
     if (path === "/api/charts" && request.method === "POST") {
       if (!sameOrigin(request)) return json({ error: "請求來源不符。" }, 403);
       const body = await readJson(request);

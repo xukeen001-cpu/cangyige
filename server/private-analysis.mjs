@@ -1642,4 +1642,19 @@ export function analyzePrivateChart(chart, targetYear = new Date().getFullYear()
   });
 }
 
+// Read-only adapter input for the separate administrator-only V2 renderer.
+// Existing V1 generation, format version and persisted reports remain untouched.
+export function paidReportSource(chart, targetYear) {
+  validateChart(chart);
+  const structure=calculateStructure(chart);
+  const window=futureWindow(chart,targetYear);
+  return {
+    v1:analyzePaidChart(chart,targetYear),free:analyzePrivateChart(chart,targetYear),
+    currentLuck:window.activeLuck,nextLuck:window.nextLuck,
+    luck:paidLuckSections(chart,structure,targetYear),
+    years:Array.from({length:5},(_,i)=>{const analysis=annualCandidates(chart,structure,targetYear+i);return {year:targetYear+i,analysis,context:yearContext(analysis),reading:detailedYearSection(chart,structure,targetYear+i)};}),
+    useful:usefulElementReading(structure),relationship:relationshipLanguage(chart,structure),
+    workAndMoney:careerWealthReading(chart,structure),
+  };
+}
 export const __privateTestOnly = { calculateStructure, annualCandidates, ageInYear, lifeStageForYear, lifeStageForLuckCycle };

@@ -10,6 +10,7 @@ export interface PdfReportSession {
     hourPillar: string;
   };
   report: {
+    readingEdition?: boolean;
     generatedAt: string;
     ruleVersion: string;
     chapters: Array<{
@@ -89,8 +90,9 @@ export async function buildReportPdf(session: PdfReportSession, fontBytes: Array
     if (y - height < BOTTOM) newPage();
   };
   const paragraph = (value: string, options: { size?: number; lineHeight?: number; color?: typeof ink; indent?: number; gap?: number } = {}) => {
-    const size = options.size ?? 10.4;
-    const lineHeight = options.lineHeight ?? 17;
+    const scale = session.report.readingEdition ? 1.18 : 1;
+    const size = (options.size ?? 10.4) * scale;
+    const lineHeight = (options.lineHeight ?? 17) * scale;
     const indent = options.indent ?? 0;
     const lines = splitLines(value, size, usableWidth - indent);
     for (const text of lines) {

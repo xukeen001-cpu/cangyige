@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AdminAnalytics } from "./AdminAnalytics";
+import { AdminReportPreview } from "./AdminReportPreview";
 import "../admin-center.css";
 import { PageShell } from "./CommercePages";
 
@@ -255,7 +256,7 @@ export function AdminRedemptionsPage() {
         {error && <p className="form-error admin-error" role="alert">{error}</p>}
         {!session && !error && <section className="admin-entry-card"><span className="admin-lock">藏</span><h1>正在確認管理登入…</h1></section>}
         {session && !session.authorized && <AdminEntry session={session} refresh={refresh} />}
-        {session?.authorized && <><div className="admin-center-title">藏易閣管理中心</div><nav className="admin-center-nav" aria-label="管理中心">{[["/admin","數據總覽"],["/admin/redeem","兌換碼管理"],["/admin/sources","流量來源"],["/admin/campaigns","Shorts 活動分析"]].map(([href,label])=><a key={href} href={href} aria-current={window.location.pathname===href?"page":undefined}>{label}</a>)}<a className="admin-signout" href="/signout-with-chatgpt?return_to=%2Fadmin" target="_top">登出</a></nav>{window.location.pathname==="/admin/redeem"||window.location.pathname==="/admin/redemptions"?<AdminDashboard/>:<AdminAnalytics view={window.location.pathname==="/admin/sources"?"sources":window.location.pathname==="/admin/campaigns"?"campaigns":"overview"}/>}</>}
+        {session?.authorized && <><div className="admin-center-title">藏易閣管理中心</div><nav className="admin-center-nav" aria-label="管理中心">{[["/admin","數據總覽"],["/admin/redeem","兌換碼管理"],["/admin/report-v2","命書 V2 預覽"],["/admin/sources","流量來源"],["/admin/campaigns","Shorts 活動分析"]].map(([href,label])=><a key={href} href={href} aria-current={window.location.pathname===href?"page":undefined}>{label}</a>)}<a className="admin-signout" href="/signout-with-chatgpt?return_to=%2Fadmin" target="_top">登出</a></nav>{window.location.pathname==="/admin/report-v2"?<AdminReportPreview/>:window.location.pathname==="/admin/redeem"||window.location.pathname==="/admin/redemptions"?<AdminDashboard/>:<AdminAnalytics view={window.location.pathname==="/admin/sources"?"sources":window.location.pathname==="/admin/campaigns"?"campaigns":"overview"}/>}</>}
       </div>
     </PageShell>
   );

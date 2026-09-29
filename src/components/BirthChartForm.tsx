@@ -51,6 +51,7 @@ export interface BirthChartFormProps {
   description?: string;
   submitLabel?: string;
   compact?: boolean;
+  privacyNotice?: string;
 }
 
 export function BirthChartForm({
@@ -62,6 +63,7 @@ export function BirthChartForm({
   description = "第一版僅接受國曆／公曆。時間越準確，節氣與時柱判斷越可靠。",
   submitLabel = "生成我的免費命書",
   compact = false,
+  privacyNotice = "命盤會在同站安全保存最多 30 天，供免費排盤與 399 命書接續使用；公開網址不含出生資料，瀏覽器只保存一組隨機存取憑證。",
 }: BirthChartFormProps) {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [error, setError] = useState("");
@@ -172,7 +174,7 @@ export function BirthChartForm({
         </label>
         {error && <div className="form-error" role="alert">{error}</div>}
         <button className="primary-button submit-button" type="submit" disabled={submitting}>{submitting ? "正在準備命盤…" : submitLabel} <span>→</span></button>
-        <p className="form-privacy">命盤會在同站安全保存最多 30 天，供免費排盤與 399 命書接續使用；公開網址不含出生資料，瀏覽器只保存一組隨機存取憑證。</p>
+        <p className="form-privacy">{privacyNotice}</p>
       </form>
     </section>
   );
