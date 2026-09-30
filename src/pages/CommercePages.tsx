@@ -13,6 +13,8 @@ import {
   type SavedChartSummary,
 } from "../lib/chart-session";
 import { createReportPdfDownload } from "../lib/report-pdf";
+import { ElementEnergy } from '../components/ElementEnergy';
+import type { ElementProfile } from '../lib/report/types';
 
 const LINE_CHAT_URL = "https://line.me/R/oaMessage/%40445vswqi/?";
 const BOOK_PAYMENT_KEYWORD = "兌換碼／真人客服";
@@ -390,12 +392,15 @@ interface ReportSession {
   chapters: string[];
   chart: SavedChartSummary;
   report: {
+    formatVersion?: string;
+    readingEdition?: boolean;
     generatedAt: string;
     ruleVersion: string;
     chapters: Array<{
       number: string;
       title: string;
       lead: string;
+      elementProfile?: ElementProfile;
       sections: Array<{ heading: string; body: string; badge?: string; bullets?: string[]; layout?: "wide" }>;
     }>;
   };
@@ -438,7 +443,7 @@ function BookWorkspace({ session, onClose }: { session: ReportSession; onClose: 
     window.setTimeout(() => window.print(), 50);
   };
   const renderSections = (chapter: ReportSession["report"]["chapters"][number]) => (
-    <div className="paid-chapter-sections">{chapter.sections.map((section) => <section className={section.layout === "wide" ? "paid-section-wide" : undefined} key={section.heading}>{section.badge && <span className="paid-section-badge">{section.badge}</span>}<h3>{section.heading}</h3>{section.body && <p>{section.body}</p>}{section.bullets?.length ? <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul> : null}</section>)}</div>
+    <div className="paid-chapter-sections">{chapter.elementProfile&&<ElementEnergy profile={chapter.elementProfile} showCta={false}/>} {chapter.sections.map((section) => <section className={section.layout === "wide" ? "paid-section-wide" : undefined} key={section.heading}>{section.badge && <span className="paid-section-badge">{section.badge}</span>}<h3>{section.heading}</h3>{section.body && <p>{section.body}</p>}{section.bullets?.length ? <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul> : null}</section>)}</div>
   );
   return (
     <section className="book-workspace">

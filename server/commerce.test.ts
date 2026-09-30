@@ -4,6 +4,7 @@ import { calculateBazi } from "../src/lib/bazi/engine";
 import { __commerceMemoryForTests, handleCommerceApi } from "./commerce.mjs";
 
 const env = {
+  PAID_REPORT_EDITION: "V1", // Preserve the existing V1 compatibility suite; V2.1 release has its own persistent-flow test.
   REDEMPTION_PEPPER: "test-pepper",
   REDEMPTION_ADMIN_SECRET: "test-admin-secret",
 };

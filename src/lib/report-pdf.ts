@@ -12,6 +12,7 @@ export interface PdfReportSession {
   };
   report: {
     readingEdition?: boolean;
+    formatVersion?: string;
     generatedAt: string;
     ruleVersion: string;
     chapters: Array<{
@@ -131,7 +132,7 @@ export async function buildReportPdf(session: PdfReportSession, fontBytes: Array
   y = PAGE_HEIGHT - 198;
   paragraph(`出生資料：${session.chart.birthDate} ${session.chart.birthTime}｜${session.chart.birthLocation}`, { size: 10.5, color: ink, gap: 2 });
   paragraph(`四柱：${session.chart.yearPillar}、${session.chart.monthPillar}、${session.chart.dayPillar}、${session.chart.hourPillar}`, { size: 10.5, color: ink, gap: 2 });
-  paragraph(`命盤資料代號：${session.chart.reference}`, { size: 9, color: muted, gap: 10 });
+  paragraph(`命盤資料代號：${session.chart.reference}${session.report.formatVersion==='V2.1'?'｜V2.1':''}`, { size: 9, color: muted, gap: 10 });
 
   for (const chapter of session.report.chapters) {
     ensure(chapter.elementProfile ? 330 : session.report.readingEdition ? 140 : 72);

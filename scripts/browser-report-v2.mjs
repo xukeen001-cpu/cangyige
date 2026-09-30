@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'file:///C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
 const origin='http://127.0.0.1:5202';
-const directory='docs/review/bazi-report-v2/v2.1/screenshots';
+const directory=process.env.RC_PREVIEW?'docs/review/bazi-report-v2/rc/screenshots':'docs/review/bazi-report-v2/v2.1/screenshots';
 await mkdir(directory,{recursive:true});await mkdir('output/pdf',{recursive:true});
 const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000},extraHTTPHeaders:{'oai-authenticated-user-id':'local-v2-ui-test'}});
@@ -28,7 +28,7 @@ await page.locator('#year-2026').scrollIntoViewIfNeeded();await page.screenshot(
 await page.getByRole('button',{name:'製作 V2 PDF',exact:true}).click();
 await page.getByRole('link',{name:'下載 V2 PDF',exact:true}).waitFor({timeout:60000});
 const pending=page.waitForEvent('download');await page.getByRole('link',{name:'下載 V2 PDF',exact:true}).click();
-const download=await pending;await download.saveAs('output/pdf/藏易閣-臺南-V2.1-驗收命書.pdf');
+const download=await pending;await download.saveAs(process.env.RC_PREVIEW?'output/pdf/藏易閣-臺南-V2.1-RC-最終驗收命書.pdf':'output/pdf/藏易閣-臺南-V2.1-驗收命書.pdf');
 assert.deepEqual(errors,[]);
 const anon=await browser.newContext();const anonymous=await anon.request.post(origin+'/api/admin/report-v2',{data:{}});assert.equal(anonymous.status(),401);
 await writeFile('docs/review/bazi-report-v2/BROWSER_RESULT.json',JSON.stringify({desktop:'1440x1000 passed',mobile:'390x844 passed',chapters:15,overflow:false,versionSwitch:true,pdfDownload:true,anonymous:401,errors},null,2));

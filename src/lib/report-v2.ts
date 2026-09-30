@@ -19,7 +19,7 @@ export interface ReportV2 {
 // The PDF projection never generates new conclusions.
 export function reportV2ForPdf(report:ReportV2) {
   const chart=report.chart;
-  return {chart:{reference:"V2.1-PREVIEW",birthDate:chart.input.birthDate,birthTime:chart.input.birthTime,birthLocation:chart.input.birthLocation,
+  return {chart:{reference:"V2.1",birthDate:chart.input.birthDate,birthTime:chart.input.birthTime,birthLocation:chart.input.birthLocation,
     yearPillar:chart.yearPillar,monthPillar:chart.monthPillar,dayPillar:chart.dayPillar,hourPillar:chart.hourPillar},
     report:{readingEdition:true,generatedAt:report.generatedAt,ruleVersion:report.ruleVersion,chapters:report.chapters.map(c=>({
       number:c.number,title:c.title,lead:c.headline,elementProfile:c.chapter_id==='elements'?report.elementProfile:undefined,sections:c.sections.map(s=>({

@@ -1,6 +1,7 @@
 import { PAID_REPORT_FORMAT_VERSION, analyzePaidChart, validatePrivateChart } from "./private-analysis.mjs";
 import { allowRequest } from "./request-limits.mjs";
 import { generateReportV2 } from "./report-v2.mjs";
+import { generateReleasedReport, RELEASE_FORMAT } from './paid-report-release.mjs';
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BOOK_CHAPTERS = [
@@ -36,7 +37,7 @@ function addDays(iso, days) {
 }
 
 function currentPaidReport(chart, storedReport) {
-  if (storedReport?.formatVersion === PAID_REPORT_FORMAT_VERSION) return { report: storedReport, refreshed: false };
+  if ([PAID_REPORT_FORMAT_VERSION,RELEASE_FORMAT].includes(storedReport?.formatVersion)) return { report: storedReport, refreshed: false };
   return { report: analyzePaidChart(chart), refreshed: true };
 }
 
@@ -370,7 +371,7 @@ async function redeemCode(env, rawCode, chartToken) {
   await purgeExpiredCommerceData(env);
   const chartRecord = await findChart(env, chartToken);
   if (!chartRecord) throw new Error("找不到可使用的命盤資料，請先完成排盤或重新選擇命盤。");
-  const report = analyzePaidChart(chartRecord.chart);
+  const report = generateReleasedReport(chartRecord.chart,env);
   const hash = await codeHash(env, normalized);
   const redeemedAt = nowIso();
   const expiresAt = addDays(redeemedAt, 30);

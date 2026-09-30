@@ -1,5 +1,6 @@
 // Editorial guidance applied AFTER the existing formal engine. These are practical
 // suggestions, never new divination conditions, auspicious dates or event claims.
+import { finishAnnualCopy } from './report-v21-rc-editorial.mjs';
 const uniq = xs => [...new Set(xs.filter(Boolean))];
 const sentences = text => String(text || '').split(/(?<=[。！？])/u).map(x => x.trim()).filter(Boolean);
 const plain = text => String(text || '')
@@ -221,5 +222,6 @@ export function editReportV2(chapters, source, chart, targetYear) {
   }
   // Annual readings must stand alone. Only remove repetition inside a section;
   // never replace a supported conclusion with a reference to another year.
+  finishAnnualCopy(chapters, source);
   return chapters;
 }
