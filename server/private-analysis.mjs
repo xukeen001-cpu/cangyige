@@ -1648,10 +1648,16 @@ export function paidReportSource(chart, targetYear) {
   validateChart(chart);
   const structure=calculateStructure(chart);
   const window=futureWindow(chart,targetYear);
+  const asOfDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const calendarYear=Number(asOfDate.slice(0,4));
+  const lichun=chart.annualCycles.find(c=>c.year===calendarYear)?.startAtLichun?.slice(0,10);
+  const rollingYear=lichun&&asOfDate<lichun?calendarYear-1:calendarYear;
   return {
     v1:analyzePaidChart(chart,targetYear),free:analyzePrivateChart(chart,targetYear),
     currentLuck:window.activeLuck,nextLuck:window.nextLuck,
     luck:paidLuckSections(chart,structure,targetYear),
+    luckGods:chart.majorLuckCycles.map(c=>({index:c.index,god:tenGod(chart.dayMaster,c.pillar[0])})),
+    rolling:{asOfDate,years:[rollingYear,rollingYear+1].map(year=>{const analysis=annualCandidates(chart,structure,year);return {year,analysis,context:yearContext(analysis)};})},
     years:Array.from({length:5},(_,i)=>{const analysis=annualCandidates(chart,structure,targetYear+i);return {year:targetYear+i,analysis,context:yearContext(analysis),reading:detailedYearSection(chart,structure,targetYear+i)};}),
     useful:usefulElementReading(structure),relationship:relationshipLanguage(chart,structure),
     workAndMoney:careerWealthReading(chart,structure),

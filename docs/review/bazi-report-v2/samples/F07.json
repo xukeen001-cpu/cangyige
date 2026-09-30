@@ -1,7 +1,7 @@
 {
   "report_version": 2,
   "status": "admin-preview",
-  "generatedAt": "2026-09-29T21:42:56.921Z",
+  "generatedAt": "2026-09-30T07:57:00.068Z",
   "ruleVersion": "藏易閣個人規則庫 V1.0",
   "targetYear": 2026,
   "chart": {
@@ -408,8 +408,7 @@
             "private-analysis.mjs:coreReading",
             "private-analysis.mjs:selectFreeFeatures"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "overview-time",
@@ -430,8 +429,7 @@
             "private-analysis.mjs:lifeStageForYear",
             "private-analysis.mjs:futureWindow"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -469,8 +467,7 @@
           "source_refs": [
             "element-profile.mjs:buildElementProfile"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -505,8 +502,7 @@
             "private-analysis.mjs:usefulElementReading",
             "element-profile.mjs:buildElementProfile"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -536,8 +532,7 @@
           "source_refs": [
             "private-analysis.mjs:normalizeNatalFeatures"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "trait-NATAL-2-做事",
@@ -559,8 +554,7 @@
           "source_refs": [
             "private-analysis.mjs:normalizeNatalFeatures"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "trait-NATAL-3-成長",
@@ -583,8 +577,7 @@
           "source_refs": [
             "private-analysis.mjs:normalizeNatalFeatures"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -621,8 +614,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         }
       ]
     },
@@ -638,6 +630,7 @@
           "headline": "",
           "summary": "清楚而一致的生活規則能增加安全感，但要求太急時容易先出現情緒反應。",
           "key_points": [
+            "目標和規則清楚時，學習表現最穩",
             "一次只調整一個學習變因，才能看出什麼方法真正有效。"
           ],
           "rule_basis": [],
@@ -658,12 +651,6 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": [
-            {
-              "section_id": "overview-core",
-              "title": "先記住這三個重點"
-            }
           ]
         }
       ]
@@ -701,8 +688,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         }
       ]
     },
@@ -716,7 +702,7 @@
           "section_id": "current-luck-reading",
           "title": "戊申大運｜2026-02-07—2036-02-06",
           "headline": "",
-          "summary": "這一步最值得運用的是對實際成果、資源與外在機會的敏感度。與其什麼都一起做，更重要的是看這項能力能否在你的生活裡持續發揮。",
+          "summary": "這一步可運用的優勢是對實際成果、資源與外在機會的敏感度。",
           "key_points": [
             "帶來的好處：家庭投入的課程、活動與能力培養更容易找到方向；這一步的判斷重點是成長、學習、家庭與同儕。"
           ],
@@ -728,9 +714,12 @@
           ],
           "current_luck_effect": "",
           "year_effect": "",
-          "suggestions": [],
+          "suggestions": [
+            "把照顧與生活安排具體分工，定期確認是否需要調整。"
+          ],
           "cautions": [
-            "可能的壞處：家庭在教育、照顧、活動或生活安排上的投入與壓力較明顯。"
+            "可能的壞處：家庭在教育、照顧、活動或生活安排上的投入與壓力較明顯。",
+            "不要把所有家庭責任默默集中到同一個人。"
           ],
           "source_rule_ids": [],
           "source_refs": [
@@ -739,12 +728,6 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": [
-            {
-              "section_id": "wealth-reading",
-              "title": "家庭環境"
-            }
           ]
         },
         {
@@ -770,8 +753,7 @@
             "private-analysis.mjs:paidLifeSections",
             "private-analysis.mjs:paidLuckSections"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -785,7 +767,7 @@
           "section_id": "next-luck-reading",
           "title": "丁未大運｜2036-02-07—2046-02-06",
           "headline": "",
-          "summary": "這一步最值得運用的是創意、表達、提問與找到不同方法的能力。與其什麼都一起做，更重要的是看這項能力能否在你的生活裡持續發揮。",
+          "summary": "讓別人看見你與原有做法不同的價值。",
           "key_points": [
             "帶來的好處：容易在作品、口語、實驗或特殊興趣中被看見；前半先落在升學與能力，滿二十歲後才轉入工作、收入與成人關係。"
           ],
@@ -793,16 +775,17 @@
             "此階段採用丁未大運，並沿用原命盤喜忌與既有衝合判斷；不是單看大運的一個五行。"
           ],
           "life_manifestations": [
+            "這個階段不只問能不能穩定完成，更要問：你的觀點、內容或方法，和別人有什麼不同？創新的空間增加時，也要讓合作的人理解改變的理由，避免有了好點子，卻在表達方式上增加阻力。",
             "對規則和低效率更不耐，說話太直接時容易和老師、家人或同儕發生摩擦。 這一步大運橫跨未成年與成年：前半先看升學、能力、家庭與同儕；滿二十歲後，才逐步轉入工作、收入與成人關係，不把整個十年都用成人主題概括。"
           ],
           "current_luck_effect": "",
           "year_effect": "",
           "suggestions": [
-            "先核對支出的時間與可動用資金，再比較不同選項；不把預期收入視為已入帳。"
+            "把一個新觀點做成小型提案或內容測試，先讓明確的受眾使用與回饋，再決定是否擴大或改變原有方法。"
           ],
           "cautions": [
             "可能的壞處：對規則不耐或說話太直接時，容易增加師生與同儕摩擦。",
-            "不要讓一筆新的長期支出擠掉必要生活預算。"
+            "不要為了顯得不同就推翻所有舊做法，也不要把直接否定別人當成展現能力。"
           ],
           "source_rule_ids": [],
           "source_refs": [
@@ -811,8 +794,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "luck-difference",
@@ -837,8 +819,7 @@
           "source_refs": [
             "private-analysis.mjs:paidLuckSections"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -852,9 +833,11 @@
           "section_id": "year-2026",
           "title": "2026 年・丙午",
           "headline": "成長節奏需要更多耐心",
-          "summary": "這一年先處理成長、家庭與學習上的實際壓力，不用把短期狀態看成長期定型。",
+          "summary": "為什麼是這個主題：這一年先處理成長、家庭與學習上的實際壓力，不用把短期狀態看成長期定型。放在戊申階段來看，學齡成長期以學習、家庭、同儕與成長環境為主。",
           "key_points": [
-            "學習與成長：睡眠、作息、情緒或適應速度容易反覆，照顧方式越一致，孩子越容易慢慢穩下來。"
+            "學習與成長：睡眠、作息、情緒或適應速度容易反覆，照顧方式越一致，孩子越容易慢慢穩下來。",
+            "家庭與資源：今年此領域不是主要引動重點。",
+            "同儕與互動：今年此領域不是主要引動重點。"
           ],
           "rule_basis": [
             "本年丙午，天干與地支主氣對應食神、傷官（描述力量與日主的關係）。",
@@ -865,8 +848,12 @@
           "life_manifestations": [],
           "current_luck_effect": "階段背景：戊申大運（2026-02-07—2036-02-06）。",
           "year_effect": "",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "2026 年最值得做的一件事：選一項可觀察的小目標，每週記錄做法和變化，再調整下一步。"
+          ],
+          "cautions": [
+            "2026 年最需要避免的一件事：不要同時加上太多課程，也不要以短期表現替孩子定型。"
+          ],
           "source_rule_ids": [],
           "source_refs": [
             "private-analysis.mjs:annualCandidates",
@@ -876,21 +863,17 @@
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING",
             "YEAR_2026_家庭與資源_NO_DISTINCT_TRIGGER",
             "YEAR_2026_同儕與互動_NO_DISTINCT_TRIGGER"
-          ],
-          "related_readings": [
-            {
-              "section_id": "career-reading",
-              "title": "成長方式"
-            }
           ]
         },
         {
           "section_id": "year-2027",
           "title": "2027 年・丁未",
-          "headline": "家庭照顧與支出壓力增加",
-          "summary": "",
+          "headline": "家庭照顧與支出壓力增加；也要留意成長節奏需要更多耐心",
+          "summary": "為什麼是這個主題：這一年先處理成長、家庭與學習上的實際壓力，不用把短期狀態看成長期定型。放在戊申階段來看，學齡成長期以學習、家庭、同儕與成長環境為主。本年還同時出現「成長節奏需要更多耐心」的訊號，所以不能只看單一好壞。",
           "key_points": [
-            "家庭與資源：家中容易因照顧、醫療、用品或生活調整增加支出與時間壓力，重點是先排好家庭資源。"
+            "學習與成長：睡眠、作息、情緒或適應速度容易反覆，照顧方式越一致，孩子越容易慢慢穩下來。",
+            "家庭與資源：家中容易因照顧、醫療、用品或生活調整增加支出與時間壓力，重點是先排好家庭資源。",
+            "同儕與互動：今年此領域不是主要引動重點。"
           ],
           "rule_basis": [
             "本年丁未，天干與地支主氣對應傷官、正財（描述力量與日主的關係）。",
@@ -902,8 +885,12 @@
           "life_manifestations": [],
           "current_luck_effect": "階段背景：戊申大運（2026-02-07—2036-02-06）。",
           "year_effect": "",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "2027 年最值得做的一件事：把照顧與生活安排具體分工，定期確認是否需要調整。"
+          ],
+          "cautions": [
+            "2027 年最需要避免的一件事：不要把所有家庭責任默默集中到同一個人。"
+          ],
           "source_rule_ids": [],
           "source_refs": [
             "private-analysis.mjs:annualCandidates",
@@ -912,26 +899,16 @@
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING",
             "YEAR_2027_同儕與互動_NO_DISTINCT_TRIGGER"
-          ],
-          "related_readings": [
-            {
-              "section_id": "year-2026",
-              "title": "2026 年・丙午"
-            },
-            {
-              "section_id": "wealth-reading",
-              "title": "家庭環境"
-            }
           ]
         },
         {
           "section_id": "year-2028",
           "title": "2028 年・戊申",
-          "headline": "教育投入與家庭支出增加",
-          "summary": "",
+          "headline": "教育投入與家庭支出增加；也要留意課業與專注力比較吃力",
+          "summary": "為什麼是這個主題：這一年先處理成長、家庭與學習上的實際壓力，不用把短期狀態看成長期定型。放在戊申階段來看，學齡成長期以學習、家庭、同儕與成長環境為主。本年還同時出現「課業與專注力比較吃力」的訊號，所以不能只看單一好壞。",
           "key_points": [
             "學習與成長：課業、規則或專注力壓力增加，重點是調整方法與節奏，不是單純要求孩子投入更多時間。",
-            "家庭與資源：補習、才藝、設備或家庭安排的投入變多，要先分清真正需要與跟風支出。",
+            "家庭與資源：補習、才藝、設備或家庭安排的投入變多，要先分清真正需要與跟風支出。 轉班、搬家、家庭責任或日常安排容易變動，要先照顧適應感，再要求表現。",
             "同儕與互動：容易在意同學評價、朋友變化或公平問題，需要練習把感受和界線說清楚。"
           ],
           "rule_basis": [
@@ -941,11 +918,17 @@
             "既有判斷：課業與專注力比較吃力",
             "既有判斷：家庭、學校或生活環境有調整"
           ],
-          "life_manifestations": [],
+          "life_manifestations": [
+            "轉班、搬家、家庭責任或日常安排容易變動，要先照顧適應感，再要求表現。"
+          ],
           "current_luck_effect": "階段背景：戊申大運（2026-02-07—2036-02-06）。",
           "year_effect": "",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "2028 年最值得做的一件事：把照顧與生活安排具體分工，定期確認是否需要調整。"
+          ],
+          "cautions": [
+            "2028 年最需要避免的一件事：不要把所有家庭責任默默集中到同一個人。"
+          ],
           "source_rule_ids": [],
           "source_refs": [
             "private-analysis.mjs:annualCandidates",
@@ -953,24 +936,18 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": [
-            {
-              "section_id": "year-2026",
-              "title": "2026 年・丙午"
-            },
-            {
-              "section_id": "wealth-reading",
-              "title": "家庭環境"
-            }
           ]
         },
         {
           "section_id": "year-2029",
           "title": "2029 年・己酉",
-          "headline": "教育投入與家庭支出增加",
-          "summary": "",
-          "key_points": [],
+          "headline": "教育投入與家庭支出增加；也要留意課業與專注力比較吃力",
+          "summary": "為什麼是這個主題：這一年先處理成長、家庭與學習上的實際壓力，不用把短期狀態看成長期定型。放在戊申階段來看，學齡成長期以學習、家庭、同儕與成長環境為主。本年還同時出現「課業與專注力比較吃力」的訊號，所以不能只看單一好壞。",
+          "key_points": [
+            "學習與成長：課業、規則或專注力壓力增加，重點是調整方法與節奏，不是單純要求孩子投入更多時間。",
+            "家庭與資源：補習、才藝、設備或家庭安排的投入變多，要先分清真正需要與跟風支出。",
+            "同儕與互動：容易在意同學評價、朋友變化或公平問題，需要練習把感受和界線說清楚。"
+          ],
           "rule_basis": [
             "本年己酉，天干與地支主氣對應正財、正官（描述力量與日主的關係）。",
             "先以原命盤喜忌為基礎，加入所處大運與流年的共同影響；今年會加強原有階段主題。",
@@ -981,8 +958,12 @@
           "life_manifestations": [],
           "current_luck_effect": "階段背景：戊申大運（2026-02-07—2036-02-06）。",
           "year_effect": "",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "2029 年最值得做的一件事：把照顧與生活安排具體分工，定期確認是否需要調整。"
+          ],
+          "cautions": [
+            "2029 年最需要避免的一件事：不要把所有家庭責任默默集中到同一個人。"
+          ],
           "source_rule_ids": [],
           "source_refs": [
             "private-analysis.mjs:annualCandidates",
@@ -990,28 +971,18 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": [
-            {
-              "section_id": "year-2026",
-              "title": "2026 年・丙午"
-            },
-            {
-              "section_id": "year-2028",
-              "title": "2028 年・戊申"
-            },
-            {
-              "section_id": "wealth-reading",
-              "title": "家庭環境"
-            }
           ]
         },
         {
           "section_id": "year-2030",
           "title": "2030 年・庚戌",
-          "headline": "課業與專注力比較吃力",
-          "summary": "",
-          "key_points": [],
+          "headline": "課業與專注力比較吃力；也要留意教育投入與家庭支出增加",
+          "summary": "為什麼是這個主題：這一年先處理成長、家庭與學習上的實際壓力，不用把短期狀態看成長期定型。放在戊申階段來看，學齡成長期以學習、家庭、同儕與成長環境為主。本年還同時出現「教育投入與家庭支出增加」的訊號，所以不能只看單一好壞。",
+          "key_points": [
+            "學習與成長：課業、規則或專注力壓力增加，重點是調整方法與節奏，不是單純要求孩子投入更多時間。",
+            "家庭與資源：補習、才藝、設備或家庭安排的投入變多，要先分清真正需要與跟風支出。",
+            "同儕與互動：容易在意同學評價、朋友變化或公平問題，需要練習把感受和界線說清楚。"
+          ],
           "rule_basis": [
             "本年庚戌，天干與地支主氣對應七殺、偏財（描述力量與日主的關係）。",
             "先以原命盤喜忌為基礎，加入所處大運與流年的共同影響；今年會加強原有階段主題。",
@@ -1022,8 +993,12 @@
           "life_manifestations": [],
           "current_luck_effect": "階段背景：戊申大運（2026-02-07—2036-02-06）。",
           "year_effect": "",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "2030 年最值得做的一件事：選一項可觀察的小目標，每週記錄做法和變化，再調整下一步。"
+          ],
+          "cautions": [
+            "2030 年最需要避免的一件事：不要同時加上太多課程，也不要以短期表現替孩子定型。"
+          ],
           "source_rule_ids": [],
           "source_refs": [
             "private-analysis.mjs:annualCandidates",
@@ -1031,20 +1006,6 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": [
-            {
-              "section_id": "year-2026",
-              "title": "2026 年・丙午"
-            },
-            {
-              "section_id": "year-2028",
-              "title": "2028 年・戊申"
-            },
-            {
-              "section_id": "career-reading",
-              "title": "成長方式"
-            }
           ]
         }
       ]
@@ -1084,8 +1045,7 @@
           "source_refs": [
             "private-analysis.mjs:normalizeNatalFeatures"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "pattern-NATAL-5-同儕",
@@ -1096,11 +1056,17 @@
           "rule_basis": [
             "容易先觀察別人的態度再決定怎麼做。"
           ],
-          "life_manifestations": [],
+          "life_manifestations": [
+            "和朋友、同學一起做事時，留意自己是否為了融入而答應過多。"
+          ],
           "current_luck_effect": "",
           "year_effect": "",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "練習清楚說出願意做和不願意做的事，必要時請可信任的大人協助。"
+          ],
+          "cautions": [
+            "不要用比較、貼標籤或強迫配合來處理人際問題。"
+          ],
           "source_rule_ids": [
             "FORMAL:DAY_MASTER:甲",
             "FORMAL:MONTH_MAIN:正官",
@@ -1110,19 +1076,13 @@
           "source_refs": [
             "private-analysis.mjs:normalizeNatalFeatures"
           ],
-          "gaps": [],
-          "related_readings": [
-            {
-              "section_id": "relationship-reading",
-              "title": "互動發展"
-            }
-          ]
+          "gaps": []
         },
         {
           "section_id": "pattern-existing-2",
           "title": "日常中值得持續觀察的課題",
           "headline": "",
-          "summary": "",
+          "summary": "照顧者的情緒、說話方式與家庭節奏會被快速感受到。要求之前先給清楚支持與可預期安排，孩子比較能把能力穩定表現出來。",
           "key_points": [],
           "rule_basis": [
             "這一項沿用既有生活領域解讀，作為觀察題目，不宣稱某件事情必然反覆發生。"
@@ -1130,19 +1090,15 @@
           "life_manifestations": [],
           "current_luck_effect": "",
           "year_effect": "",
-          "suggestions": [],
+          "suggestions": [
+            "把照顧與生活安排具體分工，定期確認是否需要調整。"
+          ],
           "cautions": [],
           "source_rule_ids": [],
           "source_refs": [
             "private-analysis.mjs:paidLifeSections"
           ],
-          "gaps": [],
-          "related_readings": [
-            {
-              "section_id": "wealth-reading",
-              "title": "家庭環境"
-            }
-          ]
+          "gaps": []
         }
       ]
     },
@@ -1150,8 +1106,54 @@
       "chapter_id": "actions",
       "number": "12",
       "title": "接下來十二個月的行動整理",
-      "headline": "",
+      "headline": "從 2026-09-30 到 2027-09-29，以產生命書當天起算十二個月。年度交接以立春為準，不將國曆元旦當成命理換年，也不推定逐月吉凶。",
       "sections": [
+        {
+          "section_id": "actions-period-0",
+          "title": "前段主要課題｜2026-09-30 起，至下一次立春前",
+          "headline": "",
+          "summary": "成長節奏需要更多耐心。睡眠、作息、情緒或適應速度容易反覆，照顧方式越一致，孩子越容易慢慢穩下來。流年帶來具體事件，但成敗仍取決於你原本的能力與承擔範圍與當前大運；集中資源會比同時多線推進更好。",
+          "key_points": [],
+          "rule_basis": [
+            "本段取自2026年既有綜合判斷；不是每月事件預言。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "2026 年的階段背景：戊申大運。",
+          "year_effect": "",
+          "suggestions": [
+            "先完成一輪，再檢查結果：選一項可觀察的小目標，每週記錄做法和變化，再調整下一步。"
+          ],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:annualCandidates",
+            "private-analysis.mjs:yearContext"
+          ],
+          "gaps": []
+        },
+        {
+          "section_id": "actions-period-1",
+          "title": "後段主要課題｜2027-02-04 起，至 2027-09-29",
+          "headline": "",
+          "summary": "家庭照顧與支出壓力增加。家中容易因照顧、醫療、用品或生活調整增加支出與時間壓力，重點是先排好家庭資源。大運與流年同時增加壓力，守住現金流、關係界線與身心節奏，比勉強擴張更重要。",
+          "key_points": [],
+          "rule_basis": [
+            "本段取自2027年既有綜合判斷；不是每月事件預言。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "2027 年的階段背景：戊申大運。",
+          "year_effect": "",
+          "suggestions": [
+            "接續前段成果，重新核對條件：把照顧與生活安排具體分工，定期確認是否需要調整。"
+          ],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:annualCandidates",
+            "private-analysis.mjs:yearContext"
+          ],
+          "gaps": []
+        },
         {
           "section_id": "actions-do",
           "title": "三件值得開始的事",
@@ -1164,8 +1166,8 @@
           "year_effect": "",
           "suggestions": [
             "選一項可觀察的小目標，每週記錄做法和變化，再調整下一步。",
-            "固定一個可持續的生活節奏，讓照顧者使用一致、清楚的回應方式。",
-            "練習清楚說出願意做和不願意做的事，必要時請可信任的大人協助。"
+            "把照顧與生活安排具體分工，定期確認是否需要調整。",
+            "固定一個可持續的生活節奏，讓照顧者使用一致、清楚的回應方式。"
           ],
           "cautions": [],
           "source_rule_ids": [],
@@ -1187,8 +1189,8 @@
           "suggestions": [],
           "cautions": [
             "不要同時加上太多課程，也不要以短期表現替孩子定型。",
-            "不要把短暫的不適應解讀成孩子未來一定如此。",
-            "不要用比較、貼標籤或強迫配合來處理人際問題。"
+            "不要把所有家庭責任默默集中到同一個人。",
+            "不要把短暫的不適應解讀成孩子未來一定如此。"
           ],
           "source_rule_ids": [],
           "source_refs": [
@@ -1200,9 +1202,11 @@
           "section_id": "actions-keywords",
           "title": "接下來十二個月的三個提醒",
           "headline": "",
-          "summary": "學習節奏・穩定成長・同儕界線",
+          "summary": "學習節奏・家庭支持・穩定成長",
           "key_points": [
-            "每隔一段時間，回看實際成果與負擔，再決定是否加碼或調整。"
+            "前段先看：成長節奏需要更多耐心。",
+            "立春後回看：家庭照顧與支出壓力增加。",
+            "十二個月內以戊申階段為背景；擴大投入前，確認已有成果、資源與承擔能力。"
           ],
           "rule_basis": [],
           "life_manifestations": [],
@@ -1232,7 +1236,7 @@
           "headline": "",
           "summary": "2026-02-07—2036-02-06",
           "key_points": [
-            "目前大運，詳見第八章。"
+            "學齡成長期以學習、家庭、同儕與成長環境為主。"
           ],
           "rule_basis": [],
           "life_manifestations": [],
@@ -1244,8 +1248,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-2",
@@ -1253,7 +1256,7 @@
           "headline": "",
           "summary": "2036-02-07—2046-02-06",
           "key_points": [
-            "下一步大運，詳見第九章。"
+            "對規則和低效率更不耐，說話太直接時容易和老師、家人或同儕發生摩擦。"
           ],
           "rule_basis": [],
           "life_manifestations": [],
@@ -1265,8 +1268,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-3",
@@ -1286,8 +1288,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-4",
@@ -1307,8 +1308,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-5",
@@ -1328,8 +1328,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-6",
@@ -1349,8 +1348,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-7",
@@ -1370,8 +1368,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-8",
@@ -1391,8 +1388,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-9",
@@ -1412,8 +1408,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-10",
@@ -1433,8 +1428,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -1462,8 +1456,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "technical-structure",
@@ -1485,8 +1478,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "technical-glossary",
@@ -1506,8 +1498,7 @@
           "source_refs": [
             "report-v2-editorial.mjs:editorial-only"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -1537,8 +1528,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "tradition-1",
@@ -1561,8 +1551,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "tradition-2",
@@ -1585,8 +1574,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         }
       ]
     }
@@ -1610,12 +1598,22 @@
     ],
     "duplicateSentences": [
       "清楚而一致的生活規則能增加安全感，但要求太急時容易先出現情緒反應。",
+      "目標和規則清楚時，學習表現最穩",
+      "把照顧與生活安排具體分工，定期確認是否需要調整。",
+      "不要把所有家庭責任默默集中到同一個人。",
+      "學習與成長：睡眠、作息、情緒或適應速度容易反覆，照顧方式越一致，孩子越容易慢慢穩下來。",
+      "同儕與互動：今年此領域不是主要引動重點。",
+      "為什麼是這個主題：這一年先處理成長、家庭與學習上的實際壓力，不用把短期狀態看成長期定型。放在戊申階段來看，學齡成長期以學習、家庭、同儕與成長環境為主。本年還同時出現「課業與專注力比較吃力」的訊號，所以不能只看單一好壞。",
+      "學習與成長：課業、規則或專注力壓力增加，重點是調整方法與節奏，不是單純要求孩子投入更多時間。",
+      "同儕與互動：容易在意同學評價、朋友變化或公平問題，需要練習把感受和界線說清楚。",
+      "家庭與資源：補習、才藝、設備或家庭安排的投入變多，要先分清真正需要與跟風支出。",
+      "練習清楚說出願意做和不願意做的事，必要時請可信任的大人協助。",
+      "不要用比較、貼標籤或強迫配合來處理人際問題。",
+      "照顧者的情緒、說話方式與家庭節奏會被快速感受到。要求之前先給清楚支持與可預期安排，孩子比較能把能力穩定表現出來。",
       "選一項可觀察的小目標，每週記錄做法和變化，再調整下一步。",
       "固定一個可持續的生活節奏，讓照顧者使用一致、清楚的回應方式。",
-      "練習清楚說出願意做和不願意做的事，必要時請可信任的大人協助。",
       "不要同時加上太多課程，也不要以短期表現替孩子定型。",
-      "不要把短暫的不適應解讀成孩子未來一定如此。",
-      "不要用比較、貼標籤或強迫配合來處理人際問題。"
+      "不要把短暫的不適應解讀成孩子未來一定如此。"
     ]
   }
 }

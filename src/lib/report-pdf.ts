@@ -1,3 +1,4 @@
+import type { ElementProfile } from './report/types';
 export interface PdfReportSession {
   chart: {
     reference: string;
@@ -17,6 +18,7 @@ export interface PdfReportSession {
       number: string;
       title: string;
       lead: string;
+      elementProfile?: ElementProfile;
       sections: Array<{ heading: string; body: string; badge?: string; bullets?: string[] }>;
     }>;
   };
@@ -71,6 +73,11 @@ export async function buildReportPdf(session: PdfReportSession, fontBytes: Array
       for (const character of Array.from(paragraph)) {
         const candidate = current + character;
         if (current && lineWidth(candidate, size) > maxWidth) {
+          if (session.report.readingEdition && /^[，。！？；：、」』）]$/.test(character) && current.length > 1) {
+            result.push(current.slice(0,-1));
+            current = current.slice(-1) + character;
+            continue;
+          }
           result.push(current.trimEnd());
           current = character.trimStart();
         } else {
@@ -127,7 +134,7 @@ export async function buildReportPdf(session: PdfReportSession, fontBytes: Array
   paragraph(`命盤資料代號：${session.chart.reference}`, { size: 9, color: muted, gap: 10 });
 
   for (const chapter of session.report.chapters) {
-    ensure(72);
+    ensure(chapter.elementProfile ? 330 : session.report.readingEdition ? 140 : 72);
     divider();
     page.drawText(chapter.number, { x: MARGIN_X, y: y - 16, size: 12, font, color: clay });
     const chapterX = MARGIN_X + Math.max(44, lineWidth(chapter.number, 12) + 14);
@@ -137,6 +144,21 @@ export async function buildReportPdf(session: PdfReportSession, fontBytes: Array
     }
     y -= Math.max(32, chapterLines.length * 25);
     paragraph(chapter.lead, { size: 10.5, lineHeight: 17.5, color: green, gap: 9 });
+
+    if (chapter.elementProfile) {
+      // Same qualitative levels and palette as ElementEnergy; no invented scores.
+      const colors = {wood: '#365f4b', fire: '#a24735', earth: '#8b6739', metal: '#e2e7e5', water: '#294c69'};
+      const hex = (value: string) => rgb(parseInt(value.slice(1,3),16)/255, parseInt(value.slice(3,5),16)/255, parseInt(value.slice(5,7),16)/255);
+      ensure(190);
+      for (const element of chapter.elementProfile.elements) {
+        page.drawText(element.label, {x:MARGIN_X,y:y-15,size:13,font,color:ink});
+        page.drawRectangle({x:MARGIN_X+34,y:y-17,width:340,height:13,color:hex('#e6dfd1')});
+        page.drawRectangle({x:MARGIN_X+34,y:y-17,width:340*element.level/5,height:13,color:hex(colors[element.key]),borderColor:hex(element.key==='metal'?'#9b8558':colors[element.key]),borderWidth:0.6});
+        page.drawText(element.levelLabel,{x:MARGIN_X+390,y:y-15,size:12,font,color:ink});
+        y-=31;
+      }
+      paragraph('五級相對強弱示意，非百分比。', {size:9,gap:10});
+    }
 
     for (const section of chapter.sections) {
       ensure(58);
@@ -165,7 +187,7 @@ export async function buildReportPdf(session: PdfReportSession, fontBytes: Array
 }
 
 export async function createReportPdfDownload(session: PdfReportSession) {
-  const response = await fetch("/fonts/NotoSansTC-VF.ttf");
+  const response = await fetch(session.report.readingEdition ? "/fonts/NotoSansTC-Regular-V21.ttf" : "/fonts/NotoSansTC-VF.ttf");
   if (!response.ok) throw new Error("PDF 繁體中文字型載入失敗，請稍後再試。");
   const bytes = await buildReportPdf(session, await response.arrayBuffer());
   const blob = new Blob([bytes], { type: "application/pdf" });

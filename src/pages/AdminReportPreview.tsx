@@ -44,7 +44,7 @@ export function AdminReportPreview(){
     catch(cause){setError(cause instanceof Error?cause.message:'PDF 產生失敗。');}finally{setPdfBusy(false);}
   }
   return <div className="admin-report-preview">
-    <header className="v2-admin-heading"><span className="section-kicker">管理員專用 · 不消耗兌換碼</span><h1>NT$399 命書 V2 預覽</h1><p>同一份出生資料，同時比較 V1 與 V2。此處不保存測試命盤，也不改寫客戶已解鎖的命書。</p></header>
+    <header className="v2-admin-heading"><span className="section-kicker">管理員專用 · 不消耗兌換碼</span><h1>NT$399 命書 V2.1 預覽</h1><p>同一份出生資料，同時比較 V1 與 V2.1。此處不保存測試命盤，也不改寫客戶已解鎖的命書。</p></header>
     <BirthChartForm sectionId="admin-preview-form" resultScrollId="admin-preview-result" kicker="輸入測試資料" title="選一份命盤開始比較" description="沿用正式排盤。一般付費客戶仍使用 V1，V2 僅供管理員驗收。" privacyNotice="管理預覽不保存出生資料、不消耗兌換碼；重新整理或離開頁面後，請重新輸入。" submitLabel="產生 V1／V2 預覽" compact onResult={generate}/>
     {busy&&<p role="status">正在整理這份命盤的兩個版本…</p>}{error&&<p className="form-error" role="alert">{error}</p>}
     {preview&&<div id="admin-preview-result" ref={reportRef} tabIndex={-1}>
@@ -52,7 +52,7 @@ export function AdminReportPreview(){
       <div className="v2-chart-summary"><strong>{preview.v2.chart.yearPillar}　{preview.v2.chart.monthPillar}　{preview.v2.chart.dayPillar}　{preview.v2.chart.hourPillar}</strong><p>{preview.v2.chart.input.birthDate}　{preview.v2.chart.input.birthTime}　{preview.v2.chart.input.birthLocation}　{preview.v2.chart.input.gender==='male'?'男':'女'}</p><p>解讀年份：{preview.v2.targetYear} · 日主：{preview.v2.chart.dayMaster}（命盤中代表自己的天干）</p></div>
       {version===2?<>
         <nav className="v2-toc" aria-label="V2 命書目錄">{preview.v2.chapters.map(c=><a key={c.chapter_id} href={`#v2-${c.chapter_id}`}>{c.number} {c.title}</a>)}</nav>
-        <article className="v2-book"><header className="v2-book-title"><span>藏易閣・個人八字命書</span><h2>看懂自己的節奏<br/>把下一步走得更清楚</h2><p>NT$399 命書 V2 · 管理員驗收版</p></header>
+        <article className="v2-book"><header className="v2-book-title"><span>藏易閣・個人八字命書</span><h2>看懂自己的節奏<br/>把下一步走得更清楚</h2><p>NT$399 命書 V2.1 · 管理員驗收版</p></header>
           {preview.v2.chapters.map(c=><section key={c.chapter_id} id={`v2-${c.chapter_id}`} className="v2-chapter"><header><span>{c.number}</span><h2>{c.title}</h2></header>{c.headline&&<p>{c.headline}</p>}{c.chapter_id==='elements'?<ElementEnergy profile={preview.v2.elementProfile} showCta={false}/>:c.sections.map(s=><ReadingSection key={s.section_id} section={s}/>)}</section>)}
           <p className="v2-disclaimer">本服務提供傳統命理文化分析與娛樂參考，不應作為醫療、法律、投資或其他重大決定的唯一依據。</p>
         </article>

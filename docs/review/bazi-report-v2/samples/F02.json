@@ -1,7 +1,7 @@
 {
   "report_version": 2,
   "status": "admin-preview",
-  "generatedAt": "2026-09-29T21:42:56.891Z",
+  "generatedAt": "2026-09-30T07:57:00.034Z",
   "ruleVersion": "藏易閣個人規則庫 V1.0",
   "targetYear": 2026,
   "chart": {
@@ -417,8 +417,7 @@
             "private-analysis.mjs:coreReading",
             "private-analysis.mjs:selectFreeFeatures"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "overview-time",
@@ -439,8 +438,7 @@
             "private-analysis.mjs:lifeStageForYear",
             "private-analysis.mjs:futureWindow"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -478,8 +476,7 @@
           "source_refs": [
             "element-profile.mjs:buildElementProfile"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -514,8 +511,7 @@
             "private-analysis.mjs:usefulElementReading",
             "element-profile.mjs:buildElementProfile"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -545,8 +541,7 @@
           "source_refs": [
             "private-analysis.mjs:normalizeNatalFeatures"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "trait-NATAL-2-做事",
@@ -568,8 +563,7 @@
           "source_refs": [
             "private-analysis.mjs:normalizeNatalFeatures"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -607,8 +601,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         }
       ]
     },
@@ -645,8 +638,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         }
       ]
     },
@@ -682,8 +674,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         }
       ]
     },
@@ -697,7 +688,7 @@
           "section_id": "current-luck-reading",
           "title": "丙辰大運｜2018-12-12—2028-12-11",
           "headline": "",
-          "summary": "這一步最值得運用的是創新、表達、拆解問題與突破舊方法的能力。與其什麼都一起做，更重要的是看這項能力能否在你的生活裡持續發揮。",
+          "summary": "讓別人看見你與原有做法不同的價值。",
           "key_points": [
             "帶來的好處：容易靠新方案、內容或差異化做法被看見，但要先縮小規模、守住基礎，成果才不會被長期消耗抵銷。"
           ],
@@ -705,16 +696,17 @@
             "此階段採用丙辰大運，並沿用原命盤喜忌與既有衝合判斷；不是單看大運的一個五行。"
           ],
           "life_manifestations": [
+            "這個階段不只問能不能穩定完成，更要問：你的觀點、內容或方法，和別人有什麼不同？創新的空間增加時，也要讓合作的人理解改變的理由，避免有了好點子，卻在表達方式上增加阻力。",
             "想法與意見變多，反覆修改、溝通摩擦和對制度的不耐也會一起增加。 這十年先守住現金、健康與關係界線，比同時擴大多個目標更重要。 前半段延續原有主題，後半段會逐漸轉向下一個十年。"
           ],
           "current_luck_effect": "",
           "year_effect": "",
           "suggestions": [
-            "重要意見先寫成具體方案，列出影響、取捨和可測試的做法，再進入討論。"
+            "把一個新觀點做成小型提案或內容測試，先讓明確的受眾使用與回饋，再決定是否擴大或改變原有方法。"
           ],
           "cautions": [
             "可能的壞處：對規則與低效率更不耐，說話太直接時會增加職場和關係摩擦。",
-            "不要在情緒最高時用否定對方來表達不同看法。"
+            "不要為了顯得不同就推翻所有舊做法，也不要把直接否定別人當成展現能力。"
           ],
           "source_rule_ids": [],
           "source_refs": [
@@ -723,8 +715,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "current-priorities",
@@ -749,8 +740,7 @@
             "private-analysis.mjs:paidLifeSections",
             "private-analysis.mjs:paidLuckSections"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -764,9 +754,9 @@
           "section_id": "next-luck-reading",
           "title": "乙卯大運｜2028-12-12—2038-12-11",
           "headline": "",
-          "summary": "這一步最值得運用的是獨立判斷、承擔與親自完成事情的能力。與其什麼都一起做，更重要的是看這項能力能否在你的生活裡持續發揮。",
+          "summary": "這一步可運用的優勢是獨立判斷、承擔與親自完成事情的能力。",
           "key_points": [
-            "帶來的好處：更容易建立自己的位置與做事標準；這是能把命盤優勢真正做出成果的一步運。"
+            "帶來的好處：更容易建立自己的位置與做事標準。"
           ],
           "rule_basis": [
             "此階段採用乙卯大運，並沿用原命盤喜忌與既有衝合判斷；不是單看大運的一個五行。"
@@ -790,8 +780,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "luck-difference",
@@ -816,8 +805,7 @@
           "source_refs": [
             "private-analysis.mjs:paidLuckSections"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -830,10 +818,11 @@
         {
           "section_id": "year-2026",
           "title": "2026 年・丙午",
-          "headline": "感情關係變得黏著",
-          "summary": "流年帶來具體事件，但成敗仍取決於你原本的能力與承擔範圍與當前大運；集中資源會比同時多線推進更好。",
+          "headline": "感情關係變得黏著；也要留意付出多、成果慢",
+          "summary": "為什麼是這個主題：流年帶來具體事件，但成敗仍取決於你原本的能力與承擔範圍與當前大運；集中資源會比同時多線推進更好。放在丙辰階段來看，想法與意見變多，反覆修改、溝通摩擦和對制度的不耐也會一起增加。本年還同時出現「付出多、成果慢」的訊號，所以不能只看單一好壞。",
           "key_points": [
             "工作：事情做得不少，但反覆修改和溝通增加，成果兌現速度低於預期。",
+            "財務：今年此領域不是主要引動重點。",
             "感情與家庭：關係會加深，但現實責任和牽制也增加，處理不好會有進退兩難。"
           ],
           "rule_basis": [
@@ -847,10 +836,10 @@
           "current_luck_effect": "階段背景：丙辰大運（2018-12-12—2028-12-11）。",
           "year_effect": "",
           "suggestions": [
-            "先和相關的人確認優先順序、可用資源與決策權，再承諾完成時間。"
+            "2026 年最值得做的一件事：先和相關的人確認優先順序、可用資源與決策權，再承諾完成時間。"
           ],
           "cautions": [
-            "不要在責任不斷增加時，仍把期限和回報當成不能談的事。"
+            "2026 年最需要避免的一件事：不要在責任不斷增加時，仍把期限和回報當成不能談的事。"
           ],
           "source_rule_ids": [],
           "source_refs": [
@@ -860,16 +849,17 @@
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING",
             "YEAR_2026_財務_NO_DISTINCT_TRIGGER"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "year-2027",
           "title": "2027 年・丁未",
-          "headline": "財運不好，錢留不下來",
-          "summary": "大運與流年同時增加壓力，守住現金流、關係界線與身心節奏，比勉強擴張更重要。",
+          "headline": "財運不好，錢留不下來；也要留意付出多、成果慢",
+          "summary": "為什麼是這個主題：大運與流年同時增加壓力，守住現金流、關係界線與身心節奏，比勉強擴張更重要。放在丙辰階段來看，想法與意見變多，反覆修改、溝通摩擦和對制度的不耐也會一起增加。本年還同時出現「付出多、成果慢」的訊號，所以不能只看單一好壞。",
           "key_points": [
-            "財務：這一年錢進得慢、出得快，支出和投入都增加，最後真正留在手上的錢不多。"
+            "工作：事情做得不少，但反覆修改和溝通增加，成果兌現速度低於預期。",
+            "財務：這一年錢進得慢、出得快，支出和投入都增加，最後真正留在手上的錢不多。",
+            "感情與家庭：今年此領域不是主要引動重點。"
           ],
           "rule_basis": [
             "本年丁未，天干與地支主氣對應食神、偏財（描述力量與日主的關係）。",
@@ -882,10 +872,10 @@
           "current_luck_effect": "階段背景：丙辰大運（2018-12-12—2028-12-11）。",
           "year_effect": "",
           "suggestions": [
-            "先核對支出的時間與可動用資金，再比較不同選項；不把預期收入視為已入帳。"
+            "2027 年最值得做的一件事：先核對支出的時間與可動用資金，再比較不同選項；不把預期收入視為已入帳。"
           ],
           "cautions": [
-            "不要讓一筆新的長期支出擠掉必要生活預算。"
+            "2027 年最需要避免的一件事：不要讓一筆新的長期支出擠掉必要生活預算。"
           ],
           "source_rule_ids": [],
           "source_refs": [
@@ -895,21 +885,16 @@
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING",
             "YEAR_2027_感情與家庭_NO_DISTINCT_TRIGGER"
-          ],
-          "related_readings": [
-            {
-              "section_id": "year-2026",
-              "title": "2026 年・丙午"
-            }
           ]
         },
         {
           "section_id": "year-2028",
           "title": "2028 年・戊申",
-          "headline": "財運不好，錢留不下來",
-          "summary": "",
+          "headline": "財運不好，錢留不下來；也要留意工作責任與制度壓力加重",
+          "summary": "為什麼是這個主題：大運與流年同時增加壓力，守住現金流、關係界線與身心節奏，比勉強擴張更重要。放在丙辰階段來看，想法與意見變多，反覆修改、溝通摩擦和對制度的不耐也會一起增加。本年還同時出現「工作責任與制度壓力加重」的訊號，所以不能只看單一好壞。",
           "key_points": [
             "工作：主管要求、流程、合約或固定責任變多，事情不一定突然爆發，但會持續佔住時間與精力。",
+            "財務：這一年錢進得慢、出得快，支出和投入都增加，最後真正留在手上的錢不多。",
             "感情與家庭：關係裡控制、責任和現實壓力變重，不適合勉強維持表面穩定。"
           ],
           "rule_basis": [
@@ -922,8 +907,12 @@
           "life_manifestations": [],
           "current_luck_effect": "階段背景：丙辰大運（2018-12-12—2028-12-11）。",
           "year_effect": "交運節點：2028-12-12 起進入乙卯大運；這一年不能只用前一步運判斷，交運前後的工作、關係與資金安排要分開看。",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "2028 年最值得做的一件事：先核對一筆最容易產生爭議的共同支出或分帳；涉及伴侶時，一起把金錢、時間和責任安排說清楚。"
+          ],
+          "cautions": [
+            "2028 年最需要避免的一件事：不要因為金額或分工不好意思談，就默默承擔，最後把不滿留在關係裡。"
+          ],
           "source_rule_ids": [],
           "source_refs": [
             "private-analysis.mjs:annualCandidates",
@@ -931,21 +920,17 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": [
-            {
-              "section_id": "year-2027",
-              "title": "2027 年・丁未"
-            }
           ]
         },
         {
           "section_id": "year-2029",
           "title": "2029 年・己酉",
-          "headline": "收入起伏與大額支出值得優先留意",
-          "summary": "大運長期基礎仍有支撐，這一年只是短暫減分；先縮小風險，不必因一時受阻推翻長期方向。",
+          "headline": "收入起伏與大額支出值得優先留意；也要留意財運不好，錢留不下來",
+          "summary": "為什麼是這個主題：大運長期基礎仍有支撐，這一年只是短暫減分；先縮小風險，不必因一時受阻推翻長期方向。放在乙卯階段來看，自主性和執行力變強，適合自己掌握核心決定，靠個人能力做出位置。本年還同時出現「財運不好，錢留不下來」的訊號，所以不能只看單一好壞。",
           "key_points": [
-            "財務：這一年要特別留意資金流失。收入起伏大，大額支出多，投資或擴張最容易把錢虧掉。"
+            "工作：主管要求、流程、合約或固定責任變多，事情不一定突然爆發，但會持續佔住時間與精力。",
+            "財務：這一年要特別留意資金流失。收入起伏大，大額支出多，投資或擴張最容易把錢虧掉。 這一年錢進得慢、出得快，支出和投入都增加，最後真正留在手上的錢不多。 專案和合作談得不少，但條件多、分帳多、入帳慢，表面金額會比最後真正拿到的多。",
+            "感情與家庭：關係裡控制、責任和現實壓力變重，不適合勉強維持表面穩定。"
           ],
           "rule_basis": [
             "本年己酉，天干與地支主氣對應偏財、七殺（描述力量與日主的關係）。",
@@ -954,11 +939,17 @@
             "既有判斷：財運不好，錢留不下來",
             "既有判斷：工作責任與制度壓力加重"
           ],
-          "life_manifestations": [],
+          "life_manifestations": [
+            "工作地點、團隊、合作方式或居住環境出現明顯調整，整年較為奔波。"
+          ],
           "current_luck_effect": "階段背景：乙卯大運（2028-12-12—2038-12-11）。",
           "year_effect": "",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "2029 年最值得做的一件事：先核對一筆最容易產生爭議的共同支出或分帳；涉及伴侶時，一起把金錢、時間和責任安排說清楚。"
+          ],
+          "cautions": [
+            "2029 年最需要避免的一件事：不要因為金額或分工不好意思談，就默默承擔，最後把不滿留在關係裡。"
+          ],
           "source_rule_ids": [],
           "source_refs": [
             "private-analysis.mjs:annualCandidates",
@@ -966,25 +957,17 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": [
-            {
-              "section_id": "year-2028",
-              "title": "2028 年・戊申"
-            },
-            {
-              "section_id": "year-2027",
-              "title": "2027 年・丁未"
-            }
           ]
         },
         {
           "section_id": "year-2030",
           "title": "2030 年・庚戌",
-          "headline": "財運不好，錢留不下來",
-          "summary": "",
+          "headline": "財運不好，錢留不下來；也要留意工作責任與制度壓力加重",
+          "summary": "為什麼是這個主題：大運長期基礎仍有支撐，這一年只是短暫減分；先縮小風險，不必因一時受阻推翻長期方向。放在乙卯階段來看，自主性和執行力變強，適合自己掌握核心決定，靠個人能力做出位置。本年還同時出現「工作責任與制度壓力加重」的訊號，所以不能只看單一好壞。",
           "key_points": [
-            "感情與家庭：家中責任、居住環境或與長輩有關的安排需要重新處理。"
+            "工作：主管要求、流程、合約或固定責任變多，事情不一定突然爆發，但會持續佔住時間與精力。",
+            "財務：這一年錢進得慢、出得快，支出和投入都增加，最後真正留在手上的錢不多。 一筆較大的支出、投資或家庭財務安排被啟動，現金留存明顯減少。",
+            "感情與家庭：家中責任、居住環境或與長輩有關的安排需要重新處理。 這一年會把關係確定、現實條件和未來安排談得更具體。 關係裡控制、責任和現實壓力變重，不適合勉強維持表面穩定。"
           ],
           "rule_basis": [
             "本年庚戌，天干與地支主氣對應正官、正財（描述力量與日主的關係）。",
@@ -996,8 +979,12 @@
           "life_manifestations": [],
           "current_luck_effect": "階段背景：乙卯大運（2028-12-12—2038-12-11）。",
           "year_effect": "",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "2030 年最值得做的一件事：把合作分帳與可能的大筆支出放進同一份資金表，先保留必要生活預算，再決定能承擔多少新計畫。"
+          ],
+          "cautions": [
+            "2030 年最需要避免的一件事：不要在原有支出尚未釐清時，又同時答應新的投入與長期付款。"
+          ],
           "source_rule_ids": [],
           "source_refs": [
             "private-analysis.mjs:annualCandidates",
@@ -1005,20 +992,6 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": [
-            {
-              "section_id": "year-2029",
-              "title": "2029 年・己酉"
-            },
-            {
-              "section_id": "year-2028",
-              "title": "2028 年・戊申"
-            },
-            {
-              "section_id": "year-2027",
-              "title": "2027 年・丁未"
-            }
           ]
         }
       ]
@@ -1038,11 +1011,17 @@
           "rule_basis": [
             "有人補上你不擅長的部分後，發展速度會明顯提升。"
           ],
-          "life_manifestations": [],
+          "life_manifestations": [
+            "遇到新的任務或合作時，先分清「要做什麼」和「誰能決定」。"
+          ],
           "current_luck_effect": "",
           "year_effect": "",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "先和相關的人確認優先順序、可用資源與決策權，再承諾完成時間。"
+          ],
+          "cautions": [
+            "不要在責任不斷增加時，仍把期限和回報當成不能談的事。"
+          ],
           "source_rule_ids": [
             "FORMAL:DAY_MASTER:乙",
             "FORMAL:MONTH_MAIN:正官",
@@ -1052,17 +1031,7 @@
           "source_refs": [
             "private-analysis.mjs:normalizeNatalFeatures"
           ],
-          "gaps": [],
-          "related_readings": [
-            {
-              "section_id": "career-reading",
-              "title": "把能力放在適合的位置"
-            },
-            {
-              "section_id": "year-2026",
-              "title": "2026 年・丙午"
-            }
-          ]
+          "gaps": []
         },
         {
           "section_id": "pattern-NATAL-4-金錢",
@@ -1073,11 +1042,17 @@
           "rule_basis": [
             "先接得住再放大，比一開始追求大金額更有利。"
           ],
-          "life_manifestations": [],
+          "life_manifestations": [
+            "有新收入、合作分帳或較大支出時，先看最後能留下多少，不只看表面金額。"
+          ],
           "current_luck_effect": "",
           "year_effect": "",
-          "suggestions": [],
-          "cautions": [],
+          "suggestions": [
+            "列出已入帳、待收款和已承諾支出，分開核對；新增投入先訂可承擔上限。"
+          ],
+          "cautions": [
+            "不要把尚未收到的款項，當成已經能用的預算。"
+          ],
           "source_rule_ids": [
             "FORMAL:DAY_MASTER:乙",
             "FORMAL:MONTH_MAIN:正官",
@@ -1087,19 +1062,13 @@
           "source_refs": [
             "private-analysis.mjs:normalizeNatalFeatures"
           ],
-          "gaps": [],
-          "related_readings": [
-            {
-              "section_id": "wealth-reading",
-              "title": "賺得進來，也要留得下來"
-            }
-          ]
+          "gaps": []
         },
         {
           "section_id": "pattern-existing-2",
           "title": "日常中值得持續觀察的課題",
           "headline": "",
-          "summary": "",
+          "summary": "賺錢機會不算少，但承接規模比找到機會更重要。大案子需要團隊、現金流與清楚分工，否則收入越大，壓力也會一起放大。",
           "key_points": [],
           "rule_basis": [
             "這一項沿用既有生活領域解讀，作為觀察題目，不宣稱某件事情必然反覆發生。"
@@ -1107,23 +1076,15 @@
           "life_manifestations": [],
           "current_luck_effect": "",
           "year_effect": "",
-          "suggestions": [],
+          "suggestions": [
+            "先核對支出的時間與可動用資金，再比較不同選項；不把預期收入視為已入帳。"
+          ],
           "cautions": [],
           "source_rule_ids": [],
           "source_refs": [
             "private-analysis.mjs:paidLifeSections"
           ],
-          "gaps": [],
-          "related_readings": [
-            {
-              "section_id": "wealth-reading",
-              "title": "賺得進來，也要留得下來"
-            },
-            {
-              "section_id": "year-2027",
-              "title": "2027 年・丁未"
-            }
-          ]
+          "gaps": []
         }
       ]
     },
@@ -1131,8 +1092,54 @@
       "chapter_id": "actions",
       "number": "12",
       "title": "接下來十二個月的行動整理",
-      "headline": "",
+      "headline": "從 2026-09-30 到 2027-09-29，以產生命書當天起算十二個月。年度交接以立春為準，不將國曆元旦當成命理換年，也不推定逐月吉凶。",
       "sections": [
+        {
+          "section_id": "actions-period-0",
+          "title": "前段主要課題｜2026-09-30 起，至下一次立春前",
+          "headline": "",
+          "summary": "感情關係變得黏著。關係會加深，但現實責任和牽制也增加，處理不好會有進退兩難。流年帶來具體事件，但成敗仍取決於你原本的能力與承擔範圍與當前大運；集中資源會比同時多線推進更好。",
+          "key_points": [],
+          "rule_basis": [
+            "本段取自2026年既有綜合判斷；不是每月事件預言。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "2026 年的階段背景：丙辰大運。",
+          "year_effect": "",
+          "suggestions": [
+            "先完成一輪，再檢查結果：挑一件最近反覆出現的小事，說清自己的需要，和對方約定一個可執行的做法。"
+          ],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:annualCandidates",
+            "private-analysis.mjs:yearContext"
+          ],
+          "gaps": []
+        },
+        {
+          "section_id": "actions-period-1",
+          "title": "後段主要課題｜2027-02-04 起，至 2027-09-29",
+          "headline": "",
+          "summary": "財運不好，錢留不下來。這一年錢進得慢、出得快，支出和投入都增加，最後真正留在手上的錢不多。大運與流年同時增加壓力，守住現金流、關係界線與身心節奏，比勉強擴張更重要。",
+          "key_points": [],
+          "rule_basis": [
+            "本段取自2027年既有綜合判斷；不是每月事件預言。"
+          ],
+          "life_manifestations": [],
+          "current_luck_effect": "2027 年的階段背景：丙辰大運。",
+          "year_effect": "",
+          "suggestions": [
+            "接續前段成果，重新核對條件：列出已入帳、待收款和已承諾支出，分開核對；新增投入先訂可承擔上限。"
+          ],
+          "cautions": [],
+          "source_rule_ids": [],
+          "source_refs": [
+            "private-analysis.mjs:annualCandidates",
+            "private-analysis.mjs:yearContext"
+          ],
+          "gaps": []
+        },
         {
           "section_id": "actions-do",
           "title": "三件值得開始的事",
@@ -1183,7 +1190,9 @@
           "headline": "",
           "summary": "關係溝通・工作安排・資金留存",
           "key_points": [
-            "每隔一段時間，回看實際成果與負擔，再決定是否加碼或調整。"
+            "前段先看：感情關係變得黏著。",
+            "立春後回看：財運不好，錢留不下來。",
+            "十二個月內以丙辰階段為背景；擴大投入前，確認已有成果、資源與承擔能力。"
           ],
           "rule_basis": [],
           "life_manifestations": [],
@@ -1225,8 +1234,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-2",
@@ -1246,8 +1254,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-3",
@@ -1267,8 +1274,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-4",
@@ -1276,7 +1282,7 @@
           "headline": "",
           "summary": "2018-12-12—2028-12-11",
           "key_points": [
-            "目前大運，詳見第八章。"
+            "想法與意見變多，反覆修改、溝通摩擦和對制度的不耐也會一起增加。"
           ],
           "rule_basis": [],
           "life_manifestations": [],
@@ -1288,8 +1294,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-5",
@@ -1297,7 +1302,7 @@
           "headline": "",
           "summary": "2028-12-12—2038-12-11",
           "key_points": [
-            "下一步大運，詳見第九章。"
+            "自主性和執行力變強，適合自己掌握核心決定，靠個人能力做出位置。"
           ],
           "rule_basis": [],
           "life_manifestations": [],
@@ -1309,8 +1314,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-6",
@@ -1330,8 +1334,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-7",
@@ -1351,8 +1354,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-8",
@@ -1372,8 +1374,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-9",
@@ -1393,8 +1394,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         },
         {
           "section_id": "luck-10",
@@ -1414,8 +1414,7 @@
           "source_refs": [
             "bazi/engine.ts:calculateBazi"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -1443,8 +1442,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "technical-structure",
@@ -1466,8 +1464,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "technical-glossary",
@@ -1487,8 +1484,7 @@
           "source_refs": [
             "report-v2-editorial.mjs:editorial-only"
           ],
-          "gaps": [],
-          "related_readings": []
+          "gaps": []
         }
       ]
     },
@@ -1518,8 +1514,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "tradition-1",
@@ -1542,8 +1537,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         },
         {
           "section_id": "tradition-2",
@@ -1566,8 +1560,7 @@
           ],
           "gaps": [
             "SOURCE_DOCUMENT_RULE_MAPPING_PENDING"
-          ],
-          "related_readings": []
+          ]
         }
       ]
     }
@@ -1589,12 +1582,17 @@
       "來源識別沿用程式既有標記，不代表已逐條核對原始 Word 規則。"
     ],
     "duplicateSentences": [
+      "工作：事情做得不少，但反覆修改和溝通增加，成果兌現速度低於預期。",
+      "財務：這一年錢進得慢、出得快，支出和投入都增加，最後真正留在手上的錢不多。",
+      "工作：主管要求、流程、合約或固定責任變多，事情不一定突然爆發，但會持續佔住時間與精力。",
+      "感情與家庭：關係裡控制、責任和現實壓力變重，不適合勉強維持表面穩定。",
+      "列出已入帳、待收款和已承諾支出，分開核對；新增投入先訂可承擔上限。",
+      "不要把尚未收到的款項，當成已經能用的預算。",
+      "賺錢機會不算少，但承接規模比找到機會更重要。大案子需要團隊、現金流與清楚分工，否則收入越大，壓力也會一起放大。",
       "挑一件最近反覆出現的小事，說清自己的需要，和對方約定一個可執行的做法。",
       "把交付成果、期限和可用資源寫在同一張清單，再答應新增工作。",
-      "列出已入帳、待收款和已承諾支出，分開核對；新增投入先訂可承擔上限。",
       "不要用猜測、冷處理或替對方做決定來代替溝通。",
-      "不要只因為能做，就把別人的責任一起接過來。",
-      "不要把尚未收到的款項，當成已經能用的預算。"
+      "不要只因為能做，就把別人的責任一起接過來。"
     ]
   }
 }

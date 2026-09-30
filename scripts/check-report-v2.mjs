@@ -25,8 +25,8 @@ for(let i=0;i<fixtures.length;i++){
   assert.deepEqual(report.elementProfile,analyzePrivateChart(chart,chart.input.targetYear).elementProfile);
   assert.equal(report.chapters.length,15);
   assert.equal(report.chapters.find(c=>c.chapter_id==='years').sections.length,5);
-  assert.equal(report.chapters.find(c=>c.chapter_id==='actions').sections[0].suggestions.length,3);
-  assert.equal(report.chapters.find(c=>c.chapter_id==='actions').sections[1].cautions.length,3);
+  assert.equal(report.chapters.find(c=>c.chapter_id==='actions').sections.find(s=>s.section_id==='actions-do').suggestions.length,3);
+  assert.equal(report.chapters.find(c=>c.chapter_id==='actions').sections.find(s=>s.section_id==='actions-avoid').cautions.length,3);
   assert(!JSON.stringify(report.chapters).includes('undefined'));
   const id=`F${String(i+1).padStart(2,'0')}`;
   reports.push(report);

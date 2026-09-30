@@ -3,6 +3,8 @@
 const uniq = xs => [...new Set(xs.filter(Boolean))];
 const sentences = text => String(text || '').split(/(?<=[。！？])/u).map(x => x.trim()).filter(Boolean);
 const plain = text => String(text || '')
+  .replace(/整體不是突然暴起，而是靠方向收斂後逐步見到成果。/g, '')
+  .replace(/；這是能把命盤優勢真正做出成果的一步運。/g, '。')
   .replace(/落地/g, '實際完成').replace(/底盤/g, '長期基礎').replace(/暗耗/g, '持續消耗')
   .replace(/正財重點/g, '穩定收入').replace(/偏財重點/g, '額外收入')
   .replace(/原局承接力/g, '你原本的能力與承擔範圍').replace(/原局的財富根基/g, '原本的收入與資源基礎')
@@ -88,11 +90,13 @@ export function editReportV2(chapters, source, chart, targetYear) {
     const a=domainAdvice(domain,stageMinor);
     const rawSummary=s.summary;
     const advantage=s.key_points[0]?.replace(/^能凸顯的優勢：/,'').replace(/。$/,'');
-    s.summary=advantage?`這一步最值得運用的是${advantage}。與其什麼都一起做，更重要的是看這項能力能否在你的生活裡持續發揮。`:plain(s.summary);
+    const god=source.luckGods.find(x=>x.index===cycle.index)?.god;
+    const focus=!stageMinor&&({食神:{answer:'把拿手的事做成穩定、能被信任的成果。',scene:'比起不斷換題目，這個階段更值得把專業整理成作品、服務流程或固定交付，讓品質可以被重複驗證。能否換成收入，仍要看實際需求、定價與收款，不是做得好就一定有人買單。',action:'挑一項已成熟的服務或作品，寫下品質標準、交付週期與收款條件；先完成一輪，再根據客戶回饋改善。',avoid:'不要只顧把東西做得更完整，卻一直沒有交付、報價或確認對方是否需要。'},傷官:{answer:'讓別人看見你與原有做法不同的價值。',scene:'這個階段不只問能不能穩定完成，更要問：你的觀點、內容或方法，和別人有什麼不同？創新的空間增加時，也要讓合作的人理解改變的理由，避免有了好點子，卻在表達方式上增加阻力。',action:'把一個新觀點做成小型提案或內容測試，先讓明確的受眾使用與回饋，再決定是否擴大或改變原有方法。',avoid:'不要為了顯得不同就推翻所有舊做法，也不要把直接否定別人當成展現能力。'}})[god];
+    s.summary=focus?focus.answer:advantage?`這一步可運用的優勢是${advantage}。`:plain(s.summary);
     s.key_points=s.key_points.slice(1).map(plain);s.cautions=s.cautions.map(plain);
-    s.life_manifestations=[plain(rawSummary)];
+    s.life_manifestations=[...(focus?[focus.scene]:[]),plain(rawSummary)];
     const [action,avoid]=stageMinor?[a.action,a.avoid]:focusedAction(rawSummary+' '+risk,a);
-    s.suggestions=[action];s.cautions.push(avoid);
+    s.suggestions=[focus?.action||action];s.cautions.push(focus?.avoid||avoid);
     s.rule_basis=[`此階段採用${cycle.pillar}大運，並沿用原命盤喜忌與既有衝合判斷；不是單看大運的一個五行。`];
     s.gaps=s.gaps.filter(g=>g!=='LUCK_DOMAIN_DEPTH_PENDING');
   }
@@ -115,20 +119,35 @@ export function editReportV2(chapters, source, chart, targetYear) {
     const top=analysis.candidates[0], isMinor=analysis.lifeStage.isMinor;
     const domains=isMinor?[['學習與成長',['learning','growth','work','career']],['家庭與資源',['family','money']],['同儕與互動',['peers','relationship']]]:[['工作',['work','career']],['財務',['money']],['感情與家庭',['relationship','family']]];
     const domainTexts=domains.map(([label,keys])=>{
-      const match=analysis.candidates.find(c=>keys.includes(c.domain));
-      return match?`${label}：${plain(match.detail)}`:null;
-    }).filter(Boolean);
+      const matches=analysis.candidates.filter(c=>keys.includes(c.domain));
+      return `${label}：${matches.length?uniq(matches.map(c=>plain(c.detail))).join(' '):'今年此領域不是主要引動重點。'}`;
+    });
     const untriggered=domains.filter(([,keys])=>!analysis.candidates.some(c=>keys.includes(c.domain))).map(([label])=>label);
     const a=domainAdvice(top.domain,isMinor);
     const transition=reading.bullets.find(x=>x.startsWith('交運節點'));
     const yearReason=isMinor?reading.body.replace(top.headline+'。','').replace(top.detail,'').trim():context;
     const [action,avoid]=isMinor?[a.action,a.avoid]:focusedAction(top.headline+' '+top.detail,a);
-    return fresh(`year-${year}`,`${year} 年・${analysis.pillar}`,plain(yearReason||reading.body),{
-      headline:plain(top.headline),key_points:domainTexts,
-      life_manifestations:domains.some(([,keys])=>keys.includes(top.domain))?[]:[plain(top.detail)],
+    const secondary=analysis.candidates.find(c=>c!==top&&c.domain!=='stagnation')||analysis.candidates[1];
+    const distinctive=secondary?`；也要留意${plain(secondary.headline)}`:'';
+    const luckIndex=chart.majorLuckCycles.findIndex(c=>c.index===analysis.luck?.index);
+    const luckSupport=luckIndex>=0?plain(sentences(source.luck[luckIndex].body)[0]):'';
+    let annualAction=action,annualAvoid=avoid;
+    if(!isMinor&&analysis.candidates.some(c=>c.headline==='資金壓力明顯增加')){
+      annualAction='把合作分帳與可能的大筆支出放進同一份資金表，先保留必要生活預算，再決定能承擔多少新計畫。';
+      annualAvoid='不要在原有支出尚未釐清時，又同時答應新的投入與長期付款。';
+    }else if(!isMinor&&top.domain==='money'&&analysis.candidates.some(c=>c.domain==='relationship')){
+      annualAction='先核對一筆最容易產生爭議的共同支出或分帳；涉及伴侶時，一起把金錢、時間和責任安排說清楚。';
+      annualAvoid='不要因為金額或分工不好意思談，就默默承擔，最後把不滿留在關係裡。';
+    }else if(!isMinor&&analysis.annualGod==='正官'&&top.domain==='career'){
+      annualAction='檢查正在承擔的固定責任、合約與流程，找出一項反覆卡住的步驟，和有決定權的人確認可調整的範圍。';
+      annualAvoid='不要把流程變多當成只能忍耐；也不要未確認條件，就答應長期增加責任。';
+    }
+    return fresh(`year-${year}`,`${year} 年・${analysis.pillar}`,`為什麼是這個主題：${plain(yearReason||reading.body)}${luckSupport?`放在${analysis.luck.pillar}階段來看，${luckSupport}`:''}${secondary?`本年還同時出現「${plain(secondary.headline)}」的訊號，所以不能只看單一好壞。`:''}`,{
+      headline:plain(top.headline)+distinctive,key_points:domainTexts,
+      life_manifestations:analysis.candidates.filter(c=>!domains.some(([,keys])=>keys.includes(c.domain))).map(c=>plain(c.detail)),
       current_luck_effect:`階段背景：${analysis.luck?`${analysis.luck.pillar}大運（${analysis.luck.startDate}—${analysis.luck.endDate}）`:'尚未起運，以成長階段為主'}。`,
       year_effect:transition?plain(transition):'',
-      suggestions:[action],cautions:[avoid],
+      suggestions:[`${year} 年最值得做的一件事：${annualAction}`],cautions:[`${year} 年最需要避免的一件事：${annualAvoid}`],
       rule_basis:[`本年${analysis.pillar}，天干與地支主氣對應${analysis.annualGod}、${analysis.branchGod}（描述力量與日主的關係）。`,
         `先以原命盤喜忌為基礎，加入所處大運與流年的共同影響；${analysis.reinforcesLuck?'今年會加強原有階段主題。':'今年與大運並非單純同向放大。'}`,
         ...analysis.candidates.slice(0,3).map(c=>`既有判斷：${c.headline}`),
@@ -158,17 +177,36 @@ export function editReportV2(chapters, source, chart, targetYear) {
       }));
     }
   }
-  const actions=uniq(source.years[0].analysis.candidates.map(c=>c.domain)).map(d=>domainAdvice(d,minor));
+  const actions=uniq(source.rolling.years.flatMap(y=>y.analysis.candidates.map(c=>c.domain))).map(d=>domainAdvice(d,minor));
   for(const f of choices)actions.push(domainAdvice(featureDomain(f),minor));
   const selected=[...new Map(actions.map(a=>[a.keyword,a])).values()].slice(0,3);
   for(const key of minor?['learning','family','growth']:['work','money','relationship'])if(selected.length<3&&!selected.includes(advice[key]))selected.push(advice[key]);
   find('actions').sections=[fresh('actions-do','三件值得開始的事','把年度方向換成可以執行的小步驟。以下是行動整理，不是新增加的事件預測。',{suggestions:selected.map(a=>a.action)}),
     fresh('actions-avoid','三件先不要做的事','先減少最容易反覆消耗自己的做法。',{cautions:selected.map(a=>a.avoid)}),
     fresh('actions-keywords','接下來十二個月的三個提醒',selected.map(a=>a.keyword).join('・'),{key_points:['每隔一段時間，回看實際成果與負擔，再決定是否加碼或調整。'],cautions:['以本次解讀年份及下一年度方向作行動參考，不推定逐月吉凶或保證事件發生時間。']})];
+  const start=source.rolling.asOfDate;
+  const [sy,sm,sd]=start.split('-').map(Number);
+  const anniversaryDay=Math.min(sd,new Date(Date.UTC(sy+1,sm,0)).getUTCDate());
+  const end=new Date(Date.UTC(sy+1,sm-1,anniversaryDay)-86400000).toISOString().slice(0,10);
+  const boundary=chart.annualCycles.find(c=>c.year===source.rolling.years[1].year)?.startAtLichun?.slice(0,10);
+  find('actions').headline=`從 ${start} 到 ${end}，以產生命書當天起算十二個月。年度交接以立春為準，不將國曆元旦當成命理換年，也不推定逐月吉凶。`;
+  const periods=source.rolling.years.map(({year,analysis,context},i)=>{
+    const top=analysis.candidates[0],a=domainAdvice(top.domain,analysis.lifeStage.isMinor);
+    const dates=i===0?`${start} 起，至下一次立春前`:`${boundary||'下一年度立春'} 起，至 ${end}`;
+    return fresh(`actions-period-${i}`,`${i===0?'前段':'後段'}主要課題｜${dates}`,`${plain(top.headline)}。${plain(top.detail)}${plain(context)}`,{
+      current_luck_effect:`${year} 年的階段背景：${analysis.luck?analysis.luck.pillar+'大運':'尚未起運'}。`,
+      suggestions:[`${i===0?'先完成一輪，再檢查結果':'接續前段成果，重新核對條件'}：${a.action}`],
+      source_refs:['private-analysis.mjs:annualCandidates','private-analysis.mjs:yearContext'],
+      rule_basis:[`本段取自${year}年既有綜合判斷；不是每月事件預言。`],
+    });
+  });
+  find('actions').sections.push(...periods);
+  find('actions').sections.sort((a,b)=>Number(!a.section_id.startsWith('actions-period'))-Number(!b.section_id.startsWith('actions-period')));
+  find('actions').sections.find(s=>s.section_id==='actions-keywords').key_points=[`前段先看：${plain(source.rolling.years[0].analysis.candidates[0].headline)}。`,`立春後回看：${plain(source.rolling.years[1].analysis.candidates[0].headline)}。`,`十二個月內以${source.rolling.years[0].analysis.luck?.pillar||'實際成長'}階段為背景；擴大投入前，確認已有成果、資源與承擔能力。`];
   // Concise distant luck; retain original rule result, never infer new fate.
   for(let i=0;i<find('luck-table').sections.length;i++){
     const s=find('luck-table').sections[i],cycle=chart.majorLuckCycles[i];
-    s.key_points=[cycle.index===source.currentLuck?.index?'目前大運，詳見第八章。':cycle.index===source.nextLuck?.index?'下一步大運，詳見第九章。':plain(sentences(source.luck[i].body)[0])];
+    s.key_points=[plain(sentences(source.luck[i].body)[0])];
   }
   find('technical').sections.push(fresh('technical-glossary','閱讀用語','日主：用出生日天干代表命盤中的自己。大運：約十年的階段背景。流年：某一年的變化。十神：其他力量與日主的關係分類，不是神明。',{
     key_points:['月令：出生節氣月份的季節背景。通根：某種力量在地支中有支持。透干：地支中的力量也出現在天干。喜忌：此命盤較需要支持或節制的力量，不是現實生活的絕對好壞。'],
@@ -181,25 +219,7 @@ export function editReportV2(chapters, source, chart, targetYear) {
     s.suggestions=uniq(s.suggestions.map(plain));s.cautions=uniq(s.cautions.map(plain));
     s.life_manifestations=uniq(s.life_manifestations.map(plain));
   }
-  // Preserve recurrence explicitly instead of padding the book with duplicate
-  // paragraphs. Chapter 12 remains a self-contained actionable checklist.
-  const prior=new Map();
-  for(const c of chapters){
-    if(c.chapter_id==='actions')continue;
-    for(const s of c.sections){
-      s.related_readings=[];
-      const retain=text=>{
-        if(!text)return false;
-        const existing=prior.get(text);
-        if(existing){if(existing.section_id!==s.section_id&&!s.related_readings.some(r=>r.section_id===existing.section_id))s.related_readings.push(existing);return false;}
-        prior.set(text,{section_id:s.section_id,title:s.title});return true;
-      };
-      if(s.summary){
-        if(['years','patterns'].includes(c.chapter_id)){if(!retain(s.summary))s.summary='';}
-        else if(!prior.has(s.summary))prior.set(s.summary,{section_id:s.section_id,title:s.title});
-      }
-      for(const field of ['key_points','life_manifestations','suggestions','cautions'])s[field]=s[field].filter(retain);
-    }
-  }
+  // Annual readings must stand alone. Only remove repetition inside a section;
+  // never replace a supported conclusion with a reference to another year.
   return chapters;
 }

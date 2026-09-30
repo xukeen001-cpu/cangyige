@@ -4,6 +4,7 @@ dist/
 .env
 .env.local
 .codex_work/
+tmp/
 *.log
 *.tsbuildinfo
 vite.config.js
