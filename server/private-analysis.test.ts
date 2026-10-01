@@ -27,9 +27,11 @@ describe("服務端私人規則分析", () => {
     expect(structure.favorable).toEqual(expect.arrayContaining(["wood", "water"]));
   });
 
-  it("返回 V2 標準化 feature，但不外洩私人規則編號或內部權重", () => {
+  it("內部 evidence 保留 V2 feature 與 rule IDs，不夾帶內部計算權重", () => {
     const serialized = JSON.stringify(report);
-    expect(serialized).not.toMatch(/Rule ID|R-[A-Z]|internalBasis|supportRatio|score|threshold/);
+    // Evidence IDs belong in this server-only source. Public projection privacy
+    // is checked by rule-fusion/checks.mjs and actual /api/chart-analysis E2E.
+    expect(serialized).not.toMatch(/"(?:internalBasis|supportRatio|scores?|threshold)"\s*:/);
     expect(report.version).toBe("FREE_REPORT_V2");
     expect(report.selectedFeatures.length).toBeGreaterThanOrEqual(1);
     expect(report.selectedFeatures.length).toBeLessThanOrEqual(3);

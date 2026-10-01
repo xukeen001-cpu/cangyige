@@ -98,6 +98,9 @@ export interface ElementProfile {
   summary:string;reminder:string;method:string;
 }
 export interface PrivateReport {
+  judgment_id?:string;
+  domainSummaries?:Array<{domain:string;title:string;summary:string}>;
+  action?:string;
   elementProfile?: ElementProfile | null;
   version: "FREE_REPORT_V1_5" | "FREE_REPORT_V2";
   lifeStage?: { kind: string; label: string; age: number; isMinor: boolean };

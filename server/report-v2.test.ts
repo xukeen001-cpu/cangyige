@@ -37,6 +37,11 @@ describe('V2 isolated presentation adapter', () => {
           const renderedText = [projected.body, ...projected.bullets].join('\n');
           for (const text of [section.headline, section.summary, section.current_luck_effect, section.year_effect,
             ...section.key_points, ...section.life_manifestations, ...section.suggestions, ...section.cautions]) {
+            // V2.1 represents these five levels as bars, not duplicated x/5 text.
+            if(chapter.chapter_id==='elements'&&/[（(][1-5][／/][5][）)]/.test(text)){
+              expect(pdf.report.chapters[i].elementProfile).toEqual(report.elementProfile);
+              continue;
+            }
             if (text) expect(renderedText).toContain(text);
           }
           for(const text of section.rule_basis) expect(JSON.stringify(pdf.report.chapters)).toContain(text);

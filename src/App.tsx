@@ -4,7 +4,7 @@ import { BRANCH_ELEMENT, HIDDEN_STEMS, STEM_META } from "./lib/bazi/constants";
 import { tenGod } from "./lib/bazi/engine";
 import { analyzePillarRelations, elementLabel, presentPillars } from "./lib/bazi/presentation";
 import { buildConsultationSummary } from "./lib/report/consultation";
-import { requestPrivateReport } from "./lib/report/api";
+import { requestPrivateReport, requestSavedPrivateReport } from "./lib/report/api";
 import type { FeedbackValue, PrivateReport, ReportPoint, StandardizedFeature, YearReview } from "./lib/report/types";
 import InstallAppButton from "./components/InstallAppButton";
 import { InkAtmosphere } from "./components/InkAtmosphere";
@@ -415,9 +415,10 @@ function HomeApp() {
     setServiceTopic("");
     codeRef.current = customerCode();
     sessionStorage.removeItem("bazi-mingshu-feedback");
+    const savedTask=saveCurrentChart(result,nextChartName);
     const [saved, analyzed] = await Promise.allSettled([
-      saveCurrentChart(result, nextChartName),
-      requestPrivateReport(result),
+      savedTask,
+      savedTask.then(()=>requestSavedPrivateReport(result),()=>requestPrivateReport(result)),
     ]);
     if (saved.status === "fulfilled") {
       setChartSaved(true);
@@ -471,6 +472,7 @@ function HomeApp() {
             <ElementEnergy profile={report.elementProfile} />
             <CoreSection report={report} />
             <FeatureSection features={report.selectedFeatures} />
+            {report.domainSummaries?.length ? <section className="report-section"><div className="feature-grid">{report.domainSummaries.map(item=><article className="feature-card" key={item.domain}><h3>{item.title}</h3><p>{item.summary}</p></article>)}</div>{report.action&&<p>{report.action}</p>}</section> : null}
             <PointSection index="04" title="你的發展優勢" points={report.advantages} tone="strength" />
             <PointSection index="05" title="你需要留意的地方" points={report.risks} tone="risk" />
             <CurrentStage report={report} chart={chart} />

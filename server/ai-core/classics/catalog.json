@@ -1,0 +1,13 @@
+{
+  "version": "CLASSICS-CATALOG-0",
+  "status": "No verified corpus loaded; never use catalog entries as evidence.",
+  "sources": [
+    {"title":"三命通會","author":"萬民英","status":"awaiting_verified_public_domain_edition"},
+    {"title":"淵海子平","author":"待核對版本","status":"awaiting_verified_public_domain_edition"},
+    {"title":"子平真詮","author":"沈孝瞻","status":"awaiting_verified_public_domain_edition"},
+    {"title":"滴天髓","author":"待核對版本","status":"awaiting_verified_public_domain_edition"},
+    {"title":"窮通寶鑑","author":"待核對版本","status":"awaiting_verified_public_domain_edition"},
+    {"title":"神峰通考","author":"張楠","status":"awaiting_verified_public_domain_edition"}
+  ],
+  "records": []
+}

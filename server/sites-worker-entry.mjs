@@ -1,4 +1,5 @@
 import { analyzePrivateChart } from "./private-analysis.mjs";
+import {enabled as fusionEnabled,getMasterJudgment,renderFree} from './rule-fusion/core.mjs';
 import { handleCommerceApi } from "./commerce.mjs";
 import { handleAnalyticsApi } from "./analytics.mjs";
 import { handleLineWebhook } from "./line-webhook.mjs";
@@ -53,7 +54,7 @@ export default {
       for (const [key, value] of Object.entries(securityHeaders)) headers.set(key, value);
       return new Response(response.body, { status: response.status, headers });
     }
-    if (["/api/charts", "/api/chart-session", "/api/redeem", "/api/report-session", "/api/report-session/restore", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/")) {
+    if (["/api/charts", "/api/chart-session", "/api/chart-analysis", "/api/redeem", "/api/report-session", "/api/report-session/restore", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/")) {
       const response = await handleCommerceApi(request, env);
       const headers = new Headers(response.headers);
       for (const [key, value] of Object.entries(securityHeaders)) headers.set(key, value);
@@ -63,7 +64,7 @@ export default {
       if (request.method !== "POST") return json({ error: "只接受 POST 請求。" }, 405);
       try {
         const payload = await request.json();
-        return json(analyzePrivateChart(payload?.chart));
+        return json(fusionEnabled(env)?renderFree(await getMasterJudgment(payload?.chart,{secret:env.REDEMPTION_PEPPER})):analyzePrivateChart(payload?.chart));
       } catch (cause) {
         const message = cause instanceof Error ? cause.message : "規則分析失敗。";
         return json({ error: message }, 400);

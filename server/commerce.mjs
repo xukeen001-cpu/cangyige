@@ -1,7 +1,8 @@
 import { PAID_REPORT_FORMAT_VERSION, analyzePaidChart, validatePrivateChart } from "./private-analysis.mjs";
 import { allowRequest } from "./request-limits.mjs";
 import { generateReportV2 } from "./report-v2.mjs";
-import { generateReleasedReport, RELEASE_FORMAT } from './paid-report-release.mjs';
+import { generateReleasedReport, generateFusionReleasedReport, RELEASE_FORMAT } from './paid-report-release.mjs';
+import {enabled as fusionEnabled,cleanChart,getMasterJudgment,getCompatibleMaster,renderFree} from './rule-fusion/core.mjs';
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BOOK_CHAPTERS = [
@@ -226,7 +227,9 @@ async function chartFingerprint(chart) {
 
 async function saveChart(env, chart) {
   await purgeExpiredCommerceData(env);
+  chart=cleanChart(chart);
   validatePrivateChart(chart);
+  if(fusionEnabled(env))chart._ruleFusionMaster=await getMasterJudgment(chart,{secret:env.REDEMPTION_PEPPER});
   const token = randomToken();
   const tokenHash = await chartTokenHash(env, token);
   const id = `ZY-C-${randomString(12)}`;
@@ -365,13 +368,28 @@ async function createRedemption(env, input = {}) {
   return { rawCode, ...record };
 }
 
+// Persist a version-upgraded Master, not just a transient renderer result.
+// Existing redeemed reports remain untouched in their historical snapshots.
+async function ensureChartMaster(env,record) {
+  const saved=record.chart._ruleFusionMaster;
+  const master=await getCompatibleMaster(cleanChart(record.chart),saved,{secret:env.REDEMPTION_PEPPER});
+  if(saved?.id!==master.id){
+    record.chart._ruleFusionMaster=master;
+    if(env.DB)await env.DB.prepare("UPDATE chart_records SET chart_json=?, updated_at=? WHERE id=?")
+      .bind(JSON.stringify(record.chart),nowIso(),record.id).run();
+  }
+  return master;
+}
+
 async function redeemCode(env, rawCode, chartToken) {
   const normalized = normalizeCode(rawCode);
   if (normalized.length !== 18) return null;
   await purgeExpiredCommerceData(env);
   const chartRecord = await findChart(env, chartToken);
   if (!chartRecord) throw new Error("找不到可使用的命盤資料，請先完成排盤或重新選擇命盤。");
-  const report = generateReleasedReport(chartRecord.chart,env);
+  const report = fusionEnabled(env)&&env.PAID_REPORT_EDITION!=='V1'
+    ? await generateFusionReleasedReport(cleanChart(chartRecord.chart),env,await ensureChartMaster(env,chartRecord))
+    : await generateReleasedReport(cleanChart(chartRecord.chart),env);
   const hash = await codeHash(env, normalized);
   const redeemedAt = nowIso();
   const expiresAt = addDays(redeemedAt, 30);
@@ -625,6 +643,14 @@ export async function handleCommerceApi(request, env) {
   if (!env?.REDEMPTION_PEPPER && path !== "/api/appointments" && !adminIdentityPath) return json({ error: "兌換服務尚未完成安全設定。" }, 503);
 
   try {
+    if(path==='/api/chart-analysis'&&request.method==='POST'){
+      if(!sameOrigin(request))return json({error:'請求來源不符。'},403);
+      const record=await findChart(env,chartTokenFromRequest(request));
+      if(!record)return json({error:'命盤已到期或無權讀取。'},401);
+      if(!fusionEnabled(env))return json((await import('./private-analysis.mjs')).analyzePrivateChart(cleanChart(record.chart)));
+      const master=await ensureChartMaster(env,record);
+      return json(renderFree(master));
+    }
     if (path === "/api/admin/report-v2") {
       if (!sameOrigin(request)) return json({error:"請求來源不符。"},403);
       if (!await adminAuthorized(request,env)) return json({error:"請先使用已綁定的管理員帳號登入。"},401);

@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzePrivateChart } from "./private-analysis.mjs";
+import {enabled as fusionEnabled,getMasterJudgment,renderFree} from './rule-fusion/core.mjs';
 import { handleCommerceApi } from "./commerce.mjs";
 import { handleAnalyticsApi } from "./analytics.mjs";
 import { openLocalD1, migrateLocal } from "./local-d1.mjs";
@@ -99,7 +100,9 @@ const server = createServer(async (request, response) => {
     if (request.method !== "POST") return json(response, 405, { error: "只接受 POST 請求。" });
     try {
       const payload = await readJson(request);
-      const report = analyzePrivateChart(payload.chart);
+      const report = fusionEnabled(process.env)
+        ? renderFree(await getMasterJudgment(payload.chart,{secret:process.env.REDEMPTION_PEPPER||'local-development-only'}))
+        : analyzePrivateChart(payload.chart);
       return json(response, 200, report);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "規則分析失敗。";
@@ -121,11 +124,14 @@ const server = createServer(async (request, response) => {
     }
   }
 
-  if (["/api/charts", "/api/chart-session", "/api/redeem", "/api/report-session", "/api/report-session/restore", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/")) {
+  if (["/api/charts", "/api/chart-session", "/api/chart-analysis", "/api/redeem", "/api/report-session", "/api/report-session/restore", "/api/appointments"].includes(url.pathname) || url.pathname.startsWith("/api/admin/")) {
     try {
       const fetchRequest = await toFetchRequest(request, url);
       const fetchResponse = await handleCommerceApi(fetchRequest, {
         DB: localDB,
+        JUDGMENT_CORE:process.env.JUDGMENT_CORE,
+        AI_PROVIDER:'disabled',
+        PAID_REPORT_EDITION:process.env.PAID_REPORT_EDITION,
         REDEMPTION_PEPPER: process.env.REDEMPTION_PEPPER || "local-development-only",
         REDEMPTION_ADMIN_SECRET: process.env.REDEMPTION_ADMIN_SECRET,
       });

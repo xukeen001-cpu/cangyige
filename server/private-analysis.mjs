@@ -1,5 +1,6 @@
 import { FREE_PAID_CAPABILITY_MAP, isPaidCapabilityAvailable, paidCapability } from "../src/lib/report-capabilities.js";
 import { resolveInterpretationLayers } from "./supplementary-interpretation.mjs";
+import {registryCopy,patternKeyForTitle} from './rule-fusion/template-registry.mjs';
 
 /*
  * Private deterministic interpretation engine.
@@ -538,7 +539,7 @@ function buildFeatures(chart, structure) {
   } else if (wealthCount < 1) {
     features.push({ category: "金錢", title: "先把專業做出名聲，錢才會跟著進來", body: "你的收入不是靠短期追價或到處找機會堆出來的。把一項能力做深、讓別人願意指名找你，會比頻繁換方向更容易累積。" });
   } else {
-    features.push({ category: "金錢", title: "收入與實際成果綁得很緊", body: "完成一件能交付、能被看見的成果時，收入自然會跟上；方向分散或只停在準備階段時，進帳就會明顯變慢。" });
+    features.push({ category: "金錢", title: "收入與實際成果綁得很緊", body: registryCopy('results_to_income_conversion',{resultsToIncome:true})+"方向分散或只停在準備階段時，進帳就會明顯變慢。" });
   }
 
   const spouseGod = tenGod(chart.dayMaster, HIDDEN[chart.dayPillar[1]][0]);
@@ -1159,7 +1160,7 @@ function paidLifeSections(chart, structure, features, relationship, workAndMoney
 function paidLifestyleSections(structure, useful, highlight, primaryLifestyle, secondaryLifestyle, avoidLifestyle, lifeStage) {
   if (!lifeStage.isMinor) {
     return [
-      { heading: "黃金人脈與五行互補", body: `最能補足你的人，是帶有${ELEMENT_LABEL[useful.primary]}特質的「${primaryLifestyle.people}」，其次是帶有${ELEMENT_LABEL[useful.secondary]}特質的「${secondaryLifestyle.people}」。`, bullets: [`合作時要避開的，不是某一種生肖，而是${avoidLifestyle.people}把${ELEMENT_LABEL[useful.avoid]}的壓力用到過量：只催促、只控制或讓你持續消耗的人。`, "判斷一段人脈是否適合：合作後方向是否更清楚、成果是否能留下、界線是否被尊重。"] },
+      { heading: "黃金人脈與五行互補", body: `最能補足你的人，是帶有${ELEMENT_LABEL[useful.primary]}特質的「${primaryLifestyle.people}」，其次是帶有${ELEMENT_LABEL[useful.secondary]}特質的「${secondaryLifestyle.people}」。`, bullets: [useful.avoid === 'fire' ? registryCopy('network_fire_pressure_caution',{networkRuleApplies:true,isMinor:lifeStage.isMinor,avoid:useful.avoid}) : `合作時要避開的，不是某一種生肖，而是${avoidLifestyle.people}把${ELEMENT_LABEL[useful.avoid]}的壓力用到過量：只催促、只控制或讓你持續消耗的人。`, "判斷一段人脈是否適合：合作後方向是否更清楚、成果是否能留下、界線是否被尊重。"] },
       { heading: "日常生活指南｜顏色與方位", body: `日常可優先使用${primaryLifestyle.colors}，再搭配${secondaryLifestyle.colors}；工作座位、發展市場或需要專注時，可多運用${primaryLifestyle.direction}與${secondaryLifestyle.direction}的意象。`, bullets: [`${ELEMENT_LABEL[useful.avoid]}色系（${avoidLifestyle.colors}）不必完全禁止，但不宜在壓力大、要做重大決策時過度堆疊。`, "顏色與方位是環境提醒，不取代專業、契約、醫療、法律或投資判斷。"] },
       { heading: "你的三項落地行動", badge: "從今天開始", body: `把「${highlight.title}」真正變成生活成果。`, bullets: ["只選一個最重要的工作／收入目標，設定三十天可驗收成果。", "把一項容易反覆的金錢或關係問題改成書面規則，不再只靠臨場感覺。", `在${primaryLifestyle.direction}或${secondaryLifestyle.direction}相關的市場、人脈與移動中，多收集真實回饋，再決定是否放大。`] },
     ];
@@ -1386,6 +1387,8 @@ function normalizeNatalFeatures(chart, structure, rawFeatures, yearAnalysis, tar
     const paidCapabilityId = FREE_PAID_CAPABILITY_MAP[paidDomain];
     return {
       feature_id: `NATAL-${index + 1}-${feature.category}`,
+      pattern_template_key: patternKeyForTitle(feature.title),
+      ...(feature.title==='收入與實際成果綁得很緊'?{template_key:'results_to_income_conversion'}:{}),
       feature_type: feature.category,
       display_name: feature.title,
       level,
@@ -1653,6 +1656,7 @@ export function paidReportSource(chart, targetYear) {
   const lichun=chart.annualCycles.find(c=>c.year===calendarYear)?.startAtLichun?.slice(0,10);
   const rollingYear=lichun&&asOfDate<lichun?calendarYear-1:calendarYear;
   return {
+    structure: structuredClone(structure),
     v1:analyzePaidChart(chart,targetYear),free:analyzePrivateChart(chart,targetYear),
     currentLuck:window.activeLuck,nextLuck:window.nextLuck,
     luck:paidLuckSections(chart,structure,targetYear),

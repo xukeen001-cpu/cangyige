@@ -61,7 +61,7 @@ describe("可安裝 PWA", () => {
   it("免費排盤使用 V2 專業盤面與標準化內容", () => {
     expect(appSource).toContain('id="chart-confirmation-title">命盤確認</h2>');
     expect(appSource).toContain('<h2 id="professional-chart-title">專業四柱排盤</h2>');
-    expect(appSource).toContain('<h2 id="chart-relations-title">你的命盤結構</h2>');
+    expect(appSource).toContain('<strong id="chart-relations-title">進階命盤關係</strong>');
     expect(appSource).toContain('<h2>你的命局核心</h2>');
     expect(appSource).toContain('<h2>你的命局特色</h2>');
     expect(appSource).toContain('title="你的發展優勢"');

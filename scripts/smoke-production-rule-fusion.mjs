@@ -1,0 +1,80 @@
+// Production acceptance only. No edits to rules, renderer or historical reports.
+import assert from 'node:assert/strict';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {createInterface} from 'node:readline';
+import {chromium} from 'file:///C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
+const lines=[],pending=[];const rl=createInterface({input:process.stdin});
+rl.on('line',s=>pending.length?pending.shift()(s):lines.push(s));
+const next=()=>lines.length?Promise.resolve(lines.shift()):new Promise(r=>pending.push(r));
+if(process.stdin.isTTY){process.stdin.setRawMode(true);process.stdin.on('data',()=>{});}
+console.log('Ready for smoke input (credentials stay in memory).');
+const input=JSON.parse(await next());
+const origin='https://bazi-mingshu-app.xukeen001.chatgpt.site';
+const directory='docs/review/production-rule-fusion';
+await mkdir(directory,{recursive:true});
+const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:false});
+const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+const chart=JSON.parse(await readFile('docs/review/rule-fusion-zero-api/S2-judgment.json','utf8')).deterministic_facts;
+const must=async(r,status)=>{assert.equal(r.status(),status,'HTTP '+r.status()+' '+new URL(r.url()).pathname);return r.json();};
+const issue=async(note)=>must(await context.request.post(origin+'/api/admin/redemptions',{data:{note}}),201);
+let result={deployed:false};
+try{
+ let admin=await must(await context.request.get(origin+'/api/admin/session'),200);
+ if(!admin.authorized){
+  const loginPage=await context.newPage();await loginPage.goto(origin+'/admin/redemptions');
+  console.log(JSON.stringify({phase:'LOGIN_REQUIRED',message:'請在開啟的 Chrome 視窗自行完成正常後台登入。'}));
+  assert.equal(JSON.parse(await next()).phase,'login');
+  admin=await must(await context.request.get(origin+'/api/admin/session'),200);
+  assert.ok(admin.authorized,'管理員登入尚未完成，未部署新版');
+ }
+ const old=await must(await context.request.post(origin+'/api/charts',{data:{chart}}),201);
+ const beforeCode=await issue('部署前歷史命書 smoke／非客戶訂單');
+ const historical=await must(await context.request.post(origin+'/api/redeem',{data:{code:beforeCode.code,chartToken:old.token}}),200);
+ const historyText=JSON.stringify(historical.report);
+ console.log(JSON.stringify({phase:'PREPARED',historicalChartId:old.chart.id,formatVersion:historical.report.formatVersion,admin:true}));
+ assert.equal(JSON.parse(await next()).phase,'after');
+ result.deployed=true;
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await context.route('**/*',route=>{const url=route.request().url();return url.startsWith(origin)||url.startsWith('blob:')?route.continue():route.abort();});
+ await page.goto(origin+'/?v=rule-fusion-production',{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'填入臺南驗收示例'}).click();
+ const fp=page.waitForResponse(r=>r.url().endsWith('/api/chart-analysis'));
+ await page.locator('.submit-button').click();
+ const free=await must(await fp,200);assert.ok(free.judgment_id);
+ await page.locator('#free-report').waitFor();assert.equal(await page.locator('.energy-row').count(),5);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ assert.deepEqual([free.elementProfile.primary,free.elementProfile.secondary,free.elementProfile.avoid],['wood','water','fire']);
+ assert.ok(free.core.summary.trim());assert.ok(free.selectedFeatures.every(f=>f.free_summary.trim()));
+ assert.ok(free.patterns.every(p=>p.title&&p.description));
+ const text=await page.locator('#free-report').innerText();assert.ok(!/最需要掌握的是|把重點放在這裡|undefined|\bnull\b/.test(text));
+ const token=await page.evaluate(()=>localStorage.getItem('zangyige-selected-chart-token-v2'));assert.ok(token);
+ const saved=await must(await context.request.get(origin+'/api/chart-session',{headers:{'x-chart-token':token}}),200);
+ const code=await issue('Rule Fusion 正式上線 smoke／非客戶訂單');
+ await page.goto(origin+'/redeem');
+ await page.getByPlaceholder('ZY-XXXX-XXXX-XXXX-XXXX').fill(code.code);
+ const rp=page.waitForResponse(r=>r.url().endsWith('/api/redeem'));
+ await page.getByRole('button',{name:'立即兌換並開啟命書'}).click();
+ const session=await must(await rp,200);assert.equal(session.report.judgment_id,free.judgment_id);assert.equal(session.report.formatVersion,'V2.1');
+ await page.locator('.book-workspace').waitFor();assert.equal(await page.locator('.energy-row').count(),5);
+ const elements=session.report.chapters.find(c=>c.elementProfile)?.elementProfile;assert.deepEqual(elements,free.elementProfile);
+ const patterns=session.report.chapters.flatMap(c=>c.sections).filter(s=>s.heading.startsWith('問題 '));
+ assert.equal(patterns.length,3);assert.ok(patterns.every(s=>s.body.trim()&&s.bullets.length>=3));
+ assert.ok(JSON.stringify(session.report).includes('【適用條件】'));assert.ok(JSON.stringify(session.report).includes('會把火的壓力放大的人'));
+ await page.getByRole('button',{name:'下載 PDF',exact:true}).click();
+ await page.getByRole('link',{name:'開啟 PDF',exact:true}).waitFor({timeout:90000});
+ const dp=page.waitForEvent('download');await page.getByRole('link',{name:'開啟 PDF',exact:true}).click();
+ const pdf='output/pdf/藏易閣-RuleFusion-正式上線驗收.pdf';await (await dp).saveAs(pdf);
+ const bytes=await readFile(pdf);assert.equal(bytes.subarray(0,5).toString(),'%PDF-');assert.ok(bytes.length>50000);
+ const reopened=await must(await context.request.get(origin+'/api/report-session',{headers:{'x-report-token':session.token}}),200);assert.deepEqual(reopened.report,session.report);
+ const history=await must(await context.request.get(origin+'/api/report-session',{headers:{'x-report-token':historical.token}}),200);
+ assert.equal(JSON.stringify(history.report),historyText);
+ const restored=await must(await context.request.post(origin+'/api/report-session/restore',{data:{chartToken:old.token}}),200);assert.equal(JSON.stringify(restored.report),historyText);
+ assert.deepEqual(errors,[]);
+ result={...result,passed:true,free:true,paid:true,sameMaster:true,patterns:true,classics:true,pdf:true,pdfPath:pdf,pdfBytes:bytes.length,historicalUnchanged:true,historicalReopened:true,newReportReopened:true,chartId:saved.chart?.id||session.chart.id,judgmentId:free.judgment_id,errors,completedAt:new Date().toISOString()};
+ await writeFile(directory+'/smoke-result.json',JSON.stringify(result,null,2));
+ console.log(JSON.stringify({phase:'PASSED',...result}));
+}catch(error){
+ result={...result,passed:false,error:String(error.message),completedAt:new Date().toISOString()};
+ await writeFile(directory+'/smoke-result.json',JSON.stringify(result,null,2));
+ console.log(JSON.stringify({phase:'FAILED',...result}));process.exitCode=1;
+}finally{await browser.close();rl.close();process.stdin.pause();}

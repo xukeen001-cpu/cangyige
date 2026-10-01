@@ -16,14 +16,14 @@ const fromV1 = (id, value, ref) => section(id, value.heading, value.body, {
   gaps: ['SOURCE_DOCUMENT_RULE_MAPPING_PENDING'],
 });
 
-export function generateReportV2(chart, targetYear = chart?.input?.targetYear) {
+export function generateReportV2(chart, targetYear = chart?.input?.targetYear, preparedSource = null) {
   if (!Number.isInteger(targetYear) || targetYear < 1900 || targetYear > 2200) {
     throw new Error('請提供有效的解讀年份。');
   }
   if (targetYear !== chart?.input?.targetYear) {
     throw new Error('解讀年份與命盤年份不一致，請重新排盤。');
   }
-  const source = paidReportSource(chart, targetYear);
+  const source = preparedSource || paidReportSource(chart, targetYear);
   const { free, v1 } = source;
   const minor = free.lifeStage.isMinor;
   const natal = free.allFeatures.filter(f => f.level !== 'CURRENT_TRIGGER');

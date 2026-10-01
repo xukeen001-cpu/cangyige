@@ -134,4 +134,7 @@
 - 本機：10 組保護章節與規則依據比對通過；SQLite 斷線重連、兌換、恢復、重複碼拒絕及 V1/V2.1 回滾保留通過。
 - 手機 390×844、桌機 1440×1000 實際兌換／重開通過，無 JS 錯誤與橫向溢出。
 - 正式 PDF：output/pdf/藏易閣-臺南-V2.1-正式命書.pdf，14 頁，五行標題及圖同在第 2 頁，無 PREVIEW 或指定禁用句。
-- 部署及正式站實測：待完成，結果將記錄於 docs/review/bazi-report-v2/release/production-result.json。
+- 正式部署成功：Sites v39，commit f46884e82afe90dd4b415ee5c0e20984accaaa85，deployment appgdep_6abd1b49ade88191b11c30ff44a98550。正式首頁 HTTP 200，資源版本與本次建置一致。
+- 正式兌換實測阻塞：Sites 授權未取得應用程式管理員身分，/api/admin/session authorized=false。尚未建立正式測試碼，也未進行正式兌換，不能宣稱正式生成／保存／重開已實測成功。
+- 下一步：由管理員建立一組註記「V2.1 上線驗收／非客戶訂單」的專用兌換碼，再完成正式站兌換、保存與重開。不要索取管理密碼或 Secret。
+- V1 相容測試 13/13 通過。原測試固定使用 V1 回滾開關；另以 check-release-v21.mjs 驗證新版本及跨版本保存。
